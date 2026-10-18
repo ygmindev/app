@@ -1,3 +1,4 @@
+import { type RequestContextModel } from '@lib/config/api/api.models';
 import { type _GraphqlConfigModel } from '@lib/config/graphql/graphql.models';
 import { type ResourceOutputModel } from '@lib/model/resource/ResourceOutput/ResourceOutput.models';
 import { type ResourceQueryParamsModel } from '@lib/shared/graphql/utils/resourceQuery/resourceQuery.models';
@@ -8,6 +9,7 @@ export type ResourceQuerySchemaParamsModel<
   TType,
   TRoot = undefined,
 > = Omit<ResourceQueryParamsModel<TMethod, TType, TRoot>, 'onQuery'> & {
+  context?: RequestContextModel;
   schema: _GraphqlConfigModel;
 };
 

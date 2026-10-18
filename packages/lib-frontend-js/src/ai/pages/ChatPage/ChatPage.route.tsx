@@ -19,10 +19,11 @@ export const chatPageRoute: RouteModel<
     const schema = graphqlConfig.config();
     if (!params?.chatId) return {};
     return {
-      [`${CHAT}.${params.chatId}`]: async () =>
+      [`${CHAT}.${params.chatId}`]: async (context) =>
         (
           await resourceQuerySchema({
             ...CHAT_RESOURCE_PARAMS,
+            context,
             input: { id: params.chatId },
             method: RESOURCE_METHOD_TYPE.GET,
             schema,

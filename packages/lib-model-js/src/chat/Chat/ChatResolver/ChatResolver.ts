@@ -12,7 +12,7 @@ import { type ChatResolverModel } from '@lib/model/chat/Chat/ChatResolver/ChatRe
 @withResolver({ Resource: () => Chat })
 export class ChatResolver
   extends createProtectedResourceResolver<ChatModel>({
-    access: { default: ACCESS_LEVEL.PUBLIC },
+    access: { default: ACCESS_LEVEL.PROTECTED },
     name: CHAT_RESOURCE_NAME,
     Resource: () => Chat,
     ResourceImplementation: ChatImplementation,

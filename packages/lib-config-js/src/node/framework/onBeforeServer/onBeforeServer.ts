@@ -74,7 +74,8 @@ export const onBeforeServer = ({
       // hydrate routing state
       const pathname = context?.[ROUTE]?.location?.pathname;
       const matchedRoutes = routes && pathname ? matchRoutes({ pathname, routes }) : [];
-      const requestContext: RequestContextModel | undefined = {};
+      const requestContext: RequestContextModel = {};
+      token?.access && (requestContext.token = { access: `Bearer ${token.access}` });
 
       // hydrate data
       const { loaders: loadersF } = (matchedRoutes ?? []).reduce(

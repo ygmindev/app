@@ -7,6 +7,7 @@ import { type GraphqlHttpResponseModel } from '@lib/shared/graphql/utils/graphql
 import { graphql } from 'graphql';
 
 export const graphqlQuerySchema = async <TResult, TParams, TName extends string = string>({
+  context,
   fields,
   name,
   operation,
@@ -21,6 +22,7 @@ export const graphqlQuerySchema = async <TResult, TParams, TName extends string 
     name,
     onQuery: async ({ query, variables }) =>
       graphql({
+        contextValue: context,
         schema,
         source: query,
         variableValues: variables as Record<string, unknown>,

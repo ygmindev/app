@@ -20,6 +20,7 @@ import { CHAT } from '@lib/shared/chat/chat.constants';
 export const routesConfig = configBase.extend(() => ({
   routes: [
     {
+      isProtectable: true,
       namespaces: [AI, CHAT],
       navigation: ROUTE_NAVIGATION.NAVIGATION,
       pathname: APP,

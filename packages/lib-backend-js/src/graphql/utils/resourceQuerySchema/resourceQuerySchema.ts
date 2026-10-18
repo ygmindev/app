@@ -13,6 +13,7 @@ export const resourceQuerySchema = async <
 >({
   after,
   before,
+  context,
   fields,
   input,
   method,
@@ -31,6 +32,7 @@ export const resourceQuerySchema = async <
     name,
     onQuery: async ({ fields, name, operation, params, variables }) =>
       graphqlQuerySchema({
+        context,
         fields,
         name,
         operation,

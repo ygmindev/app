@@ -21,12 +21,17 @@ from sse_starlette import EventSourceResponse
 from uvicorn import Config
 from uvicorn import Server as UvicornServer
 
+from lib_shared.auth.errors.auth_token_error.auth_token_error import AuthTokenError
+from lib_shared.auth.errors.unauthenticated_error.unauthenticated_error import (
+    UnauthenticatedError,
+)
 from lib_shared.auth.utils.jwt_service.jwt_service import jwt_service
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.logger.logger import logger
 from lib_shared.core.utils.private_field.private_field import PrivateField
 from lib_shared.http.utils.http_request.http_request import HttpRequest
+from lib_shared.http.utils.http_response.constants import HttpStatusCode
 from lib_shared.route.utils.trim_pathname.trim_pathname import trim_pathname
 
 
@@ -80,10 +85,13 @@ class _Server(BaseModel):
                 if route.is_protected:
                     header = headers.get("Authorization")
                     try:
-                        user = jwt_service.verify_token(header)
-                        http_request.user = user
-                    except Exception as e:
-                        print(e)
+                        http_request.user = jwt_service.verify_token(header)
+                    except (UnauthenticatedError, AuthTokenError) as e:
+                        logger.warn("Unauthorized: %s", e)
+                        return JSONResponse(
+                            content={"detail": str(e) or "Unauthorized"},
+                            status_code=HttpStatusCode.UNAUTHORIZED.value,
+                        )
 
                 response = route.handler(http_request)
                 if isinstance(response, Awaitable):
