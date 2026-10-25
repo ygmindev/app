@@ -15,12 +15,8 @@ import {
   getStateFromPath as _getStateFromPath,
   type LinkingOptions,
   NavigationContainer,
-  type NavigationState,
   type ParamListBase,
-  type PartialRoute,
-  type PartialState,
   type PathConfigMap,
-  type Route as RouteType,
 } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { type ComponentType, type ReactElement } from 'react';
@@ -28,25 +24,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 export const navigationRef = createNavigationContainerRef();
 
-const getActive = (
-  state: NavigationState | Omit<PartialState<NavigationState>, 'stale'>,
-): PartialRoute<RouteType<string, object | undefined>> => {
-  const route = state?.routes?.[state.index ?? 0];
-  if (route?.state?.routes) {
-    return getActive(route.state);
-  }
-  return route as PartialRoute<RouteType<string, object | undefined>>;
-};
-
 const getPathFromState: typeof _getPathFromState = (state, config): string => {
-  const active = getActive(state) ?? state.routes[state.routes.length - 1];
   const path = _getPathFromState(state, config);
-  let { hash } = (active.params ?? {}) as LocationParamsModel;
-  let [url] = path.split('?');
-  if (!hash) {
-    [url, hash] = url.split('#');
-  }
-  return hash ? `${url}#${hash}` : url;
+  const [url] = path.split('?');
+  const [withoutHash] = url.split('#');
+  return withoutHash || '/';
 };
 
 const getRouteConfig = (

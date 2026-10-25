@@ -9,11 +9,13 @@ from typing import (
     TypeVar,
 )
 
+from langgraph.types import interrupt
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.private_field.private_field import PrivateField
+from pydantic import ValidationError
 
 from lib_ai.agent.utils.agent_state import AgentState
-from lib_ai.agent.utils.ai_message.ai_message import AIMessage
+from lib_ai.agent.utils.ai_message.ai_message import AIMessage, ToolCall
 from lib_ai.agent.utils.ai_message.constants import MessageRole
 from lib_ai.agent.utils.skill import Skill
 from lib_ai.agent.utils.streamable.streamable import Streamable
@@ -24,6 +26,8 @@ from lib_ai.graph.utils.directed_acyclic_graph.directed_acyclic_graph import (
 )
 from lib_ai.graph.utils.graph_edge.graph_edge import GraphEdge
 from lib_ai.graph.utils.graph_node.graph_node import GraphNode
+from lib_ai.graph.utils.stream_event.constants import StreamEventType
+from lib_ai.graph.utils.stream_event.stream_event import StreamEvent
 from lib_ai.model.llm.llm import Llm
 
 TState = TypeVar("TState", bound=AgentState)
@@ -96,25 +100,30 @@ class _Agent(
             ) -> TState:
                 result = await llm.run([system_message] + list(params.messages))
                 if result is None:
-                    return params.event(messages=[])
-                return params.event(messages=[result])
+                    return params.clone(messages=[])
+                return params.clone(messages=[result])
 
             async def stream(
                 self,
                 params: TState,
-            ) -> AsyncIterable[TState]:
+            ) -> AsyncIterable[TState | StreamEvent]:
                 stream = llm.stream([system_message] + list(params.messages))
                 stream = await stream if isawaitable(stream) else stream
                 final: AIMessage | None = None
                 async for chunk in stream:
                     if chunk.delta:
-                        yield params.event(delta=chunk.delta)
+                        yield StreamEvent(
+                            type=StreamEventType.DELTA,
+                            node=self.name,
+                            message=chunk.delta,
+                            data={"delta": chunk.delta},
+                        )
                     if chunk.message is not None:
                         final = chunk.message
                 if final is not None:
-                    yield params.event(messages=[final])
-                elif final is None:
-                    yield params.event(messages=[])
+                    yield params.clone(messages=[final])
+                else:
+                    yield params.clone(messages=[])
 
         edges.append(GraphEdge(start=GraphNodeType.START, end="llm"))
         nodes.append(_LlmNode())
@@ -127,13 +136,13 @@ class _Agent(
                 params: TState,
             ) -> TState:
                 if not params.messages:
-                    return params.event(messages=[])
+                    return params.clone(messages=[])
                 last_message = params.messages[-1]
                 if (
                     last_message.role != MessageRole.ASSISTANT
                     or not last_message.tool_calls
                 ):
-                    return params.event(messages=[])
+                    return params.clone(messages=[])
 
                 async def _run(tool_call: ToolCall) -> AIMessage:
                     tool = tool_map.get(tool_call.name)
@@ -182,7 +191,7 @@ class _Agent(
                 updates = await asyncio.gather(
                     *(_run(tc) for tc in last_message.tool_calls)
                 )
-                return params.event(
+                return params.clone(
                     messages=list(updates),
                     tool_round=params.tool_round + 1,
                 )
@@ -233,9 +242,12 @@ class _Agent(
     async def stream(
         self,
         params: TState,
-    ) -> AsyncIterable[TState]:
+    ) -> AsyncIterable[StreamEvent]:
         async for updates in self.graph.stream(params):
-            if getattr(updates, "delta", None):
+            if (
+                isinstance(updates, StreamEvent)
+                and updates.type == StreamEventType.DELTA
+            ):
                 yield updates
 
 

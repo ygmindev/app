@@ -9,7 +9,7 @@ export const useUrl = (): UseUrlModel => {
     if (current === to) {
       return;
     }
-    (isReplace ? window.history.pushState : window.history.replaceState)(null, '', to);
+    (isReplace ? window.history.replaceState : window.history.pushState)(null, '', to);
   };
 
   return {

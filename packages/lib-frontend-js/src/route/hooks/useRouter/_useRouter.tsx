@@ -7,6 +7,7 @@ import { type LocationModel, type LocationParamsModel } from '@lib/frontend/rout
 import { trimPathname } from '@lib/frontend/route/utils/trimPathname/trimPathname';
 import { waitFor } from '@lib/shared/core/utils/waitFor/waitFor';
 import {
+  CommonActions,
   type NavigationState,
   StackActions,
   useIsFocused,
@@ -35,42 +36,6 @@ export const _useRouter = <TType extends unknown>(): _UseRouterModel<TType> => {
 
   const route = useRoute();
   const isFocused = useIsFocused();
-
-  // const getNestedPathname = useCallback(
-  //   (to: string, params: Record<string, unknown> = {}): [string, Record<string, unknown>] => {
-  //     if (to.startsWith('#')) {
-  //       return ['/', { ...params, hash: trimStart(to, '#') }];
-  //     }
-  //     const fromParts = activeChild?.name?.split('/').filter(Boolean) ?? [];
-  //     const toParts = to.split('/').filter(Boolean);
-  //     let common = 0;
-  //     while (
-  //       common < fromParts.length &&
-  //       common < toParts.length &&
-  //       fromParts[common] === toParts[common]
-  //     )
-  //       common++;
-
-  //     const newParts = toParts.slice(common);
-  //     if (newParts.length === 0) {
-  //       return [trimPathname(to), params];
-  //     }
-
-  //     const getParams = (parts: Array<string>, depth: number): Record<string, unknown> => {
-  //       const screen = trimPathname(toParts.slice(0, common + depth + 1).join('/'));
-  //       if (depth === parts.length - 1) {
-  //         return params;
-  //       }
-  //       return { params: { ...params, ...getParams(parts, depth + 1) }, screen };
-  //     };
-
-  //     return [
-  //       trimPathname(toParts.slice(0, common + 1).join('/')),
-  //       { ...params, ...getParams(newParts, 0) },
-  //     ];
-  //   },
-  //   [activeChild],
-  // );
 
   const getNestedPathname = useCallback(
     (to: string, params: Record<string, unknown> = {}): [string, Record<string, unknown>] => {
@@ -130,27 +95,33 @@ export const _useRouter = <TType extends unknown>(): _UseRouterModel<TType> => {
     push: <TTypeNext,>({ params, pathname }: LocationModel<TTypeNext>) => {
       void waitFor({ condition: () => navigationRef.isReady() }).then(() => {
         const [rootName, nestedPayload] = getNestedPathname(pathname, params) as [string, object];
-
-        // Use StackActions.push to force a new entry onto the stack
-        // instead of navigation.navigate which attempts to reconcile existing state
+        if (pathname.startsWith('#')) {
+          navigationRef.current?.navigate(rootName, nestedPayload);
+          return;
+        }
         navigationRef.current?.dispatch(StackActions.push(rootName, nestedPayload));
       });
     },
 
-    // push: <TTypeNext,>({ params, pathname }: LocationModel<TTypeNext>) => {
-    //   void waitFor({ condition: () => navigationRef.isReady() }).then(() => {
-    //     console.warn('@@@ pathname:');
-    //     console.warn(pathname);
-    //     console.warn(getNestedPathname(pathname, params) as never);
-    //     navigationRef.current?.navigate(...(getNestedPathname(pathname, params) as never));
-    //   });
-    // },
-
     replace: <TTypeNext,>({ params, pathname }: LocationModel<TTypeNext>) => {
+      const nextParams = params as LocationParamsModel | undefined;
+      if (nextParams?.hash == null) {
+        const state = navigation.getState();
+        const current = state?.routes[state.index ?? 0];
+        if (current) {
+          const { hash: _hash, ...rest } = (current.params ?? {}) as LocationParamsModel;
+          navigation.dispatch(CommonActions.replaceParams(rest));
+          return;
+        }
+      }
+
       void waitFor({ condition: () => navigationRef.isReady() }).then(() => {
-        navigationRef.current?.dispatch(
-          StackActions.replace(...getNestedPathname(pathname, params)),
-        );
+        const [rootName, nestedPayload] = getNestedPathname(pathname, params) as [string, object];
+        if (pathname.startsWith('#')) {
+          navigationRef.current?.navigate(rootName, nestedPayload);
+          return;
+        }
+        navigationRef.current?.dispatch(StackActions.replace(rootName, nestedPayload));
       });
     },
   };

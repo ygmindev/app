@@ -10,6 +10,8 @@ from lib_ai.agent.utils.agent_state import AgentState
 from lib_ai.agent.utils.ai_message.ai_message import AIMessage
 from lib_ai.agent.utils.ai_message.constants import MessageRole
 from lib_ai.graph.utils.graph_node import GraphNode
+from lib_ai.graph.utils.stream_event.constants import StreamEventType
+from lib_ai.graph.utils.stream_event.stream_event import StreamEvent
 
 TState = TypeVar("TState", bound=AgentState)
 
@@ -36,17 +38,17 @@ class AgentNode(
         inner = self._inner_state(params)
         result = await self.agent.run(inner)
         new_messages = list(result.messages[len(params.messages) :])
-        return params.event(messages=new_messages)
+        return params.clone(messages=new_messages)
 
     async def stream(
         self,
         params: TState,
-    ) -> AsyncIterable[TState]:
+    ) -> AsyncIterable[TState | StreamEvent]:
         inner = self._inner_state(params)
         new_messages: list[AIMessage] = []
         async for chunk in self.agent.graph.stream(inner):
-            if getattr(chunk, "delta", None):
-                yield params.event(delta=chunk.delta)
-            elif getattr(chunk, "messages", None):
+            if isinstance(chunk, StreamEvent) and chunk.type == StreamEventType.DELTA:
+                yield chunk
+            elif isinstance(chunk, AgentState) and chunk.messages:
                 new_messages.extend(chunk.messages)
-        yield params.event(messages=new_messages)
+        yield params.clone(messages=new_messages)

@@ -1,4 +1,3 @@
-import { ROUTE_NAVIGATION, ROUTE_TRANSITION } from '@lib/frontend/route/route.constants';
 import { type RouteModel } from '@lib/frontend/route/route.models';
 import { trimPathname } from '@lib/frontend/route/utils/trimPathname/trimPathname';
 import {
@@ -17,9 +16,7 @@ export const trimRoute = (route: RouteModel, depth = 0): RouteModel => {
           ...child,
           parent: route.fullpath,
           previous: child.previous ?? route.previous,
-          transition:
-            child.transition ??
-            (route.navigation === ROUTE_NAVIGATION.TAB ? ROUTE_TRANSITION.SLIDE : undefined),
+          transition: child.transition,
         },
         route.depth,
       ),

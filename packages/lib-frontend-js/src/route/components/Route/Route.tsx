@@ -28,7 +28,7 @@ export const Route: LFCModel<RoutePropsModel> = ({
   ...props
 }) => {
   const { wrapperProps } = useLayoutStyles({ props });
-  const { isActive, isMounted, location, push } = useRouter();
+  const { isActive, isMounted, location, replace } = useRouter();
   const isMountedF = isMountedOverride ?? isMounted;
   const theme = useTheme();
 
@@ -112,11 +112,9 @@ export const Route: LFCModel<RoutePropsModel> = ({
             isFullSize
             isOpen={isMountedF && isActive({ from: `#${hash}`, pathname: v.pathname })}
             key={v.pathname}
-            onToggle={(v) => {
-              if (!v) {
-                const { params } = location;
-                delete params?.['hash'];
-                push({ params, pathname: location.pathname });
+            onToggle={(isOpen) => {
+              if (!isOpen) {
+                replace({ params: { hash: undefined }, pathname: location.pathname || '/' });
               }
             }}
             title={v.title}>
@@ -128,7 +126,10 @@ export const Route: LFCModel<RoutePropsModel> = ({
                 {v.routes?.map((vv) => (
                   <Route
                     isAbsoluteFill
-                    isMounted={isActive({ from: `#${hash}`, pathname: vv.fullpath })}
+                    isMounted={isActive({
+                      from: `#${hash}`,
+                      pathname: vv.fullpath,
+                    })}
                     key={vv.pathname}
                     route={vv}
                   />

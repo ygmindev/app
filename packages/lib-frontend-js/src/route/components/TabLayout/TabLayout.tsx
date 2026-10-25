@@ -5,6 +5,7 @@ import { useTranslation } from '@lib/frontend/locale/hooks/useTranslation/useTra
 import { type TabLayoutPropsModel } from '@lib/frontend/route/components/TabLayout/TabLayout.models';
 import { useRouter } from '@lib/frontend/route/hooks/useRouter/useRouter';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
+import { THEME_COLOR_MORE } from '@lib/frontend/style/style.constants';
 import { SHAPE_POSITION } from '@lib/frontend/style/utils/styler/shapeStyler/shapeStyler.constants';
 import { filterNil } from '@lib/shared/core/utils/filterNil/filterNil';
 
@@ -45,6 +46,7 @@ export const TabLayout: LFCModel<TabLayoutPropsModel> = ({ children, route, type
       />
 
       <Wrapper
+        backgroundColor={THEME_COLOR_MORE.SURFACE}
         flex
         position={SHAPE_POSITION.RELATIVE}>
         {children}
