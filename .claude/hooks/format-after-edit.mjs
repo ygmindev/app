@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const MAX_LINES = 40;
-const NOISE = /(INFO|DEBUG): |injected env|^\$ |ELIFECYCLE|^Command failed with exit code|^\s*$/;
 
 const readStdin = async () => {
   let data = '';
@@ -16,6 +15,9 @@ const readStdin = async () => {
   return data;
 };
 
+const run = (cmd, args) =>
+  spawnSync(cmd, args, { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
+
 const input = JSON.parse((await readStdin()) || '{}');
 const file = input.file_path ?? input.tool_input?.file_path;
 
@@ -23,36 +25,32 @@ if (!file || !existsSync(file)) {
   process.exit(0);
 }
 
-const task = /\.py$/.test(file)
-  ? ['lintPython']
-  : /\.(ts|tsx|js|jsx|mjs|cjs)$/.test(file)
-    ? ['lint', '--isFix=true']
-    : undefined;
+let result;
+let label;
 
-if (!task) {
+if (/\.py$/.test(file)) {
+  label = 'uv run ruff';
+  result = run('uv', ['run', 'ruff', 'check', '--fix', file]);
+  if (result.status === 0) {
+    result = run('uv', ['run', 'ruff', 'format', file]);
+  }
+} else if (/\.(ts|tsx|js|jsx|mjs|cjs|json)$/.test(file)) {
+  label = 'pnpm exec prettier';
+  result = run('pnpm', ['exec', 'prettier', '--write', file]);
+} else {
   process.exit(0);
 }
-
-const result = spawnSync(
-  'pnpm',
-  ['run', 'run', task[0], `--files=${file}`, ...task.slice(1), '--no-interactive'],
-  { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 },
-);
 
 if (result.status === 0) {
   process.exit(0);
 }
 
-const lines = [
-  ...new Set(
-    `${result.stdout ?? ''}\n${result.stderr ?? ''}`
-      .split('\n')
-      .filter((line) => !NOISE.test(line)),
-  ),
-];
+const lines = `${result.stdout ?? ''}\n${result.stderr ?? ''}`
+  .split('\n')
+  .filter((line) => line.trim());
 const shown = lines.slice(0, MAX_LINES).join('\n');
 process.stderr.write(
-  `Lint errors remain in ${file} after auto-fix (pnpm run run ${task[0]}):\n${shown}${
+  `Formatting/lint errors remain in ${file} (${label}):\n${shown}${
     lines.length > MAX_LINES ? `\n... ${lines.length - MAX_LINES} more line(s)` : ''
   }\n`,
 );

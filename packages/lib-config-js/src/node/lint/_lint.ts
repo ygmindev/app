@@ -2,10 +2,10 @@ import eslintPlugin from '@eslint/js';
 import { fromRoot } from '@lib/backend/file/utils/fromRoot/fromRoot';
 import { type _LintConfigModel, type LintConfigModel } from '@lib/config/node/lint/lint.models';
 import { trimValue } from '@lib/shared/core/utils/trimValue/trimValue';
+import eslintConfigPrettier from 'eslint-config-prettier/flat';
 import { flatConfigs as importPlugin } from 'eslint-plugin-import';
 import jsoncPlugin from 'eslint-plugin-jsonc';
 import perfectionist from 'eslint-plugin-perfectionist';
-import prettierPlugin from 'eslint-plugin-prettier/recommended';
 import reactPlugin from 'eslint-plugin-react';
 import unusedImportsPlugin from 'eslint-plugin-unused-imports';
 import { defineConfig } from 'eslint/config';
@@ -147,7 +147,7 @@ export const _lint = ({ exclude, unusedIgnore }: LintConfigModel): _LintConfigMo
       rules: { '@typescript-eslint/explicit-function-return-type': 'off' },
     },
 
-    // Prettier options come from the root `.prettierrc.json` (single source of truth, shared with editors)
-    prettierPlugin,
+    // Disable ESLint rules that conflict with Prettier (formatting runs standalone via `prettier`)
+    eslintConfigPrettier,
   ) as _LintConfigModel;
 };

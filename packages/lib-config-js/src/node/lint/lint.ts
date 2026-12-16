@@ -43,9 +43,13 @@ export const lintConfig = new Config<LintConfigModel, _LintConfigModel>({
         : root === appRoot
           ? include.map((v) => `"${appRoot}/packages/*/${v}"`).join(' ')
           : include.map((v) => `"${root}/${v}"`).join(' ');
-      return `pnpm exec eslint --config "${fromRoot(configFilename)}" ${
+      const eslintCmd = `pnpm exec eslint --config "${fromRoot(configFilename)}" ${
         isFix ? '--fix' : ''
       } --no-error-on-unmatched-pattern ${targets}`;
+      const prettierCmd = `pnpm exec prettier ${
+        isFix ? '--write' : '--check'
+      } --no-error-on-unmatched-pattern ${targets}`;
+      return `${eslintCmd} && ${prettierCmd}`;
     },
 
     unusedIgnore: '^_',

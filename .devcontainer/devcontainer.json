@@ -1,0 +1,12 @@
+{
+  "customizations": {
+    "vscode": {
+      "extensions": ["charliermarsh.ruff", "dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  },
+  "dockerComposeFile": "../docker-compose.yml",
+  "name": "yg-app",
+  "postCreateCommand": "pnpm install --frozen-lockfile && uv sync --frozen",
+  "service": "dev",
+  "workspaceFolder": "/workspace"
+}

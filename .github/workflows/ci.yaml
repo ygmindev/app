@@ -1,0 +1,71 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          cache: pnpm
+          node-version: 24
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check TypeScript
+        run: pnpm run run typeCheck --no-interactive
+
+      - name: Lint changed JS/TS files
+        if: github.event_name == 'pull_request'
+        run: |
+          CHANGED=$(git diff --name-only --diff-filter=d "origin/${{ github.base_ref }}...HEAD" -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' | paste -sd, -)
+          if [ -n "$CHANGED" ]; then
+            pnpm run run lint --files="$CHANGED" --isFix=false --no-interactive
+          else
+            echo "No JS/TS files changed."
+          fi
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install Python dependencies
+        run: uv sync --frozen
+
+      - name: Lint & format check (ruff)
+        run: |
+          uv run ruff check packages
+          uv run ruff format --check packages
+
+      - name: Type-check changed Python files (ty)
+        if: github.event_name == 'pull_request'
+        run: |
+          CHANGED=$(git diff --name-only --diff-filter=d "origin/${{ github.base_ref }}...HEAD" -- '*.py' | tr '\n' ' ')
+          if [ -n "$CHANGED" ]; then
+            uv run ty check $CHANGED
+          else
+            echo "No Python files changed."
+          fi

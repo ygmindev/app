@@ -67,7 +67,7 @@ try {
   if (match) {
     respond(match.decision, match.user, match.agent);
   }
-  respond('allow');
+  process.exit(0);
 } catch (error) {
   respond(
     'deny',

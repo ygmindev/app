@@ -11,6 +11,7 @@ import { lint } from '@tool/task/node/tasks/lint/lint.task';
 import { test } from '@tool/task/node/tasks/test/test.task';
 import { typeCheck } from '@tool/task/node/tasks/typeCheck/typeCheck.task';
 import { lintPython } from '@tool/task/python/tasks/lintPython/lintPython.task';
+import { typeCheckPython } from '@tool/task/python/tasks/typeCheckPython/typeCheckPython.task';
 import { execSync } from 'child_process';
 import { existsSync } from 'fs';
 import { resolve } from 'path';
@@ -70,6 +71,8 @@ export const checkChanged = buildTask<CheckChangedParamsModel, CheckChangedModel
     if (pyFiles.length) {
       logger.info(`checkChanged: linting ${pyFiles.length} Python file(s) with uv + ruff`);
       await lintPython({ files: pyFiles.join(','), isFix });
+      logger.info(`checkChanged: type-checking ${pyFiles.length} Python file(s) with uv + ty`);
+      await typeCheckPython({ files: pyFiles.join(',') });
       if (withTests) {
         const pyPackages = Array.from(
           new Set(
