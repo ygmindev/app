@@ -15,7 +15,7 @@ export class ExecutionContext implements ExecutionContextModel {
   environment?: ENVIRONMENT;
 
   @withField({ isOptional: true, type: DATA_TYPE.JSON })
-  overrrides?: Partial<EnvironmentConfigModel>;
+  overrides?: Partial<EnvironmentConfigModel>;
 
   @withField({ isOptional: true })
   queue?: string;

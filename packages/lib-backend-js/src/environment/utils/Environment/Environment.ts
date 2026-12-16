@@ -22,14 +22,14 @@ export class Environment extends Bootstrappable implements EnvironmentModel {
   public app?: string;
   public environment?: ENVIRONMENT;
   public keys: Array<StringKeyModel<EnvironmentConfigModel>> = [];
-  public overrrides?: Partial<EnvironmentConfigModel>;
+  public overrides?: Partial<EnvironmentConfigModel>;
   public variables: Partial<EnvironmentConfigModel> = { ...process.env };
 
   constructor(params: EnvironmentParamsModel = {}) {
     super();
     this.app = params.app;
     this.environment = params.environment;
-    this.overrrides = params.overrrides;
+    this.overrides = params.overrides;
   }
 
   exportEnv(pathname: string): void {
@@ -70,7 +70,7 @@ export class Environment extends Bootstrappable implements EnvironmentModel {
     Object.assign(this.variables, {
       ...currentEnv,
       ...process.env,
-      ...(this.overrrides ?? {}),
+      ...(this.overrides ?? {}),
       NODE_ENV: environmentF,
     });
     Object.assign(process.env, this.variables);

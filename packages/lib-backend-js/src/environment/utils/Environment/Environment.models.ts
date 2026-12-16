@@ -5,7 +5,7 @@ import { type ENVIRONMENT } from '@lib/shared/environment/environment.constants'
 export type EnvironmentParamsModel = {
   app?: string;
   environment?: ENVIRONMENT;
-  overrrides?: Partial<EnvironmentConfigModel>;
+  overrides?: Partial<EnvironmentConfigModel>;
 };
 
 export type EnvironmentModel = BootstrappableModel & {

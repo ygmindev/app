@@ -7,14 +7,14 @@ export const WORKFLOW_RESOURCE_PARAMS = {
     { id: '_id' },
     { id: 'name' },
     { id: 'description' },
-    { fields: [{ id: 'environment' }, { id: 'app' }, { id: 'overrrides' }], id: 'context' },
+    { fields: [{ id: 'environment' }, { id: 'app' }, { id: 'overrides' }], id: 'context' },
     { id: 'params' },
     {
       fields: [
         { id: 'name' },
         { id: 'params' },
         { id: 'type' },
-        { fields: [{ id: 'environment' }, { id: 'app' }, { id: 'overrrides' }], id: 'context' },
+        { fields: [{ id: 'environment' }, { id: 'app' }, { id: 'overrides' }], id: 'context' },
       ],
       id: 'steps',
     },

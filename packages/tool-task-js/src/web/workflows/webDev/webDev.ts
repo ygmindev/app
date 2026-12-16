@@ -14,7 +14,7 @@ export const webDev: BuildWorkflowParamsModel<
 > = {
   context: {
     environment: ENVIRONMENT.DEVELOPMENT,
-    overrrides: {
+    overrides: {
       ENV_PLATFORM: PLATFORM.WEB,
     },
   },

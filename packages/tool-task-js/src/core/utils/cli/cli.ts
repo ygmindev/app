@@ -90,14 +90,14 @@ export class Cli extends Bootstrappable implements CliModel {
             stepContext?.root ?? (stepContext?.app ? await getAppRoot(stepContext.app) : undefined);
           const rootF = pkg ?? fromRoot();
           if (pkg) {
-            stepContext = merge([stepContext, { overrrides: { PKG_NAME: fileInfo(rootF).main } }]);
+            stepContext = merge([stepContext, { overrides: { PKG_NAME: fileInfo(rootF).main } }]);
           }
           return withDir(rootF, async () =>
             withEnvironment(
               {
                 app: stepContext?.app,
                 environment: stepContext?.environment,
-                overrrides: stepContext?.overrrides,
+                overrides: stepContext?.overrides,
               },
               async () => funcF(stepParams, stepContext),
             ),
@@ -145,7 +145,7 @@ export class Cli extends Bootstrappable implements CliModel {
     const context: ExecutionContextModel = {
       app: args.app,
       environment,
-      overrrides: { APP_NAME: appName },
+      overrides: { APP_NAME: appName },
       queue,
       root,
     };

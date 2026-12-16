@@ -35,7 +35,7 @@ export const buildTask =
     const pkg = contextF?.root ?? (contextF?.app ? await getAppRoot(contextF.app) : undefined);
     const rootF = pkg ?? fromRoot();
     if (pkg) {
-      contextF = merge([contextF, { overrrides: { PKG_NAME: fileInfo(rootF).main } }]);
+      contextF = merge([contextF, { overrides: { PKG_NAME: fileInfo(rootF).main } }]);
     }
     contextF.root = rootF;
     const environment =
@@ -46,7 +46,7 @@ export const buildTask =
         {
           app: contextF.app,
           environment: (environment ?? contextF.environment) as ENVIRONMENT,
-          overrrides: contextF.overrrides,
+          overrides: contextF.overrides,
         },
         async () => fn(paramsF, contextF),
       ),

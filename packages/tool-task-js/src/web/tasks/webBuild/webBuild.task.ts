@@ -17,7 +17,7 @@ import {
 export const webBuild = buildTask<WebBuildParamsModel, WebBuildModel>({
   context: {
     environment: ENVIRONMENT.PRODUCTION,
-    overrrides: {
+    overrides: {
       ENV_PLATFORM: PLATFORM.WEB,
     },
   },

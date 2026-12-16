@@ -14,14 +14,14 @@ export const withEnvironment = async <TType extends unknown>(
   const currentEnv: EnvironmentParamsModel = {
     app: current.app,
     environment: current.environment ?? (process.env.NODE_ENV as ENVIRONMENT),
-    overrrides: { ...current.overrrides },
+    overrides: { ...current.overrides },
   };
 
   current.reset();
   let environment = new Environment({
     app: params?.app,
     environment: params?.environment ?? (process.env.NODE_ENV as ENVIRONMENT),
-    overrrides: params?.overrrides,
+    overrides: params?.overrides,
   });
   await environment.initialize();
   const result = await fn();
