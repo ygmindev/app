@@ -2,7 +2,6 @@ import { type _ChartContainerPropsModel } from '@lib/frontend/chart/ChartContain
 import { type SFCPropsModel } from '@lib/frontend/core/core.models';
 import { cloneElement, type CSSProperties, type ReactElement } from 'react';
 import { Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { type Payload } from 'recharts/types/component/DefaultLegendContent';
 
 export const _ChartContainer = <TType,>({
   axisColor,
@@ -37,9 +36,8 @@ export const _ChartContainer = <TType,>({
 
         <Legend
           key="legend"
-          payload={series as Array<Payload>}
-          style={textStyles as CSSProperties}
           verticalAlign="top"
+          wrapperStyle={textStyles as CSSProperties}
         />,
       ],
       data,

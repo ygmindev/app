@@ -5,4 +5,4 @@ import { type VendorModel } from '@lib/model/admin/Vendor/Vendor.models';
 
 export type UseUtilityResourceParamsModel = UseResourceQueryHookParamsModel<VendorModel>;
 
-export type UseUtilityResourceModel = UseResourceModel<UtilityModel>;
+export type UseUtilityResourceModel = UseResourceModel<UtilityModel, VendorModel>;

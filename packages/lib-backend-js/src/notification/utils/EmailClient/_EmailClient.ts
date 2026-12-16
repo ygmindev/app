@@ -24,7 +24,7 @@ export class _EmailClient implements _EmailClientModel {
   async send({ from, params, template, to }: EmailMessageModel): Promise<void> {
     await new Email({
       send: true,
-      transport: this._transport,
+      transport: this._transport as unknown as Email.NodeMailerTransportOptions,
       views: { options: { extension: 'ejs' }, root: this._templateDir },
     }).send({ locals: params, message: { from, to }, template });
   }

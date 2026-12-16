@@ -280,7 +280,7 @@ const stripMarkers = ({
       {
         visitor: {
           Program: {
-            exit(path: NodePath) {
+            exit(path: NodePath<babelTypes.Program>) {
               path.scope.crawl();
               for (const v of path.get('body')) {
                 if (!v.isImportDeclaration()) continue;

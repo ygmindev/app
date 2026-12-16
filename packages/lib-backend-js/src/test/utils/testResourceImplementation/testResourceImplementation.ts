@@ -7,7 +7,7 @@ import { type TestableResourceModel } from '@lib/model/test/TestableResource/Tes
 import { NotFoundError } from '@lib/shared/core/errors/NotFoundError/NotFoundError';
 import { type ResourceImplementationModel } from '@lib/shared/resource/utils/ResourceImplementation/ResourceImplementation.models';
 import { expectEqualsTestableResource } from '@lib/shared/test/utils/expectEqualsTestableResource/expectEqualsTestableResource';
-import { seed } from '@tool/task/database/tasks/seed/seed.task';
+import { databaseSeed } from '@tool/task/database/tasks/databaseSeed/databaseSeed.task';
 import every from 'lodash/every';
 
 export const testResourceImplementation = <
@@ -26,7 +26,7 @@ export const testResourceImplementation = <
 
     beforeAll(async () => {
       await initialize({ database: () => databaseConfig.params() });
-      await seed({ entities: [TESTABLE_ENTITY_RESOURCE_NAME] });
+      await databaseSeed({ entities: [TESTABLE_ENTITY_RESOURCE_NAME] });
 
       implementation = getImplementation();
       root = (await getRoot?.()) as TRoot extends undefined ? never : string;

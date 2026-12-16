@@ -5,12 +5,15 @@ import {
 import { render } from '@testing-library/react-native';
 import { type ReactElement } from 'react';
 
-export const _render = ({ Wrapper, element }: _RenderParamsModel): _RenderModel => {
-  const { findByTestId, findByText, unmount } = render(element, { wrapper: Wrapper });
+export const _render = ({ element, Wrapper }: _RenderParamsModel): _RenderModel => {
+  const rendered = Promise.resolve(render(element, { wrapper: Wrapper }));
   return {
     findByTestId: async (testId: string) =>
-      findByTestId(testId) as unknown as Promise<ReactElement>,
-    findByText: async (text: string) => findByText(text) as unknown as Promise<ReactElement>,
-    unmount,
+      (await rendered).findByTestId(testId) as unknown as ReactElement,
+    findByText: async (text: string) =>
+      (await rendered).findByText(text) as unknown as ReactElement,
+    unmount: () => {
+      void rendered.then((r) => r.unmount());
+    },
   };
 };

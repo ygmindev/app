@@ -8,6 +8,6 @@ import startCase from 'lodash/startCase';
 export const timezoneFormat = (params: TimezoneFormatParamsModel): TimezoneFormatModel =>
   isString(params)
     ? params.replace('_', ' ').split('/').map(startCase).join('/')
-    : `${timezoneFormat(params.name)} (UTC${params.offset < 0 ? '-' : '+'}${Math.abs(
+    : `${timezoneFormat(params.id)} (UTC${params.offset < 0 ? '-' : '+'}${Math.abs(
         params.offset,
       )}:00)`;

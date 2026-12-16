@@ -14,7 +14,7 @@ import { useUnmount } from '@lib/frontend/core/hooks/useUnmount/useUnmount';
 import { DataBoundary } from '@lib/frontend/data/components/DataBoundary/DataBoundary';
 import { SwitchInput } from '@lib/frontend/data/components/SwitchInput/SwitchInput';
 import { useTranslation } from '@lib/frontend/locale/hooks/useTranslation/useTranslation';
-import { useActions } from '@lib/frontend/state/hooks/useActions/useActions';
+import { useStore } from '@lib/frontend/state/hooks/useStore/useStore';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
 import { useCurrentUser } from '@lib/frontend/user/hooks/useCurrentUser/useCurrentUser';
 import { PAYMENT_METHOD_TYPE } from '@lib/model/billing/PaymentMethod/PaymentMethod.models';
@@ -35,7 +35,7 @@ export const NewPaymentMethodInput: RLFCModel<
   const currentUser = useCurrentUser();
   const { create: bankCreate } = useBankResource({ root: currentUser?._id });
   const { create: cardCreate } = useCardResource({ root: currentUser?._id });
-  const actions = useActions();
+  const [paymentMethods, paymentMethodsSet] = useStore('billing.paymentMethods');
 
   const [isPrimary, isPrimarySet] = useState<boolean>(true);
 
@@ -56,7 +56,7 @@ export const NewPaymentMethodInput: RLFCModel<
           return (await cardCreate({ form: formF })).result;
       }
     })();
-    paymentMethod && actions?.billing.paymentMethods.add(paymentMethod);
+    paymentMethod && paymentMethodsSet([...(paymentMethods ?? []), paymentMethod]);
     return paymentMethod;
   };
 

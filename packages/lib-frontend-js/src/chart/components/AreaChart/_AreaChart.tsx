@@ -1,6 +1,6 @@
 import { type _AreaChartPropsModel } from '@lib/frontend/chart/components/AreaChart/_AreaChart.models';
 import { type SFCPropsModel } from '@lib/frontend/core/core.models';
-import { type ReactElement } from 'react';
+import { type CSSProperties, type ReactElement } from 'react';
 import { Area, AreaChart } from 'recharts';
 
 export const _AreaChart = <TType,>({
@@ -16,7 +16,7 @@ export const _AreaChart = <TType,>({
   <AreaChart
     data={data}
     height={height}
-    style={textStyles}
+    style={textStyles as CSSProperties}
     width={width}>
     <defs>
       {series?.map(({ color, id }) => (

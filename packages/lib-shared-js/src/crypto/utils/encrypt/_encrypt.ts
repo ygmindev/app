@@ -8,7 +8,7 @@ const SERVER_KEY_LENGTH = toNumber(process.env.SERVER_KEY_LENGTH);
 const SERVER_ENCRYPTION_ALGORITHM = process.env.SERVER_ENCRYPTION_ALGORITHM as CipherCCMTypes;
 
 export const SERVER_KEY = scryptSync(
-  Buffer.from(process.env.SERVER_APP_SECRET),
+  Buffer.from(process.env.SERVER_APP_SECRET ?? ''),
   randomBytes(SERVER_IV_LENGTH),
   SERVER_KEY_LENGTH,
 );

@@ -23,6 +23,6 @@ describe(displayName, () => {
         { pathname: '/c', routes: [{ pathname: '/c2' }, { pathname: '/c3' }] },
       ]),
     });
-    expect(result.map(({ fullpath }) => fullpath)).toStrictEqual(['/b', '/b/b2']);
+    expect(result.map(({ route }) => route.fullpath)).toStrictEqual(['/b', '/b/b2']);
   });
 });

@@ -1,7 +1,7 @@
 import { authorize } from '@lib/backend/auth/utils/authorize/authorize';
 import { ACCESS_ROLE } from '@lib/model/auth/Access/Access.constants';
-import { withTest } from '@lib/shared/test/utils/withTest/withTest';
 import { USER_FIXTURE } from '@lib/model/user/User/User.fixtures';
+import { withTest } from '@lib/shared/test/utils/withTest/withTest';
 
 const { displayName } = withTest({ authorize });
 
@@ -11,7 +11,7 @@ describe(displayName, () => {
     expect(result).toStrictEqual(true);
 
     result = await authorize({
-      context: { user: { _id: USER_FIXTURE._id, claims: USER_FIXTURE } },
+      context: { user: USER_FIXTURE },
       roles: [ACCESS_ROLE.USER],
     });
     expect(result).toStrictEqual(true);

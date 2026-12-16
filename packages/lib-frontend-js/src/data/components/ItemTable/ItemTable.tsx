@@ -8,7 +8,7 @@ import { type ItemTablePropsModel } from '@lib/frontend/data/components/ItemTabl
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
 import { useTheme } from '@lib/frontend/style/hooks/useTheme/useTheme';
 import { THEME_SIZE } from '@lib/frontend/style/style.constants';
-import { FLEX_JUSTIFY } from '@lib/frontend/style/utils/styler/flexStyler/flexStyler.constants';
+import { FLEX_ALIGN } from '@lib/frontend/style/utils/styler/flexStyler/flexStyler.constants';
 import { filterNil } from '@lib/shared/core/utils/filterNil/filterNil';
 import isString from 'lodash/isString';
 
@@ -46,7 +46,7 @@ export const ItemTable: LFCModel<ItemTablePropsModel> = ({ elementState, items, 
           {title && <AsyncText isEllipsis>{title}</AsyncText>}
 
           <Skeleton
-            align={FLEX_JUSTIFY.END}
+            align={FLEX_ALIGN.END}
             elementState={elementState}
             flex>
             {isString(description) ? <AsyncText>{description}</AsyncText> : description}

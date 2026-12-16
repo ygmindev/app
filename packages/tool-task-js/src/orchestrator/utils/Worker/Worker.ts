@@ -1,5 +1,5 @@
 import { initialize } from '@lib/backend/setup/utils/initialize/initialize';
-import { databaseConfig } from '@lib/config/database/database.orchestrator';
+import { databaseConfig } from '@lib/config/database/database.internal';
 import { _Worker } from '@tool/task/orchestrator/utils/Worker/_Worker';
 import {
   type WorkerModel,

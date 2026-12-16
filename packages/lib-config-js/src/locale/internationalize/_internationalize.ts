@@ -59,7 +59,6 @@ export const _internationalize = ({
     instance = instanceGlobal.cloneInstance({
       ...config,
       forkResourceStore: true,
-      initImmediate: false,
     });
   } else {
     instance = instanceGlobal = createInstance(config);

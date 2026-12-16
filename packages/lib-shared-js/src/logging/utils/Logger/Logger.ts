@@ -7,7 +7,7 @@ import {
 
 export class Logger extends _Logger implements LoggerModel {
   constructor() {
-    super(loggingConfig.config());
+    super(loggingConfig.params());
   }
 
   fail = (params: LogArgsModel, ...rest: Array<LogArgsModel>): void =>

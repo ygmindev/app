@@ -245,9 +245,9 @@ export const StepFormF = <TType, TResult = void>({
                       },
                       onValidate: (e?: FormErrorModel<Partial<TType>>) =>
                         !isEmpty(e) && isValidSet({ ...isValid, [id]: false }),
-                      ref: (v) => {
+                      ref: ((v: FormContainerRefModel<Partial<TType>> | null) => {
                         v && stepRefs.current && (stepRefs.current[id] = v);
-                      },
+                      }) as never,
                       validators: {
                         ...elementF.props.validators,
                         ...validators,

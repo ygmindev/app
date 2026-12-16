@@ -1,7 +1,6 @@
 import { StripeAdminImplementation } from '@lib/backend/billing/utils/StripeAdminImplementation/StripeAdminImplementation';
 import { type StripeAdminImplementationModel } from '@lib/backend/billing/utils/StripeAdminImplementation/StripeAdminImplementation.models';
 import { withContainer } from '@lib/backend/core/utils/withContainer/withContainer';
-import { ObjectId } from '@lib/shared/data/utils/ObjectId/ObjectId';
 import { RequestContextModel } from '@lib/config/api/api.models';
 import { BankImplementation } from '@lib/model/billing/Bank/BankImplementation/BankImplementation';
 import { type BankImplementationModel } from '@lib/model/billing/Bank/BankImplementation/BankImplementation.models.js';
@@ -30,6 +29,7 @@ import { NotFoundError } from '@lib/shared/core/errors/NotFoundError/NotFoundErr
 import { groupBy } from '@lib/shared/core/utils/groupBy/groupBy';
 import { pick } from '@lib/shared/core/utils/pick/pick';
 import { withInject } from '@lib/shared/core/utils/withInject/withInject';
+import { ObjectId } from '@lib/shared/data/utils/ObjectId/ObjectId';
 import round from 'lodash/round';
 
 @withContainer()
@@ -83,7 +83,7 @@ export class PaymentMethodImplementation implements PaymentMethodImplementationM
           )?.result;
 
           const amount = round(
-            productsF?.reduce((result, product) => {
+            productsF?.items?.reduce((result, product) => {
               const pricings = productsGrouped?.[(product._id as unknown as ObjectId).toString()];
               const productPrice = pricings
                 ?.filter((pricing) =>
@@ -134,8 +134,10 @@ export class PaymentMethodImplementation implements PaymentMethodImplementationM
       const { result: banks } = await this.bankImplementation.getMany({ root: userId });
       const { result: cards } = await this.cardImplementation.getMany({ root: userId });
       return [
-        ...(banks?.map((v) => ({ ...pick(v, fields), type: PAYMENT_METHOD_TYPE.BANK })) ?? []),
-        ...(cards?.map((v) => ({ ...pick(v, fields), type: PAYMENT_METHOD_TYPE.CARD })) ?? []),
+        ...(banks?.items?.map((v) => ({ ...pick(v, fields), type: PAYMENT_METHOD_TYPE.BANK })) ??
+          []),
+        ...(cards?.items?.map((v) => ({ ...pick(v, fields), type: PAYMENT_METHOD_TYPE.CARD })) ??
+          []),
       ];
     }
     throw new UnauthenticatedError();

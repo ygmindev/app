@@ -36,7 +36,9 @@ export const GroupTypesForm: LFCModel<GroupTypesFormPropsModel> = ({
       onSubmit={onSubmit}
       onSuccess={onSuccess}
       topElement={() => <Text fontStyle={FONT_STYLE.HEADLINE}>{t('group:nameFormMessage')}</Text>}
-      validators={{ types: validateNotEmpty }}
+      validators={{
+        types: [({ value }) => (value?.length ? null : validateNotEmpty({ value: '' }))],
+      }}
     />
   );
 };

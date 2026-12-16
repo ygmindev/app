@@ -59,7 +59,7 @@ export const useForm = <TType, TResult = void>({
       redirect && replace(redirect);
       return data ?? null;
     } catch (e) {
-      logger.error(e);
+      logger.error(e as Error);
       onError ? onError(e as Error) : handleError(e as Error);
     } finally {
       isBlocking && isAppLoadingSet(false);

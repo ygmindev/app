@@ -22,7 +22,7 @@ describe(displayName, () => {
     const platforms = Object.keys(PLATFORM);
     platforms.forEach((platform) =>
       writeFile({
-        filename: fromRoot(`${FILENAME}.${platform}.ts`),
+        pathname: fromRoot(`${FILENAME}.${platform}.ts`),
         value: `${CONTENT}.${platform}`,
       }),
     );

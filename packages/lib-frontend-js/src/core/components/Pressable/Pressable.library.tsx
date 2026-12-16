@@ -10,7 +10,7 @@ export const props: LibraryPropsModel<PressablePropsModel> = {
   Component: Pressable,
   defaultProps: {
     children: <Text>children</Text>,
-    onPress: () => null,
+    onPress: () => undefined,
   },
   variants: [
     ...cartesianObject({

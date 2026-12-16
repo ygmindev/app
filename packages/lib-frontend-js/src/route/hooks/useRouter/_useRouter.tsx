@@ -96,7 +96,9 @@ export const _useRouter = <TType extends unknown>(): _UseRouterModel<TType> => {
       void waitFor({ condition: () => navigationRef.isReady() }).then(() => {
         const [rootName, nestedPayload] = getNestedPathname(pathname, params) as [string, object];
         if (pathname.startsWith('#')) {
-          navigationRef.current?.navigate(rootName, nestedPayload);
+          (
+            navigationRef.current as unknown as { navigate(name: string, params: object): void }
+          )?.navigate(rootName, nestedPayload);
           return;
         }
         navigationRef.current?.dispatch(StackActions.push(rootName, nestedPayload));
@@ -118,7 +120,9 @@ export const _useRouter = <TType extends unknown>(): _UseRouterModel<TType> => {
       void waitFor({ condition: () => navigationRef.isReady() }).then(() => {
         const [rootName, nestedPayload] = getNestedPathname(pathname, params) as [string, object];
         if (pathname.startsWith('#')) {
-          navigationRef.current?.navigate(rootName, nestedPayload);
+          (
+            navigationRef.current as unknown as { navigate(name: string, params: object): void }
+          )?.navigate(rootName, nestedPayload);
           return;
         }
         navigationRef.current?.dispatch(StackActions.replace(rootName, nestedPayload));

@@ -13,7 +13,7 @@ export const ReportPage: LFCModel<ReportPagePropsModel> = ({ ...props }) => {
   return (
     <MainLayout {...wrapperProps}>
       <RouteList
-        routes={data?.result?.map(({ name }) => ({ pathname: name ?? '', title: name }))}
+        routes={data?.result?.items?.map(({ name }) => ({ pathname: name ?? '', title: name }))}
         title="tests"
       />
     </MainLayout>

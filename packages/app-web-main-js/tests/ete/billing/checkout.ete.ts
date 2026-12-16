@@ -20,7 +20,7 @@ describe(TEST_NAME, () => {
   const addProductsToCart = async (): Promise<void> => {
     const productService = Container.get(ProductImplementation);
     const [product1, product2] =
-      (await productService.getMany({ options: { take: 2 } })).result ?? [];
+      (await productService.getMany({ options: { limit: 2 } })).result?.items ?? [];
 
     if (product1 && product2) {
       await screen.open(PRODUCTS);

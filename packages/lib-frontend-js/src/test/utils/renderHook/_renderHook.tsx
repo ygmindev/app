@@ -1,4 +1,4 @@
-import { Root } from '@lib/frontend/root/containers/Root/Root.base';
+import { Root } from '@lib/frontend/root/containers/Root/Root';
 import {
   type _RenderHookModel,
   type _RenderHookParamsModel,

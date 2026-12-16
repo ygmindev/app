@@ -88,10 +88,12 @@ export const Activatable: RSFCModel<ActivatableRefModel, ActivatablePropsModel> 
   return isVisible
     ? childrenF
     : childrenF
-      ? cloneElement(childrenF, {
+      ? cloneElement(childrenF as ReactElement<{ style?: ViewStyleModel }>, {
           ...triggerProps,
-          // TODO: fix typing
-          style: { ...childrenF.props.style, ...styles } as ViewStyleModel,
+          style: {
+            ...(childrenF.props as { style?: ViewStyleModel })?.style,
+            ...styles,
+          } as ViewStyleModel,
         })
       : childrenF || null;
 };

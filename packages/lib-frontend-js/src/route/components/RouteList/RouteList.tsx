@@ -14,7 +14,7 @@ export const RouteList: LFCModel<RouteListPropsModel> = ({ root, routes, title, 
         description,
         icon,
         id: pathname,
-        onPress: () => push({ pathname, root }),
+        onPress: () => push({ pathname: root ? `${root}/${pathname}` : pathname }),
         title: title ?? pathname,
       }))}
       title={title}

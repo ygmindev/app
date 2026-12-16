@@ -8,7 +8,7 @@ import { useTheme } from '@lib/frontend/style/hooks/useTheme/useTheme';
 import { type WithIdModel } from '@lib/shared/core/utils/withId/withId.models';
 import { type ReactElement, useCallback, useMemo } from 'react';
 import { useImperativeHandle, useRef } from 'react';
-import { FlatList, type FlatListProps, type ScrollView } from 'react-native';
+import { FlatList, type FlatListProps, type ScrollViewInstance } from 'react-native';
 
 const _FlatList = <TType extends WithIdModel>({
   maxHeight,
@@ -23,7 +23,7 @@ const _FlatList = <TType extends WithIdModel>({
   const flatListRef = useRef<FlatList>(null);
   useImperativeHandle(ref, () => ({
     scrollTo: ({ isAnimated, x, y }) =>
-      (flatListRef.current?.getScrollableNode() as ScrollView).scrollTo({
+      (flatListRef.current?.getScrollableNode() as ScrollViewInstance).scrollTo({
         animated: isAnimated,
         x,
         y,
@@ -58,8 +58,8 @@ export const _VirtualizedList = <TType extends WithIdModel>({
         getProps: ({
           divider,
           isHorizontal,
-          itemSize,
           items,
+          itemSize,
           maxHeight,
           renderItem,
           ...props

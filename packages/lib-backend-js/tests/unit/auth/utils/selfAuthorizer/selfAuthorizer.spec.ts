@@ -1,8 +1,8 @@
 import { selfAuthorizer } from '@lib/backend/auth/utils/selfAuthorizer/selfAuthorizer';
 import { type RequestContextModel } from '@lib/config/api/api.models';
 import { SIGN_IN_TOKEN_FIXTURE } from '@lib/model/auth/SignIn/SignIn.fixture';
-import { withTest } from '@lib/shared/test/utils/withTest/withTest';
 import { USER_FIXTURE } from '@lib/model/user/User/User.fixtures';
+import { withTest } from '@lib/shared/test/utils/withTest/withTest';
 
 const { displayName } = withTest({ selfAuthorizer });
 
@@ -15,7 +15,7 @@ describe(displayName, () => {
   test('authorized', async () => {
     const result = selfAuthorizer({
       context: CONTEXT,
-      input: { filter: [], root: { _id: USER_FIXTURE._id } },
+      input: { filter: [], root: USER_FIXTURE._id } as never,
     });
     expect(result).toStrictEqual(true);
   });
@@ -23,7 +23,7 @@ describe(displayName, () => {
   test('unauthorized', async () => {
     const result = selfAuthorizer({
       context: CONTEXT,
-      input: { filter: [], root: { _id: 'unauthorized user' } },
+      input: { filter: [], root: 'unauthorized user' } as never,
     });
     expect(result).toStrictEqual(false);
   });

@@ -6,6 +6,7 @@ const { displayName } = withTest({ useStore });
 
 describe(displayName, () => {
   test('works', async () => {
-    const { result } = renderHook(() => useStore((state) => state));
+    const { result } = renderHook(() => useStore('app'));
+    expect(result.current).toBeDefined();
   });
 });

@@ -157,7 +157,7 @@ export class _HttpImplementation implements _HttpImplementationModel {
     } catch (e) {
       const errorName = (e as Error)?.name;
       if (errorName === 'AbortError' || errorName === 'CanceledError') return null;
-      logger.error(e);
+      logger.error(e as Error);
       const eF = new HttpError(
         (e as AxiosError).response?.status ?? HTTP_STATUS_CODE.INTERNAL_SERVER_ERROR,
         stringify((e as AxiosError).response?.data),

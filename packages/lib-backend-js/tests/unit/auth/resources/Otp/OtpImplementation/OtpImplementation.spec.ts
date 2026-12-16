@@ -26,9 +26,9 @@ describe(displayName, () => {
     const { result } = await otpImplementation.getMany({
       filter: [{ field: 'email', value: USER_FIXTURE.email }],
     });
-    expect(sendSpy).toBeCalledTimes(1);
-    expect(result && result.length).toEqual(1);
-    expect(result && result[0].otp).toBeTruthy();
+    expect(sendSpy).toHaveBeenCalledTimes(1);
+    expect(result?.items?.length).toEqual(1);
+    expect(result?.items?.[0]?.otp).toBeTruthy();
   });
 
   test('verify by email', async () => {
@@ -41,6 +41,6 @@ describe(displayName, () => {
       filter: [{ field: 'email', value: USER_FIXTURE.email }],
     });
     expect(verified).toStrictEqual(true);
-    expect(result && result.length).toEqual(0);
+    expect(result?.items?.length).toEqual(0);
   });
 });

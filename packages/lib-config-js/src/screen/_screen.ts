@@ -37,7 +37,7 @@ export const _screen = ({
         ]
       : undefined,
     defaultViewport: dimension,
-    executablePath: executablePathF,
+    executablePath: executablePathF as string,
     headless: isHeadless,
     protocolTimeout: 0,
   };

@@ -19,12 +19,12 @@ Always use `pnpm run run <task|workflow>` (never `npm`, `yarn`, `poetry`, or raw
   - `pnpm run run --list` (or `--list --json`)
   - `pnpm run run <task> --help`
 - Always pass `--no-interactive` (auto-enabled when stdin is not a TTY or `CI=true`) and explicit `--key=value` flags in automated/agent shells.
-- Aliases are declared per task in `buildTask({ alias, description })` and must be unique (duplicates fail at startup); the aliases below are stable.
+- Aliases are auto-derived from camelCase initials (e.g. `typeCheck` → `tc`, `checkChanged` → `cc`), and can be pinned via `buildTask({ alias })` when needed to avoid collisions (duplicate explicit aliases fail at startup).
 - Key daily tasks:
   - `pnpm run run checkChanged --no-interactive` (`cc`) — lint modified JS/TS and Python files, type-check the whole TS project, and with `--withTests=true` run Jest tests related to the changed JS files plus pytest for affected Python packages (`--isFix=true`, `--base=<ref>`)
   - `pnpm run run lint --files=path/to/file.ts --no-interactive` (`l`) — ESLint fix/check (loads `@lib/config/node/lint/eslint.config.ts` directly via `jiti`)
   - `pnpm run run lintPython --files=path/to/file.py --no-interactive` (`lp`) — `uv run ruff check --fix` + `uv run ruff format`
-  - `pnpm run run typeCheck --no-interactive` (`tc`) — `tsc --noEmit` on the whole project; fails only on errors **not** in `.typecheck-baseline.json` (use `--updateBaseline=true` after fixing errors to ratchet it down; never to hide new ones)
+  - `pnpm run run typeCheck --no-interactive` (`tc`) — `tsc --noEmit` on the whole project (or scoped with `--app` / `--project`)
   - `pnpm run run test --app=<pkg-js> --match=<pattern> --no-interactive` (`t`) — Jest tests (`--files=<abs paths>` runs only related tests)
   - `pnpm run run testPython --app=<pkg-py> --include=<path> --no-interactive` (`tp`) — `uv run pytest`
   - `pnpm run run generate --template=<name> --<VAR>=<value> --no-interactive` (`g`) — scaffold compliant modules from `packages/tool-task-js/templates/`

@@ -14,4 +14,4 @@ export const DATE_UNIT_OPTIONS = [
   { id: DATE_UNIT.WEEK, label: ({ t }) => t('locale:week') },
   { id: DATE_UNIT.MONTH, label: ({ t }) => t('locale:month') },
   { id: DATE_UNIT.YEAR, label: ({ t }) => t('locale:year') },
-] satisfies Array<TranslatableOptionModel<AMOUNT_UNIT>>;
+] satisfies Array<TranslatableOptionModel<DATE_UNIT>>;

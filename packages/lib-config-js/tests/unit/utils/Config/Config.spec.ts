@@ -19,19 +19,18 @@ describe(displayName, () => {
   });
 
   test('works', async () => {
-    const { config } = new Config({
+    const config = new Config({
       config: CONFIG,
       params: () => ({ k1: 1, k2: 2 }),
     });
-    expect(config).toStrictEqual({ v1: '1', v2: '2' });
+    expect(config.config()).toStrictEqual({ v1: '1', v2: '2' });
   });
 
   test('overrides', async () => {
-    const { config } = new Config({
+    const config = new Config({
       config: CONFIG,
-      overrides: () => [{ k1: 1, k2: 3 }],
       params: () => ({ k1: 1, k2: 2 }),
-    });
-    expect(config).toStrictEqual({ v1: '1', v2: '3' });
+    }).extend(() => ({ k1: 1, k2: 3 }));
+    expect(config.config()).toStrictEqual({ v1: '1', v2: '3' });
   });
 });

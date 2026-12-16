@@ -1,6 +1,6 @@
 import { type _BarChartPropsModel } from '@lib/frontend/chart/components/BarChart/_BarChart.models';
 import { type SFCPropsModel } from '@lib/frontend/core/core.models';
-import { type ReactElement } from 'react';
+import { type CSSProperties, type ReactElement } from 'react';
 import { Bar, BarChart } from 'recharts';
 
 export const _BarChart = <TType,>({
@@ -16,7 +16,7 @@ export const _BarChart = <TType,>({
   <BarChart
     data={data}
     height={height}
-    style={textStyles}
+    style={textStyles as CSSProperties}
     width={width}>
     {components}
 

@@ -15,11 +15,10 @@ export const withTestScreen = ({
   email = true,
   testName,
 }: WithTestScreenParamsModel): WithTestScreenModel => {
-  let cleanUp: (() => Promise<void>) | undefined;
   const screen = new TestScreen({ dirname: testName, rootUri: APP_URI });
 
   beforeAll(async () => {
-    ({ cleanUp } = await initialize({ database: () => databaseConfig.params() }));
+    await initialize({ database: () => databaseConfig.params() });
 
     await screen.open('/');
 
@@ -51,7 +50,6 @@ export const withTestScreen = ({
   });
 
   afterAll(async () => {
-    await cleanUp?.();
     await screen.close();
   });
 

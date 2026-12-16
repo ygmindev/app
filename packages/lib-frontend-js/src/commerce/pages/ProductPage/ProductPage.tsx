@@ -25,7 +25,7 @@ export const ProductPage: LFCModel<ProductPagePropsModel> = ({ ...props }) => {
   const [product, productSet] = useState<Partial<ProductModel>>();
 
   const getProduct = async (): Promise<Partial<ProductModel> | undefined> => {
-    const result = location.params?.id && (await get({ id: [location.params?.id] }))?.result;
+    const result = location.params?.id && (await get({ id: location.params?.id }))?.result;
     return result ? { ...result, _id: result._id ?? '' } : undefined;
   };
 

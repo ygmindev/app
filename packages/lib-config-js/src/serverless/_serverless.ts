@@ -118,8 +118,7 @@ export const _serverless = ({
     [
       {
         plugins: filterNil([
-          (process.env.NODE_ENV === 'development' ||
-            process.env.NODE_ENV === 'test') &&
+          (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') &&
             !environment.variables.NODE_RUNTIME &&
             'serverless-offline',
         ]),
@@ -138,7 +137,7 @@ export const _serverless = ({
             allowCache: environment.variables.SERVER_IS_DISABLE_HOT_RELOAD,
             host: host?.split('://')[1],
             httpPort: port,
-            httpsProtocol: certificate.certificateDir,
+            httpsProtocol: certificate?.certificateDir,
             ignoreJWTSignature: true,
             lambdaPort: null,
             noPrependStageInUrl: true,
@@ -192,8 +191,8 @@ export const _serverless = ({
           // }),
           httpApi: {
             cors: {
-              allowedHeaders: cors.allowedHeaders,
-              allowedOrigins: cors.allowedOrigins,
+              allowedHeaders: cors?.allowedHeaders,
+              allowedOrigins: cors?.allowedOrigins,
             },
           },
           memorySize: memory,

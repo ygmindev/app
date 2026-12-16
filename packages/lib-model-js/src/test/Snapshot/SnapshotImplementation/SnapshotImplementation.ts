@@ -29,6 +29,6 @@ export class SnapshotImplementation implements SnapshotImplementationModel {
     const { snapshotPath } = screenConfig.params();
     const path = fromPackages('app-web-js', snapshotPath);
     const snapshots = children(path).map(({ name }) => ({ name }));
-    return { result: snapshots };
+    return { result: { items: snapshots } };
   }
 }

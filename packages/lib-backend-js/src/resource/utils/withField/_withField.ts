@@ -94,6 +94,7 @@ export const _withField =
           }) as unknown as PropertyDecorator
         )(target, propertyKey);
       }
+      const key = String(propertyKey);
       const options: PropertyOptions<object> = { nullable: isOptional, onCreate: defaultValue };
       if (isResource) {
         const entity = Resource as () => EntityClass<TType>;
@@ -104,17 +105,19 @@ export const _withField =
               array: isArray,
               entity,
               object: !isArray,
-            })(target, propertyKey);
+            })(target, key);
             break;
           }
           case FIELD_RELATION.MANY_TO_MANY: {
-            ManyToMany({
-              ...options,
-              cascade: [Cascade.ALL],
-              entity,
-              mappedBy: root,
-              owner: !root,
-            })(target, propertyKey);
+            (
+              ManyToMany({
+                ...options,
+                cascade: [Cascade.ALL],
+                entity,
+                mappedBy: root as never,
+                owner: !root,
+              }) as (t: object, k: string) => void
+            )(target, key);
             // if (!Object.prototype.hasOwnProperty.call(target, propertyKey)) {
             //   const cacheKey = Symbol(propertyKey);
 
@@ -154,11 +157,11 @@ export const _withField =
               ...options,
               cascade: [Cascade.ALL],
               entity,
-              mappedBy: root,
+              mappedBy: root as never,
               nullable: true,
               orphanRemoval: true,
               // ref: true,
-            })(target, propertyKey);
+            })(target, key);
             // if (!Object.prototype.hasOwnProperty.call(target, propertyKey)) {
             //   const cacheKey = Symbol(propertyKey);
 
@@ -199,7 +202,7 @@ export const _withField =
               cascade: [Cascade.ALL],
               entity,
               ref: true,
-            })(target, propertyKey);
+            })(target, key);
             break;
           }
           case FIELD_RELATION.ONE_TO_ONE: {
@@ -207,23 +210,20 @@ export const _withField =
               ...options,
               cascade: [Cascade.ALL],
               entity,
-              mappedBy: root,
+              mappedBy: root as never,
               orphanRemoval: true,
               owner: !root,
-            })(target, propertyKey);
+            })(target, key);
             break;
           }
           default: {
-            Property({ ...options, type: () => Resource })(target, propertyKey);
+            Property({ ...options, type: () => Resource })(target, key);
             break;
           }
         }
       } else {
         options.type = ormType;
-        (isId ? PrimaryKey({ ...options, fieldName: '_id' }) : Property(options))(
-          target,
-          propertyKey,
-        );
+        (isId ? PrimaryKey({ ...options, fieldName: '_id' }) : Property(options))(target, key);
       }
     }
   };

@@ -1,9 +1,9 @@
-import { SocketImplementation } from '@lib/model/http/Socket/SocketImplementation/SocketImplementation';
 import { createLambdaHandler } from '@lib/backend/serverless/utils/createLambdaHandler/createLambdaHandler';
 import {
   LAMBDA_PLUGIN,
   LAMBDA_TYPE,
 } from '@lib/backend/serverless/utils/createLambdaHandler/createLambdaHandler.constants';
+import { SocketImplementation } from '@lib/model/http/Socket/SocketImplementation/SocketImplementation';
 import { Container } from '@lib/shared/core/utils/Container/Container';
 import { HTTP_STATUS_CODE } from '@lib/shared/http/http.constants';
 
@@ -20,7 +20,7 @@ export const main = createLambdaHandler({
         }
         return {
           body: { message: 'success' },
-          statusCode: HTTP_STATUS_CODE.SUCCESS,
+          statusCode: HTTP_STATUS_CODE.OK,
         };
       }
       case '$disconnect': {
@@ -29,7 +29,7 @@ export const main = createLambdaHandler({
         });
         return {
           body: { message: 'success' },
-          statusCode: HTTP_STATUS_CODE.SUCCESS,
+          statusCode: HTTP_STATUS_CODE.OK,
         };
       }
       default: {

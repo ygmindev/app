@@ -2,6 +2,7 @@ import {
   type _WithQueryOutputModel,
   type _WithQueryOutputParamsModel,
 } from '@lib/backend/resource/utils/withQueryOutput/_withQueryOutput.models';
+import { type RootPubSubSchemaModel } from '@lib/config/pubSub/pubSub.models';
 import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentError/InvalidArgumentError';
 import { Container } from '@lib/shared/core/utils/Container/Container';
 import { PubSub } from '@lib/shared/core/utils/PubSub/PubSub';
@@ -39,7 +40,7 @@ export const _withQueryOutput = <TType extends unknown>({
     return Subscription(ResourceF, {
       name,
       subscribe: async ({ args, context }) =>
-        Container.get(PubSub).subscribe(topic(args.input, context)),
+        Container.get(PubSub).subscribe(topic(args.input, context) as keyof RootPubSubSchemaModel),
     });
   } else {
     const Operation = (() => {

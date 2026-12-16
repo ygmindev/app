@@ -1,4 +1,4 @@
-import { type GetOptionsModel } from '@lib/model/resource/ResourceInput/ResourceInput.models';
+import { type GetOptionsModel } from '@lib/model/resource/GetOptions/GetOptions.models';
 import { type SortByModel } from '@lib/model/resource/SortBy/SortBy.models';
 import { type StringKeyModel } from '@lib/shared/core/core.models';
 

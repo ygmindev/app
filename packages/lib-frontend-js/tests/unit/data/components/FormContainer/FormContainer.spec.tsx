@@ -3,10 +3,12 @@ import { type FormContainerPropsModel } from '@lib/frontend/data/components/Form
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<FormContainerPropsModel<unknown>>({
+const { Component, displayName, testID } = withTestComponent<
+  FormContainerPropsModel<Record<string, unknown>>
+>({
   defaultProps: {
+    fields: [],
     initialValues: {},
-    rows: [],
   },
   target: FormContainer,
 });

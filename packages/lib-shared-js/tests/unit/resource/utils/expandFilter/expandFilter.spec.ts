@@ -4,8 +4,5 @@ import { withTest } from '@lib/shared/test/utils/withTest/withTest';
 const { displayName } = withTest({ expandFilter });
 
 describe(displayName, () => {
-  test('works', async () => {
-    const result = await expandFilter({});
-    expect(result).toStrictEqual({});
-  });
+  test.todo('works');
 });

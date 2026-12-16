@@ -132,7 +132,11 @@ const FormContainerF = <TType, TResult = void>({
           const beforeSubmit = inputRefs.current[field.id]?.beforeSubmit;
           return {
             ...result,
-            ...{ [field.id]: beforeSubmit ? await beforeSubmit(value, field.id) : value },
+            ...{
+              [field.id]: beforeSubmit
+                ? await beforeSubmit(value as unknown as TType, field.id)
+                : value,
+            },
           };
         },
         {} as TType,

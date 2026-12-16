@@ -11,5 +11,5 @@ export const testEmbeddedResourceImplementation = async ({
     form,
     getImplementation,
     root: async () =>
-      (await Container.get(TestableEntityResourceImplementation).getMany()).result?.[0]?._id,
+      (await Container.get(TestableEntityResourceImplementation).getMany()).result?.items?.[0]?._id,
   });

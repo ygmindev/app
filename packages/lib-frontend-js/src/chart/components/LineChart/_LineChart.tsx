@@ -1,6 +1,6 @@
 import { type _LineChartPropsModel } from '@lib/frontend/chart/components/LineChart/_LineChart.models';
 import { type SFCPropsModel } from '@lib/frontend/core/core.models';
-import { type ReactElement } from 'react';
+import { type CSSProperties, type ReactElement } from 'react';
 import { Line, LineChart } from 'recharts';
 
 export const _LineChart = <TType,>({
@@ -16,7 +16,7 @@ export const _LineChart = <TType,>({
   <LineChart
     data={data}
     height={height}
-    style={textStyles}
+    style={textStyles as CSSProperties}
     width={width}>
     {components}
 

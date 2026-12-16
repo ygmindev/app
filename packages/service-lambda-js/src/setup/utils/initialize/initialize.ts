@@ -4,13 +4,13 @@ import {
   type InitializeParamsModel,
 } from '@service/lambda/setup/utils/initialize/initialize.models';
 
-let result: InitializeModel;
+let isInitialized = false;
 
 export const initialize = async ({
   ...params
 }: InitializeParamsModel): Promise<InitializeModel> => {
-  if (!result) {
-    result = await initializeBackend({ ...params });
+  if (!isInitialized) {
+    isInitialized = true;
+    await initializeBackend({ ...params });
   }
-  return result;
 };

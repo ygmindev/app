@@ -1,6 +1,8 @@
+declare module '@aws-sdk/client-apigatewaymanagementapi';
 declare module '@babel/plugin-syntax-jsx';
 declare module '@babel/plugin-syntax-typescript';
 declare module '@bunchtogether/vite-plugin-flow';
+declare module '@react-native-async-storage/async-storage/jest/async-storage-mock';
 declare module 'eslint-plugin-import';
 declare module 'eslint-plugin-sort-destructure-keys';
 declare module 'eslint-plugin-sort-keys-fix';

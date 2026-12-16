@@ -97,17 +97,19 @@ export const SpecificationInputForm = <TType extends unknown>({
       <StepForm
         isProgress
         onSubmit={handleSubmit}
-        steps={specification.fields.map((field) => ({
-          fields: [{ element: getElement(field), id: field.id }],
-          id: field.id,
-          title: startCase(field.id),
-          validators: {
-            [field.id]: filterNil([
-              validators?.[field.id as StringKeyModel<TType>],
-              !field.isOptional && validateNotEmpty,
-            ]),
-          },
-        }))}
+        steps={
+          specification.fields.map((field) => ({
+            fields: [{ element: getElement(field), id: field.id }],
+            id: field.id,
+            title: startCase(field.id),
+            validators: {
+              [field.id]: filterNil([
+                validators?.[field.id as StringKeyModel<TType>],
+                !field.isOptional && validateNotEmpty,
+              ]),
+            },
+          })) as never
+        }
       />
     </Wrapper>
   );

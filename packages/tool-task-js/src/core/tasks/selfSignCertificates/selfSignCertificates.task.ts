@@ -9,8 +9,11 @@ import { execute } from '@tool/task/core/utils/execute/execute';
 
 export const selfSignCertificates = buildTask({
   task: async (params: SelfSignCertificatesParamsModel): Promise<SelfSignCertificatesModel> => {
-    const { certificateDir, privateKeyFilename, publicKeyFilename } =
-      serverConfig.params().certificate;
+    const { certificate } = serverConfig.params();
+    if (!certificate) {
+      throw new Error('serverConfig.certificate is not configured');
+    }
+    const { certificateDir, privateKeyFilename, publicKeyFilename } = certificate;
     return execute({
       command: `CAROOT=${certificateDir} mkcert -install -cert-file ${joinPaths([certificateDir, publicKeyFilename])} -key-file ${joinPaths([certificateDir, privateKeyFilename])} localhost`,
     });

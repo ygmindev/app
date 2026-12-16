@@ -19,7 +19,7 @@ export const formatGraphqlError = (
         (params.extensions?.stacktrace as string) ??
         (params as Error)?.stack,
       statusCode:
-        HTTP_STATUS_CODE[params.extensions.code] ??
+        HTTP_STATUS_CODE[params.extensions.code as keyof typeof HTTP_STATUS_CODE] ??
         originalError?.statusCode ??
         HTTP_STATUS_CODE.INTERNAL_SERVER_ERROR,
     },

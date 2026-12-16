@@ -12,7 +12,7 @@ export const pubSubRun = buildTask<PubSubRunParamsModel, PubSubRunModel>({
 
   task: async (params, context) => {
     const config = pubSubConfig.params();
-    const command = config.command(config);
+    const command = config.command?.(config) ?? '';
     return execute({ command, root: context?.root });
   },
 });

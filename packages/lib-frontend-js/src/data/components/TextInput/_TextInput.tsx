@@ -55,7 +55,7 @@ export const getTextInputParams = (): ComposeComponentParamsModel<
     onFocus,
     onKeyPress: onKey
       ? (e) => {
-          const { key, metaKey } = e.nativeEvent as { key: string; metaKey: boolean };
+          const { key, metaKey } = e.nativeEvent as unknown as { key: string; metaKey: boolean };
           const preventDefault = e.preventDefault.bind(e);
           switch (key) {
             case 'ArrowDown':

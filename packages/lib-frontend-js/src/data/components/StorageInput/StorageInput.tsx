@@ -20,19 +20,19 @@ export const StorageInput: RLFCModel<StorageInputRefModel, StorageInputPropsMode
   const { wrapperProps } = useLayoutStyles({ props });
   const [fileValue, fileValueSet] = useState<Array<FileModel>>([]);
   const fileRef = useRef<FileInputRefModel>(null);
-  const { createMany } = useStorageResource();
+  const { presignMany } = useStorageResource();
   const http = useHttp();
 
   useImperativeHandle(ref, () => ({
     beforeSubmit: async () => {
-      const { result } = await createMany({
-        form: fileValue.map(({ file }) => ({ filename: file.name, filetype: file.type })),
-      });
+      const result = await presignMany(
+        fileValue.map(({ file }) => ({ filename: file.name, filetype: file.type })),
+      );
       if (result?.length) {
         return filterNil(
           await Promise.all(
             result.map(async (v) => {
-              if (v.uri) {
+              if (v?.uri) {
                 const file = fileValue.find((vv) => vv.file.name === v.filename);
                 if (file?.file) {
                   await http.put({

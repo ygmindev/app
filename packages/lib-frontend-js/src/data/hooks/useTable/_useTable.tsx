@@ -5,10 +5,14 @@ import {
 import { type TableHeaderModel } from '@lib/frontend/data/hooks/useTable/useTable.models';
 import { useTranslation } from '@lib/frontend/locale/hooks/useTranslation/useTranslation';
 import { type StringKeyModel } from '@lib/shared/core/core.models';
-import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
+import {
+  getCoreRowModel,
+  getSortedRowModel,
+  useLegacyTable as useReactTable,
+} from '@tanstack/react-table/legacy';
 import { useMemo } from 'react';
 
-export const _useTable = <TType,>({
+export const _useTable = <TType extends object>({
   columns,
   data,
   idField,
@@ -27,7 +31,7 @@ export const _useTable = <TType,>({
         minSize: 0,
         size: width ?? 0,
       })) ?? [],
-    data: data ?? [],
+    data: (data ?? []) as Array<TType>,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     state: sorting ? { sorting: sortingF } : undefined,
@@ -58,7 +62,8 @@ export const _useTable = <TType,>({
     ),
     rows:
       table.getRowModel().rows.map((row) => {
-        const rowId = `${row.original[idField] as string}`;
+        const original = row.original as TType;
+        const rowId = `${original[idField] as string}`;
         return {
           cells: row.getVisibleCells().map((cell, i) => {
             const column = columns && columns[i];
@@ -69,7 +74,7 @@ export const _useTable = <TType,>({
                 ? column.formatter({
                     id: rowId,
                     index: i,
-                    row: row.original,
+                    row: original,
                     value: value as TType[StringKeyModel<TType>],
                   })
                 : (value ?? column?.defaultValue)) as TType[StringKeyModel<TType>],
@@ -90,7 +95,7 @@ export const _useTable = <TType,>({
             };
           }),
           id: rowId,
-          value: row.original,
+          value: original,
         };
       }) ?? [],
   };

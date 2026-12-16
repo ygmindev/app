@@ -85,7 +85,7 @@ export class StripeAdminImplementation implements StripeAdminImplementationModel
     try {
       await this.stripe.paymentIntents.cancel(params);
     } catch (e) {
-      logger.error(e);
+      logger.error(e as Error);
     }
   };
 }

@@ -31,7 +31,7 @@ export const serverPublish: BuildWorkflowParamsModel<
     {
       context: { ...context, app: params.app },
       name: CONTAINER_PUBLISH,
-      params: { isBuild: true, platform: PLATFORM.NODE },
+      params: { app: params.app, isBuild: true, platform: PLATFORM.NODE },
     },
   ],
 };

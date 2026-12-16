@@ -59,7 +59,8 @@ export class _Worker extends Bootstrappable implements _WorkerModel {
       identity: this._id,
       interceptors: {
         activityInbound: [
-          (ctx) => new ContextActivityInterceptor({ ns: ctx.info.workflowExecution.workflowId }),
+          (ctx) =>
+            new ContextActivityInterceptor({ ns: ctx.info.workflowExecution?.workflowId ?? '' }),
         ],
       },
       // namespace,

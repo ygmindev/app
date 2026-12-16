@@ -3,12 +3,19 @@ import {
   type _UseAuthParamsModel,
 } from '@lib/frontend/auth/hooks/useAuth/_useAuth.models';
 import { OfflineError } from '@lib/shared/http/errors/OfflineError/OfflineError';
-import auth from '@react-native-firebase/auth';
-import { type FirebaseAuthTypes } from '@react-native-firebase/auth';
+import { getAuth, onAuthStateChanged, onIdTokenChanged } from '@react-native-firebase/auth';
 import { type AuthError } from 'firebase/auth';
 import { useEffect } from 'react';
 
-export const _auth = auth();
+type NativeAuthUserModel = {
+  getIdToken(forceRefresh?: boolean): Promise<string>;
+  getIdTokenResult(forceRefresh?: boolean): Promise<{
+    claims: Record<string, unknown>;
+    token: string;
+  }>;
+};
+
+export const _auth = getAuth();
 
 export const _useAuth = ({
   onAuthenticate,
@@ -16,17 +23,19 @@ export const _useAuth = ({
   onTokenRefresh,
 }: _UseAuthParamsModel): _UseAuthModel =>
   useEffect(() => {
-    const unsubscribeOnAuthStateChanged = _auth.onIdTokenChanged(
-      (user: FirebaseAuthTypes.User | null) => void user?.getIdToken(true).then(onTokenRefresh),
+    const unsubscribeOnAuthStateChanged = onIdTokenChanged(
+      _auth,
+      (user: NativeAuthUserModel | null) => void user?.getIdToken(true).then(onTokenRefresh),
     );
 
-    const unsubscribeOnIdTokenChanged = _auth.onAuthStateChanged(
-      (user: FirebaseAuthTypes.User | null) => {
+    const unsubscribeOnIdTokenChanged = onAuthStateChanged(
+      _auth,
+      (user: NativeAuthUserModel | null) => {
         user
           ? user
               .getIdTokenResult(true)
               .then(({ claims, token }) => onAuthenticate(claims, token))
-              .catch((e) => {
+              .catch((e: unknown) => {
                 const error =
                   (e as AuthError).code === 'auth/network-request-failed'
                     ? new OfflineError()

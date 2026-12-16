@@ -92,7 +92,7 @@ export const MultipleInput = <TType extends WithIdModel>({
       </Wrapper>
 
       {valueControlled?.map((v) => {
-        const option = options.find(({ id }) => id === v);
+        const option = Array.isArray(options) ? options.find(({ id }) => id === v) : undefined;
         return (
           option && (
             <Wrapper

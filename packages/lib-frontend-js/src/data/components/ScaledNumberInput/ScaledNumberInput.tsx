@@ -70,12 +70,13 @@ export const ScaledNumberInput = <TType extends NumberUnitModel>({
           element: (
             <MenuInput
               label={t('core:unit')}
-              onChange={(v: TType) => {
-                unitSet(v);
-                valueControlledSet(valueScaled, v);
+              onChange={(v) => {
+                const u = v.id as TType;
+                unitSet(u);
+                valueControlledSet(valueScaled, u);
               }}
               options={unitOptions(type)}
-              value={unit}
+              value={unitOptions(type).find(({ id }) => id === unit)}
             />
           ),
           id: 'unit',

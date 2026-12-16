@@ -17,7 +17,7 @@ export const FIXTURES: Array<MessageModel> = getEntityResourceFixture({
 
       createdBy: undefined,
 
-      content: `Message ${index}`,
+      text: `Message ${index}`,
     };
     switch (index) {
       case 0: {

@@ -11,7 +11,6 @@ import { useValueControlled } from '@lib/frontend/data/hooks/useValueControlled/
 import { useTranslation } from '@lib/frontend/locale/hooks/useTranslation/useTranslation';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
 import { FILTER_CONDITION } from '@lib/model/resource/Filter/Filter.constants';
-import { type FilterConditionModel } from '@lib/model/resource/Filter/Filter.models';
 import { filterNil } from '@lib/shared/core/utils/filterNil/filterNil';
 import { useImperativeHandle, useRef } from 'react';
 
@@ -35,7 +34,7 @@ export const TextFilterInput: RLFCModel<TextFilterInputRefModel, TextFilterInput
     value,
   });
   const { valueControlled: conditionControlled, valueControlledSet: conditionControlledSet } =
-    useValueControlled<FilterConditionModel>({
+    useValueControlled<FILTER_CONDITION>({
       defaultValue: defaultCondition,
       onChange: onConditionChange,
       value: condition,
@@ -67,15 +66,19 @@ export const TextFilterInput: RLFCModel<TextFilterInputRefModel, TextFilterInput
         !isValueOnly && {
           element: (
             <MenuInput
-              defaultValue={FILTER_CONDITION.EQUAL}
+              defaultValue={{ id: FILTER_CONDITION.EQUAL, label: t('data:equal') }}
               label={t('core:condition')}
-              onChange={(v) => conditionControlledSet(v as FilterConditionModel)}
+              onChange={(v) => conditionControlledSet(v.id as FILTER_CONDITION)}
               options={[
                 { id: FILTER_CONDITION.EQUAL, label: t('data:equal') },
                 { id: FILTER_CONDITION.NOT_EQUAL, label: t('data:notEqual') },
                 { id: FILTER_CONDITION.LIKE, label: t('data:contains') },
               ]}
-              value={conditionControlled}
+              value={
+                conditionControlled
+                  ? { id: conditionControlled, label: conditionControlled }
+                  : undefined
+              }
             />
           ),
           id: 'condition',

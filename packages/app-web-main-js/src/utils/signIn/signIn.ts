@@ -1,4 +1,4 @@
-import { type SignInModel, type SignInParamsModel } from 'packages/app-web-main-js/src/utils/signIn/signIn.models';
+import { type SignInModel, type SignInParamsModel } from '@app/web-main/utils/signIn/signIn.models';
 import { USER_FIXTURE } from '@lib/model/user/User/User.fixtures';
 import { SIGN_IN } from '@lib/shared/auth/auth.constants';
 import { KEY_TYPE, SELECTOR_TYPE } from '@lib/shared/crawling/utils/Screen/Screen.constants';

@@ -14,7 +14,6 @@ import { Container } from '@lib/shared/core/utils/Container/Container';
 @withContainer()
 export class GroupImplementation
   extends createEntityResourceImplementation<GroupModel>({
-    Resource: Group,
     afterCreate: async ({ output }, context) => {
       const uid = context?.user?._id;
       if (uid) {
@@ -23,7 +22,7 @@ export class GroupImplementation
           (await accessCreate({
             form: {
               [GROUP_RESOURCE_NAME]: { _id: output.result._id },
-              [ROLE_RESOURCE_NAME]: [ACCESS_ROLE.ADMIN],
+              [ROLE_RESOURCE_NAME]: ACCESS_ROLE.ADMIN,
               [USER_RESOURCE_NAME]: { _id: uid },
             },
           }));
@@ -32,5 +31,6 @@ export class GroupImplementation
       throw new UnauthorizedError();
     },
     name: GROUP_RESOURCE_NAME,
+    Resource: Group,
   })
   implements GroupImplementationModel {}

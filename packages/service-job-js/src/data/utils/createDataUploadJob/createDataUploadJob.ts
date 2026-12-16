@@ -14,15 +14,14 @@ export const createDataUploadJob = async <TType extends SourcedEntityResourceMod
   createJob({
     ...params,
     job: async () => {
-      const { cleanUp } = await initialize();
+      await initialize();
       for (const loader of loaders) {
         try {
           await loader.upload();
           logger.success(`Upload complete: ${loader.name}`);
         } catch (e) {
-          logger.fail(`Upload failed: ${loader.name}`, e);
+          logger.fail(`Upload failed: ${loader.name}`, e as Error);
         }
       }
-      await cleanUp?.();
     },
   });

@@ -13,7 +13,7 @@ export const clientRun = buildTask({
       await client.initialize();
       await client.run(workflow, {}, context);
     } catch (e) {
-      logger.fail(e);
+      logger.fail(e as Error);
     }
   },
 });

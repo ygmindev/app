@@ -103,16 +103,17 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
       return collection as unknown as Collection<TType & Document>;
     };
 
+    const entityName = name as unknown as EntityName<NonNullable<TType>>;
     const implementation: RepositoryModel<TType> = {
       clear: async () => {
-        await this.getEntityManager().getRepository(name).nativeDelete({});
+        await this.getEntityManager().getRepository(entityName).nativeDelete({});
       },
 
       collection: getCollection,
 
       count: async (params) =>
         this.getEntityManager()
-          .getRepository(name)
+          .getRepository(entityName)
           .count(
             params
               ? mongoFilter<TType>(params).reduce(
@@ -127,9 +128,9 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
           const em = this.getEntityManager();
           const formF = cleanObject(form);
           const result = em.create(
-            name,
+            entityName,
             this.hydrate(name, formF) as unknown as RequiredEntityData<
-              Pick<TType, keyof TType>,
+              NonNullable<TType>,
               never,
               false
             >,
@@ -170,10 +171,8 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
           {} as FilterQuery<NoInfer<NonNullable<TType>>>,
         );
         const result = await em.findOne(
-          name,
-          (isEmpty(filterF) ? { $expr: { $eq: [1, 1] } } : filterF) as FilterQuery<
-            NoInfer<NonNullable<TType>>
-          >,
+          entityName,
+          (isEmpty(filterF) ? { $expr: { $eq: [1, 1] } } : filterF) as never,
           options &&
             ({ populate: options.populate ?? undefined } as FindOneOptions<
               NonNullable<TType>,
@@ -183,7 +182,9 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
             >),
         );
         return {
-          result: result ? (normalize(wrap(result).toJSON()) as Partial<TType>) : undefined,
+          result: result
+            ? (normalize(wrap(result).toJSON() as unknown as Partial<TType>) as Partial<TType>)
+            : undefined,
         };
       },
 
@@ -209,7 +210,7 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
                 {},
               );
         const result = await em.find(
-          name,
+          entityName,
           filterF,
           options &&
             ({ limit: options.limit, populate: options.populate } as FindOptions<
@@ -223,7 +224,7 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
           result: {
             // items: filterNil(result.map(normalize)) as PartialArrayModel<TType>,
             items: result.map((entity) =>
-              normalize(wrap(entity).toJSON()),
+              normalize(wrap(entity).toJSON() as unknown as Partial<TType>),
             ) as PartialArrayModel<TType>,
           },
         };
@@ -234,7 +235,7 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
       remove: async ({ filter, id, options } = {}) => {
         const em = this.getEntityManager();
         if (id) {
-          const ref = em.getReference(name, id as Primary<TType>);
+          const ref = em.getReference(entityName, id as unknown as Primary<NonNullable<TType>>);
           const result = em.remove(ref);
           options?.isFlush !== false && (await result.flush());
         } else {
@@ -242,7 +243,7 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
             (result, v) => ({ ...result, [v.field]: { [v.condition]: v.value } }),
             {} as FilterQuery<NoInfer<NonNullable<TType>>>,
           );
-          await em.getRepository(name).nativeDelete(filterF);
+          await em.getRepository(entityName).nativeDelete(filterF);
           options?.isFlush !== false && (await implementation.flush());
         }
         return { result: true };
@@ -297,7 +298,7 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
     }
 
     const formF = { ...form } as Record<string, unknown>;
-    const meta = em.getMetadata().get(name);
+    const meta = em.getMetadata().get(name as EntityName<Record<string, unknown>>);
     forEach(meta.properties, (prop) => {
       const value = formF[prop.name];
       if (isNil(value)) return;
@@ -308,7 +309,7 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
           if (isArray(value)) {
             formF[prop.name] = value.map((v) =>
               value instanceof ObjectId
-                ? em.getReference(prop.type, v as Primary<TType>)
+                ? em.getReference(prop.type as unknown as EntityName<object>, v as Primary<object>)
                 : this.hydrate(prop.type, v as string),
             );
           }
@@ -317,7 +318,10 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
         case ReferenceKind.MANY_TO_ONE: {
           formF[prop.name] =
             value instanceof ObjectId || typeof value === 'string'
-              ? em.getReference(prop.type, new ObjectId(value) as Primary<TType>)
+              ? em.getReference(
+                  prop.type as unknown as EntityName<object>,
+                  new ObjectId(value.toString()) as unknown as Primary<object>,
+                )
               : this.hydrate(prop.type, value as Partial<TType>);
           break;
         }

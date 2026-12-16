@@ -10,16 +10,14 @@ import { MainLayout } from '@lib/frontend/core/layouts/MainLayout/MainLayout';
 import { useTranslation } from '@lib/frontend/locale/hooks/useTranslation/useTranslation';
 import { useNotification } from '@lib/frontend/notification/hooks/useNotification/useNotification';
 import { useRouter } from '@lib/frontend/route/hooks/useRouter/useRouter';
-import { useActions } from '@lib/frontend/state/hooks/useActions/useActions';
 import { useStore } from '@lib/frontend/state/hooks/useStore/useStore';
 import { COMMERCE } from '@lib/shared/commerce/commerce.constants';
 import { useRef } from 'react';
 
 export const AddToCartButton: LFCModel<AddToCartButtonPropsModel> = ({ item, ...props }) => {
-  const actions = useActions();
   const { success } = useNotification();
   const { t } = useTranslation([COMMERCE]);
-  const [items] = useStore('commerce.items');
+  const [items, itemsSet] = useStore('commerce.items');
   const { push } = useRouter();
   const ref = useRef<ModalButtonRefModel>(null);
 
@@ -29,8 +27,12 @@ export const AddToCartButton: LFCModel<AddToCartButtonPropsModel> = ({ item, ...
     );
     const itemF = i !== undefined && items?.[i];
     itemF
-      ? actions?.commerce.items.update(i, { ...itemF, quantity: (itemF.quantity ?? 1) + 1 })
-      : actions?.commerce.items.add(item);
+      ? itemsSet(
+          (items ?? []).map((v, idx) =>
+            idx === i ? { ...itemF, quantity: (itemF.quantity ?? 1) + 1 } : v,
+          ),
+        )
+      : itemsSet([...(items ?? []), item]);
     void success({ description: t('core:addedSuccess', { value: item.name }) });
   };
 

@@ -18,7 +18,7 @@ describe(displayName, () => {
     const debounced = debounce(fn, { duration: DURATION });
     Array.from(Array(TIMES)).forEach(() => debounced());
     jest.advanceTimersByTime(DURATION);
-    expect(fn).toBeCalledTimes(1);
+    expect(fn).toHaveBeenCalledTimes(1);
   });
 
   test('duration', async () => {
@@ -26,6 +26,6 @@ describe(displayName, () => {
     const debounced = debounce(fn, { duration: DURATION });
     Array.from(Array(TIMES)).forEach(() => debounced());
     jest.advanceTimersByTime(DURATION);
-    expect(fn).toBeCalledTimes(1);
+    expect(fn).toHaveBeenCalledTimes(1);
   });
 });

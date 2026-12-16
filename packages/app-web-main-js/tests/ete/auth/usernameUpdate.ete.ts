@@ -1,4 +1,4 @@
-import { signIn } from 'packages/app-web-main-js/src/utils/signIn/signIn';
+import { signIn } from '@app/web-main/utils/signIn/signIn';
 import { withTestScreen } from '@lib/backend/test/utils/withTestScreen/withTestScreen';
 import { EMAIL, PROFILE } from '@lib/frontend/user/user.constants';
 import { KEY_TYPE, SELECTOR_TYPE } from '@lib/shared/crawling/utils/Screen/Screen.constants';

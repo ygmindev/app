@@ -26,6 +26,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   ScrollView,
+  type ScrollViewInstance,
   type ScrollViewProps,
   StyleSheet,
 } from 'react-native';
@@ -63,7 +64,7 @@ export const getScrollViewParams = <
     const [measureContent, measureContentSet] = useState<MeasureModel>();
     const [value, valueSet] = useState<PositionModel>();
 
-    const viewRef = useRef<ScrollView>(null);
+    const viewRef = useRef<ScrollViewInstance>(null);
     useImperativeHandle(
       props.ref,
       () =>
