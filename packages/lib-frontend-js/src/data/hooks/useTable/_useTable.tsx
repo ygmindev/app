@@ -6,11 +6,21 @@ import { type TableHeaderModel } from '@lib/frontend/data/hooks/useTable/useTabl
 import { useTranslation } from '@lib/frontend/locale/hooks/useTranslation/useTranslation';
 import { type StringKeyModel } from '@lib/shared/core/core.models';
 import {
-  getCoreRowModel,
-  getSortedRowModel,
-  useLegacyTable as useReactTable,
-} from '@tanstack/react-table/legacy';
+  columnSizingFeature,
+  createSortedRowModel,
+  rowSortingFeature,
+  sortFns,
+  tableFeatures,
+  useTable,
+} from '@tanstack/react-table';
 import { useMemo } from 'react';
+
+const features = tableFeatures({
+  columnSizingFeature,
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns,
+});
 
 export const _useTable = <TType extends object>({
   columns,
@@ -23,7 +33,7 @@ export const _useTable = <TType extends object>({
     () => sorting?.map(({ id, isDescending = false }) => ({ desc: isDescending, id })),
     [sorting],
   );
-  const table = useReactTable({
+  const table = useTable({
     columns:
       columns?.map(({ id, label, width }) => ({
         accessorKey: id,
@@ -32,8 +42,7 @@ export const _useTable = <TType extends object>({
         size: width ?? 0,
       })) ?? [],
     data: (data ?? []) as Array<TType>,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
+    features,
     state: sorting ? { sorting: sortingF } : undefined,
   });
   return {
@@ -65,7 +74,7 @@ export const _useTable = <TType extends object>({
         const original = row.original as TType;
         const rowId = `${original[idField] as string}`;
         return {
-          cells: row.getVisibleCells().map((cell, i) => {
+          cells: row.getAllCells().map((cell, i) => {
             const column = columns && columns[i];
             const value = cell.getValue();
             return {

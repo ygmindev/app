@@ -21,7 +21,7 @@ export const _database = ({
     entities,
     name: type,
     pool: { max: pool.max, min: pool.min },
-  } as unknown as _DatabaseConfigModel;
+  };
   if (username && password) {
     config.user = username;
     config.password = password;
