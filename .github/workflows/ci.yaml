@@ -7,63 +7,51 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 concurrency:
   cancel-in-progress: true
   group: ci-${{ github.workflow }}-${{ github.ref }}
 
 jobs:
-  js:
+  ci:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           cache: pnpm
           node-version: 24
 
-      - name: Install JS dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Type-check TypeScript
-        run: pnpm run run typeCheck --no-interactive
-
-      - name: Lint changed JS/TS files
-        if: github.event_name == 'pull_request'
-        run: |
-          CHANGED=$(git diff --name-only --diff-filter=d "origin/${{ github.base_ref }}...HEAD" -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' | paste -sd, -)
-          if [ -n "$CHANGED" ]; then
-            pnpm run run lint --files="$CHANGED" --isFix=false --no-interactive
-          else
-            echo "No JS/TS files changed."
-          fi
-
-  python:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
         with:
           enable-cache: true
 
-      - name: Install Python dependencies
-        run: uv sync --frozen
-
-      - name: Lint, format & type-check changed Python files (ruff + ty)
-        if: github.event_name == 'pull_request'
+      - name: Install dependencies
         run: |
-          CHANGED=$(git diff --name-only --diff-filter=d "origin/${{ github.base_ref }}...HEAD" -- '*.py' | tr '\n' ' ')
-          if [ -n "$CHANGED" ]; then
-            uv run ruff check --force-exclude $CHANGED
-            uv run ruff format --check --force-exclude $CHANGED
-            uv run ty check --force-exclude $CHANGED
+          pnpm install --frozen-lockfile
+          uv sync --frozen
+
+      - name: Lint, type-check & test changed packages
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_REF: ${{ github.base_ref }}
+          MG_BASE_REF: ${{ github.event.merge_group.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE="origin/$PR_BASE_REF"
+          elif [ "$EVENT_NAME" = "merge_group" ]; then
+            BASE="origin/${MG_BASE_REF#refs/heads/}"
+          elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            BASE="$PUSH_BEFORE"
           else
-            echo "No Python files changed."
+            BASE="HEAD~1"
           fi
+          pnpm run run checkChanged --base="$BASE" --isFix=false --withTests=true --no-interactive
