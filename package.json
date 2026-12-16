@@ -20,6 +20,9 @@
     "@service/main",
     "@tool/task"
   ],
+  "devDependencies": {
+    "lefthook": "^2.3.3"
+  },
   "engines": {
     "node": ">24.0.0"
   },
@@ -28,6 +31,7 @@
   "packageManager": "pnpm@12.3.4",
   "private": true,
   "scripts": {
+    "prepare": "lefthook install",
     "run": "./packages/tool-task-js/src/cli.js"
   },
   "type": "module",

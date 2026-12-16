@@ -30,9 +30,9 @@ let label;
 
 if (/\.py$/.test(file)) {
   label = 'uv run ruff';
-  result = run('uv', ['run', 'ruff', 'check', '--fix', file]);
+  result = run('uv', ['run', 'ruff', 'check', '--fix', '--force-exclude', file]);
   if (result.status === 0) {
-    result = run('uv', ['run', 'ruff', 'format', file]);
+    result = run('uv', ['run', 'ruff', 'format', '--force-exclude', file]);
   }
 } else if (/\.(ts|tsx|js|jsx|mjs|cjs|json)$/.test(file)) {
   label = 'pnpm exec prettier';

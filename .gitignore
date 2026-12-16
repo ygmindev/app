@@ -122,3 +122,8 @@ __pycache__
 
 # Build output
 **/__dist__
+
+# Personal agent settings
+.claude/settings.local.json
+CLAUDE.local.md
+**/CLAUDE.local.md

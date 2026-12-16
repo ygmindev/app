@@ -30,7 +30,7 @@ export const typeCheckPython = buildTask<TypeCheckPythonParamsModel, TypeCheckPy
         ? `"${context.root}/src"`
         : 'packages/*-py/src';
     await execute({
-      command: `uv run ty check ${targets}`,
+      command: `uv run ty check --force-exclude ${targets}`,
       root: fromRoot(),
     });
     return {};

@@ -1,0 +1,9 @@
+**/__build__/**
+**/__cache__/**
+**/__dist__/**
+**/__temp__/**
+**/.venv/**
+**/node_modules/**
+packages/tool-task-js/templates/**
+pnpm-lock.yaml
+uv.lock

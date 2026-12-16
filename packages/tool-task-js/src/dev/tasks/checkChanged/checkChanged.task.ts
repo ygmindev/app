@@ -21,7 +21,6 @@ const getChangedFiles = (root: string, base?: string): Array<string> => {
   const porcelain = execSync('git status --porcelain -uall', { cwd: root, encoding: 'utf8' });
   for (const line of porcelain.split('\n')) {
     if (!line.trim()) continue;
-    // skip deleted entries (staged or unstaged): nothing to check
     if (line.slice(0, 2).includes('D')) continue;
     const rawPath = line.slice(3).trim();
     const [, renamedPath] = rawPath.split(' -> ');

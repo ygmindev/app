@@ -62,4 +62,14 @@ All agents (Claude Code, Cursor, others) share one set of files — never duplic
 - **Instructions**: root + nested `AGENTS.md` (`CLAUDE.md` only imports `@AGENTS.md`). No `.cursor/rules`.
 - **Skills**: `.claude/skills/<name>/SKILL.md` (read natively by both Claude Code and Cursor).
 - **Hooks**: `.claude/settings.json` → `.claude/hooks/*.mjs` (dependency-free Node; Cursor loads Claude hooks by default). `format-after-edit.mjs` runs fast formatting (`prettier` / `ruff`); full lint + type-check runs via `pnpm run run checkChanged --no-interactive` and PR CI (`.github/workflows/ci.yaml`).
+- **Personal overrides**: Keep shared team rules in `.claude/settings.json` and `AGENTS.md`. Personal overrides belong in `.claude/settings.local.json` and `CLAUDE.local.md` (both gitignored).
 - **Secrets**: `.env`, `.env.local` and `.secrets/` are never read by agents (see `permissions.deny`); tracked config lives in `.env.public`. Never hardcode tokens in source.
+
+## 6. Pull Requests & Agent-Authored PRs
+
+- **PR titles**: Follow Conventional Commits (e.g. `feat(scope): ...`, `fix: ...`) — enforced by `.github/workflows/pr-title.yaml` because `main` uses squash merging.
+- **Agent-authored PRs**:
+  - The human who started the agent owns the PR.
+  - A different human must review and approve it; bot or agent approvals never count toward required reviews.
+  - Apply the `agent` label so agent-authored PRs can be tracked for merge and revert rates.
+- **Pre-commit hook**: `pnpm install` installs `lefthook` (`lefthook.yml`) automatically to format and lint staged files only. Type-checking and tests run via `checkChanged` and CI.

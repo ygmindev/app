@@ -16,6 +16,7 @@ allowBuilds:
   dooboolab-welcome: true
   esbuild: true
   keytar: true
+  lefthook: false
   mongodb-memory-server: true
   protobufjs: true
   puppeteer: true

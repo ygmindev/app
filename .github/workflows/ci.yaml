@@ -1,6 +1,7 @@
 name: ci
 
 on:
+  merge_group:
   pull_request:
   push:
     branches:
@@ -60,9 +61,9 @@ jobs:
         run: |
           CHANGED=$(git diff --name-only --diff-filter=d "origin/${{ github.base_ref }}...HEAD" -- '*.py' | tr '\n' ' ')
           if [ -n "$CHANGED" ]; then
-            uv run ruff check $CHANGED
-            uv run ruff format --check $CHANGED
-            uv run ty check $CHANGED
+            uv run ruff check --force-exclude $CHANGED
+            uv run ruff format --check --force-exclude $CHANGED
+            uv run ty check --force-exclude $CHANGED
           else
             echo "No Python files changed."
           fi

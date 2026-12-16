@@ -1,0 +1,10 @@
+# Shared build, lint & runtime configuration
+/packages/lib-config-js/ @ygmindev
+
+# CI & GitHub workflows
+/.github/ @ygmindev
+
+# Agent instructions, hooks & skills (AGENTS.md matches root and all nested files)
+AGENTS.md @ygmindev
+/CLAUDE.md @ygmindev
+/.claude/ @ygmindev
