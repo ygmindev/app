@@ -8,7 +8,7 @@ import {
   type _NodeBuildModel,
   type _NodeBuildParamsModel,
 } from '@tool/task/node/tasks/nodeBuild/_nodeBuild.models';
-import { build } from 'vite';
+import { build, type InlineConfig } from 'vite';
 
 export const _nodeBuild = async ({
   configRaw,
@@ -28,5 +28,5 @@ export const _nodeBuild = async ({
     ],
     MERGE_STRATEGY.DEEP_PREPEND,
   );
-  await build({ ...config, configFile: false });
+  await build({ ...config, configFile: false } as InlineConfig);
 };

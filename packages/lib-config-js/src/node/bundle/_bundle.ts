@@ -265,7 +265,7 @@ const stripMarkers = ({
       syntaxJsx,
       {
         visitor: {
-          CallExpression(path) {
+          CallExpression(path: NodePath<babelTypes.CallExpression>) {
             if (path.node.callee.type !== 'Identifier') return;
             const { name } = path.node.callee;
             if (name === stripMarker) {
