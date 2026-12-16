@@ -1,32 +1,52 @@
-import os
-from typing import List, cast
+from typing import List, NotRequired, cast
 
-from langchain_community.llms.mlx_pipeline import MLXPipeline
 from lib_ai.data.message_data import MessageData
 from lib_ai.data.message_data.message_data_models import MessageModel
 from lib_ai.data.text_output_data import TextOutputData
 from lib_ai.data.text_output_data.text_output_data_models import TextOutputModel
 from lib_ai.dataset.xy_dataset.xy_dataset import XYDataset
-from lib_ai.model.language.text_generation._text_generation_models import (
-    _TextGenerationFitParamsModel,
-    _TextGenerationModel,
-    _TextGenerationParamsModel,
-    _TextGenerationPredParamsModel,
+from lib_ai.model.language.base_language import (
+    BaseLanguageEvalParamsModel,
+    BaseLanguageFitParamsModel,
+    BaseLanguageModel,
+    BaseLanguageParamsModel,
+    BaseLanguagePredParamsModel,
 )
-from lib_ai.model.language.text_generation.text_generation_constants import (
+from lib_ai.model.language.text_generation.constants import (
     TextGenerationKey,
 )
 from lib_shared.core.utils.get_item import get_item
 from mlx_lm.utils import generate, load
 from transformers import (
-    AutoModelForCausalLM,
-    AutoTokenizer,
     PreTrainedTokenizerBase,
-    logging,
-    pipeline,
 )
 
-os.environ["HF_TOKEN"] = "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"
+
+class _TextGenerationParamsModel(BaseLanguageParamsModel):
+    key: TextGenerationKey
+    messages: NotRequired[List[MessageModel]]
+
+
+class _TextGenerationFitParamsModel(BaseLanguageFitParamsModel): ...
+
+
+class _TextGenerationEvalParamsModel(BaseLanguageEvalParamsModel): ...
+
+
+class _TextGenerationPredParamsModel(BaseLanguagePredParamsModel):
+    max_tokens: NotRequired[int]
+
+
+class _TextGenerationModel(
+    BaseLanguageModel[
+        _TextGenerationParamsModel,
+        _TextGenerationFitParamsModel,
+        _TextGenerationEvalParamsModel,
+        _TextGenerationPredParamsModel,
+        MessageData,
+        MessageData,
+    ],
+): ...
 
 
 class _TextGeneration(_TextGenerationModel):

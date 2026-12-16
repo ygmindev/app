@@ -9,5 +9,8 @@
       "default": "./src/*"
     }
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "dependencies": {
+    "cookie": "^2.0.1"
+  }
 }

@@ -35,20 +35,8 @@ export const lintConfig = new Config<LintConfigModel, _LintConfigModel>({
 
     include: cartesianString(['src/**/*', 'tests/**/*'], EXTENSIONS_BASE),
 
-    indentWidth: 2,
-
-    isParenthesis: true,
-
-    isSameLine: true,
-
-    isSingleQuote: true,
-
-    isSpacing: true,
-
-    isTrailingComma: true,
-
     lintCommand: (config, root, isFix = true, files) => {
-      const { configFilename, exclude, include } = config;
+      const { configFilename, include } = config;
       const appRoot = fromRoot();
       const targets = files?.length
         ? files.map((file) => `"${file}"`).join(' ')
@@ -57,12 +45,8 @@ export const lintConfig = new Config<LintConfigModel, _LintConfigModel>({
           : include.map((v) => `"${root}/${v}"`).join(' ');
       return `pnpm exec eslint --config "${fromRoot(configFilename)}" ${
         isFix ? '--fix' : ''
-      } --no-error-on-unmatched-pattern ${exclude
-        .map((pattern) => `--ignore-pattern "${pattern}"`)
-        .join(' ')} ${targets}`;
+      } --no-error-on-unmatched-pattern ${targets}`;
     },
-
-    printWidth: 100,
 
     unusedIgnore: '^_',
   }),

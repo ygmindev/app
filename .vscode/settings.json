@@ -42,7 +42,6 @@
     "${workspaceFolder}/packages/service-main-py/src"
   ],
   "chat.disableAIFeatures": false,
-  "continue.enableConsole": true,
   "cursorpyright.analysis.extraPaths": [
     "${workspaceFolder}/packages/lib-ai-py/src",
     "${workspaceFolder}/packages/lib-config-py/src",

@@ -1,8 +1,13 @@
-#!/usr/bin/env -S npx tsx
+#!/usr/bin/env -S npx tsx --experimental-vm-modules --disable-warning=ExperimentalWarning
 
-import { Cli } from '@tool/task/core/utils/Cli/Cli';
+if (process.argv.includes('--json')) {
+  for (const method of ['debug', 'info', 'log', 'trace', 'warn']) {
+    console[method] = (...args) => console.error(...args);
+  }
+}
 
 try {
+  const { Cli } = await import('@tool/task/core/utils/Cli/Cli');
   const cli = new Cli();
   await cli.initialize();
   await cli.run(process.argv[2]);

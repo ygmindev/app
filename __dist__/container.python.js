@@ -1,1 +1,0 @@
-import{t as e}from"./container.base.js";import{A as t}from"./Environment.js";var n=e.extend(()=>({dockerPathname:t(`container/python/Dockerfile`)}));export{n as containerConfig};

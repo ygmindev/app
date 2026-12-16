@@ -10,6 +10,8 @@ export const testPython = buildTask<TestPythonParamsModel>({
     environment: ENVIRONMENT.TEST,
   },
 
+  description: 'Run pytest for a Python package (--app) and optional --include path.',
+
   prompts: [appPrompt({ patterns: [/^.*-py$/] }), { isOptional: true, key: 'include' }],
 
   task: async ({ include }, context) => {

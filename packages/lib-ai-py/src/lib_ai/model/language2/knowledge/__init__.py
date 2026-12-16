@@ -1,10 +1,32 @@
 from lib_ai.data.message_data.message_data_models import MessageRole
-from lib_ai.model.language.knowledge.knowledge_models import (
-    KnowledgeModel,
-    KnowledgeParamsModel,
+from lib_ai.model.language.text_generation import (
+    TextGeneration,
+    TextGenerationModel,
 )
-from lib_ai.model.language.text_generation import TextGeneration
+from lib_ai.model.language.text_generation._text_generation import (
+    _TextGenerationEvalParamsModel,
+    _TextGenerationFitParamsModel,
+    _TextGenerationParamsModel,
+    _TextGenerationPredParamsModel,
+)
 from lib_shared.core.utils.get_item import get_item
+
+
+class KnowledgeParamsModel(_TextGenerationParamsModel): ...
+
+
+class KnowledgeFitParamsModel(_TextGenerationFitParamsModel): ...
+
+
+class KnowledgeEvalParamsModel(_TextGenerationEvalParamsModel): ...
+
+
+class KnowledgePredParamsModel(_TextGenerationPredParamsModel): ...
+
+
+class KnowledgeModel(
+    TextGenerationModel,
+): ...
 
 
 class Knowledge(
@@ -19,7 +41,8 @@ class Knowledge(
                     You are a helpful assistant.
                     - Only use information available on Wikipedia
                     - You must answer the question directly, without speculation
-                    - If you are not confident in your answer, begin your response with "Unsure".
+                    - If you are not confident in your answer,
+                      begin your response with "Unsure".
                 """,
                 "role": MessageRole.SYSTEM,
             },

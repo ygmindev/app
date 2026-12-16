@@ -1624,7 +1624,11 @@ importers:
 
   packages/lib-ai-py: {}
 
-  packages/lib-backend-js: {}
+  packages/lib-backend-js:
+    dependencies:
+      cookie:
+        specifier: ^2.0.1
+        version: 2.0.1
 
   packages/lib-config-js: {}
 
@@ -1638,7 +1642,11 @@ importers:
 
   packages/lib-quant-py: {}
 
-  packages/lib-shared-js: {}
+  packages/lib-shared-js:
+    dependencies:
+      date-fns:
+        specifier: ^4.4.0
+        version: 4.4.0
 
   packages/lib-shared-py: {}
 
@@ -2594,9 +2602,6 @@ importers:
       eslint-plugin-react:
         specifier: ^7.37.5
         version: 7.37.5(eslint@10.10.0(jiti@2.7.0)(supports-color@5.5.0))
-      eslint-plugin-simple-import-sort:
-        specifier: ^14.0.0
-        version: 14.0.0(eslint@10.10.0(jiti@2.7.0)(supports-color@5.5.0))
       eslint-plugin-sort-destructure-keys:
         specifier: ^3.0.0
         version: 3.0.0(eslint@10.10.0(jiti@2.7.0)(supports-color@5.5.0))
@@ -13702,11 +13707,6 @@ packages:
     engines: {node: '>=4'}
     peerDependencies:
       eslint: ^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7
-
-  eslint-plugin-simple-import-sort@14.0.0:
-    resolution: {integrity: sha512-NUJO0+XFCkk+o5EsAJruTgnfMEpeWrPWeJS15UVF60GgXmqz1BJ9/3hzlvG7lkL8Bubzos5cCLptThbFfPnSMQ==}
-    peerDependencies:
-      eslint: '>=5.0.0'
 
   eslint-plugin-sort-destructure-keys@3.0.0:
     resolution: {integrity: sha512-ian2KEdGi8xZW50SVz9HIP9PDQN4XWeo3Hax3LsDk0ojL+wrwk40az8bKCnt3q2J7I3q5xF2ncZ0arj2q8Ou+A==}
@@ -34480,10 +34480,6 @@ snapshots:
       semver: 6.3.1
       string.prototype.matchall: 4.0.12
       string.prototype.repeat: 1.0.0
-
-  eslint-plugin-simple-import-sort@14.0.0(eslint@10.10.0(jiti@2.7.0)(supports-color@5.5.0)):
-    dependencies:
-      eslint: 10.10.0(jiti@2.7.0)(supports-color@5.5.0)
 
   eslint-plugin-sort-destructure-keys@3.0.0(eslint@10.10.0(jiti@2.7.0)(supports-color@5.5.0)):
     dependencies:

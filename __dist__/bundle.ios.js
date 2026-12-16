@@ -1,1 +1,0 @@
-import{bundleConfig as e}from"./bundle.native.js";var t=e.extend(()=>({}));export{t as bundleConfig};

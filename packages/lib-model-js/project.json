@@ -1,6 +1,0 @@
-{
-  "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "packages/lib-model-js/src",
-  "projectType": "library",
-  "tags": []
-}

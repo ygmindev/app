@@ -13,22 +13,32 @@ export const test = buildTask<TestParamsModel, TestModel>({
     environment: ENVIRONMENT.TEST,
   },
 
+  description:
+    'Run Jest unit tests for a package (--app), optionally only tests related to --files.',
+
   name: TEST,
 
   prompts: [
     { isOptional: true, key: 'match' },
 
     { isOptional: true, key: 'isWatch', type: PROMPT_TYPE.CONFIRM },
+
+    { isOptional: true, key: 'files' },
   ],
 
-  task: async ({ isWatch, match }, context) => {
+  task: async ({ files, isWatch, match }, context) => {
     const root = context?.root ?? fromRoot();
     const config = testConfig.config({ isWatch, match, root });
+    const related = files
+      ?.split(',')
+      .map((v) => v.trim())
+      .filter(Boolean);
     const { results } = await runCLI(
       {
         config: JSON.stringify(config),
         runInBand: true,
         watch: isWatch,
+        ...(related?.length ? { _: related, findRelatedTests: true, passWithNoTests: true } : {}),
       } as Config.Argv,
       [root],
     );

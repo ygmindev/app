@@ -29,6 +29,9 @@ const toTemplateVariables = (raw: Record<string, unknown>): Record<string, strin
 };
 
 export const generate = buildTask<GenerateParamsModel, GenerateModel>({
+  description:
+    'Scaffold compliant modules from packages/tool-task-js/templates (--template=<name> --<VAR>=<value>).',
+
   name: GENERATE,
 
   prompts: [

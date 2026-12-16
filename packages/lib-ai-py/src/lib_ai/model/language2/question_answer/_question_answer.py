@@ -1,3 +1,5 @@
+from typing import NotRequired
+
 import numpy as np
 import torch
 from datasets import Dataset
@@ -7,10 +9,15 @@ from lib_ai.data.answer_data.answer_data_models import AnswerInstanceModel, Answ
 from lib_ai.data.question_data import QuestionData
 from lib_ai.data.question_data.question_data_models import QuestionModel
 from lib_ai.dataset.xy_dataset.xy_dataset import XYDataset
-from lib_ai.model.language.question_answer._question_answer_models import (
-    _QuestionAnswerFitParamsModel,
-    _QuestionAnswerModel,
-    _QuestionAnswerParamsModel,
+from lib_ai.model.language.base_language import (
+    BaseLanguageEvalParamsModel,
+    BaseLanguageFitParamsModel,
+    BaseLanguageModel,
+    BaseLanguageParamsModel,
+    BaseLanguagePredParamsModel,
+)
+from lib_ai.model.language.question_answer.constants import (
+    QuestionAnswerKey,
 )
 from lib_shared.core.utils.get_item import get_item
 from lib_shared.core.utils.not_found_exception import NotFoundException
@@ -21,12 +28,40 @@ from transformers import (
     TrainingArguments,
 )
 
+
+class _QuestionAnswerParamsModel(BaseLanguageParamsModel):
+    key: QuestionAnswerKey
+
+
+class _QuestionAnswerFitParamsModel(BaseLanguageFitParamsModel):
+    max_length: NotRequired[int]
+    strie: NotRequired[int]
+
+
+class _QuestionAnswerEvalParamsModel(BaseLanguageEvalParamsModel): ...
+
+
+class _QuestionAnswerPredParamsModel(BaseLanguagePredParamsModel): ...
+
+
+class _QuestionAnswerModel(
+    BaseLanguageModel[
+        _QuestionAnswerParamsModel,
+        _QuestionAnswerFitParamsModel,
+        _QuestionAnswerEvalParamsModel,
+        _QuestionAnswerPredParamsModel,
+        QuestionData,
+        AnswerData,
+    ],
+): ...
+
+
 device = get_device()
 
 
 class _QuestionAnswer(_QuestionAnswerModel):
     def __init__(self, params: _QuestionAnswerParamsModel) -> None:
-        key = get_item(params, "key")
+        get_item(params, "key")  # validates that `key` is provided
         pathname = "distilbert/distilbert-base-uncased-distilled-squad"
 
         self._tokenizer = AutoTokenizer.from_pretrained(pathname)
@@ -112,7 +147,10 @@ class _QuestionAnswer(_QuestionAnswerModel):
                 i += 1
             context_end = i - 1
 
-            if offset[context_start][0] > start_index or offset[context_end][1] < end_index:
+            if (
+                offset[context_start][0] > start_index
+                or offset[context_end][1] < end_index
+            ):
                 start_positions.append(0)
                 end_positions.append(0)
             else:

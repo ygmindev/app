@@ -8,6 +8,7 @@ import {
   type CheckChangedParamsModel,
 } from '@tool/task/dev/tasks/checkChanged/checkChanged.models';
 import { lint } from '@tool/task/node/tasks/lint/lint.task';
+import { test } from '@tool/task/node/tasks/test/test.task';
 import { typeCheck } from '@tool/task/node/tasks/typeCheck/typeCheck.task';
 import { lintPython } from '@tool/task/python/tasks/lintPython/lintPython.task';
 import { execSync } from 'child_process';
@@ -19,13 +20,15 @@ const getChangedFiles = (root: string, base?: string): Array<string> => {
   const porcelain = execSync('git status --porcelain -uall', { cwd: root, encoding: 'utf8' });
   for (const line of porcelain.split('\n')) {
     if (!line.trim()) continue;
+    // skip deleted entries (staged or unstaged): nothing to check
+    if (line.slice(0, 2).includes('D')) continue;
     const rawPath = line.slice(3).trim();
     const [, renamedPath] = rawPath.split(' -> ');
     const targetPath = renamedPath ?? rawPath;
     files.add(targetPath);
   }
   if (base) {
-    const diffOut = execSync(`git diff --name-only ${base}...HEAD`, {
+    const diffOut = execSync(`git diff --name-only --diff-filter=d ${base}...HEAD`, {
       cwd: root,
       encoding: 'utf8',
     });
@@ -38,7 +41,13 @@ const getChangedFiles = (root: string, base?: string): Array<string> => {
     .filter((file) => existsSync(file));
 };
 
+const getPackageName = (pathname: string): string | undefined =>
+  pathname.match(/\/packages\/([^/]+-js)\//)?.[1];
+
 export const checkChanged = buildTask<CheckChangedParamsModel, CheckChangedModel>({
+  description:
+    'Lint, type-check and (with --withTests) test everything changed vs the working tree and --base.',
+
   name: CHECK_CHANGED,
 
   prompts: [
@@ -85,12 +94,27 @@ export const checkChanged = buildTask<CheckChangedParamsModel, CheckChangedModel
     if (jsFiles.length) {
       logger.info(`checkChanged: linting ${jsFiles.length} JS/TS file(s) with ESLint`);
       await lint({ files: jsFiles.join(','), isFix });
-      const tsFiles = jsFiles.filter((f) => /\.(ts|tsx)$/.test(f));
-      if (tsFiles.length) {
-        logger.info(
-          `checkChanged: running TypeScript typeCheck on ${tsFiles.length} modified TS file(s)`,
-        );
-        await typeCheck({ files: tsFiles.join(',') });
+
+      // a change can break any dependent package, so always type-check the whole project
+      // (new errors only; known ones live in .typecheck-baseline.json)
+      logger.info('checkChanged: running TypeScript typeCheck');
+      await typeCheck({});
+
+      if (withTests) {
+        const filesByPackage = new Map<string, Array<string>>();
+        for (const file of jsFiles) {
+          const pkg = getPackageName(file);
+          pkg && filesByPackage.set(pkg, [...(filesByPackage.get(pkg) ?? []), file]);
+        }
+        for (const [pkg, files] of filesByPackage) {
+          const pkgRoot = resolve(root, 'packages', pkg);
+          if (existsSync(resolve(pkgRoot, 'tests'))) {
+            logger.info(
+              `checkChanged: running Jest tests related to ${files.length} file(s) in ${pkg}`,
+            );
+            await test({ files: files.join(',') }, { root: pkgRoot });
+          }
+        }
       }
     }
 

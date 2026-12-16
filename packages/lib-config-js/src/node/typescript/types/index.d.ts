@@ -1,5 +1,5 @@
-export {};
-
+declare module '@babel/plugin-syntax-jsx';
+declare module '@babel/plugin-syntax-typescript';
 declare module '@bunchtogether/vite-plugin-flow';
 declare module 'eslint-plugin-import';
 declare module 'eslint-plugin-sort-destructure-keys';
@@ -22,7 +22,5 @@ declare namespace NodeJS {
     import('@lib/config/environment/environment.models').EnvironmentConfigModel;
 }
 
-declare global {
-  function __CLIENT_ONLY__<TType>(value: TType): TType | undefined;
-  function __SERVER_ONLY__<TType>(value: TType): TType | undefined;
-}
+declare function __CLIENT_ONLY__<TType>(value: TType): TType | undefined;
+declare function __SERVER_ONLY__<TType>(value: TType): TType | undefined;

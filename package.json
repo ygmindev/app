@@ -1,8 +1,5 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "bin": {
-    "run": "./packages/tool-task-js/src/cli.js"
-  },
   "bundledDependencies": [
     "@app/native",
     "@app/web-ai",

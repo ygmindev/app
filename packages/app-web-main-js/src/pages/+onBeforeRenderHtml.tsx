@@ -1,8 +1,7 @@
+import { databaseConfig } from '@app/web-main/config/database';
+import { graphqlConfig } from '@app/web-main/config/graphql';
+import { routesConfig } from '@app/web-main/config/routes';
 import { onBeforeServer } from '@lib/config/node/framework/onBeforeServer/onBeforeServer';
-
-import { databaseConfig } from '../config/database';
-import { graphqlConfig } from '../config/graphql';
-import { routesConfig } from '../config/routes';
 
 export const onBeforeRenderHtml = onBeforeServer({
   database: () => databaseConfig.params(),

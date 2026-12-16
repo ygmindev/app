@@ -1,10 +1,7 @@
-from .{{NAME}}(snakeCase)_models import {{NAME}}(pascalCase)Model
+# template version: 1.0.0
 
 
-def _{{NAME}}(snakeCase)(
+def {{NAME}}(snakeCase)(
     params: str,
 ) -> str:
-    return ''
-
-
-{{NAME}}(snakeCase): {{NAME}}(pascalCase)Model = _{{NAME}}(snakeCase)
+    return ""

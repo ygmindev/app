@@ -13,11 +13,11 @@ Run deterministic local checks before finishing edits or opening a PR.
    pnpm run run checkChanged --no-interactive
    ```
    - Pass `--isFix=true` to auto-fix ESLint and Ruff issues.
-   - Pass `--withTests=true` to also run affected Python `pytest` suites.
+   - Pass `--withTests=true` to also run Jest tests related to the changed JS/TS files and the `pytest` suites of affected Python packages.
    - Pass `--base=main` to include branch commits as well as working-tree changes.
 2. For targeted TypeScript checking or JS/TS unit tests:
    ```bash
-   pnpm run run typeCheck --app=@lib/shared --no-interactive
+   pnpm run run typeCheck --no-interactive   # whole project; fails only on errors not in .typecheck-baseline.json
    pnpm run run test --app=@lib/config --match=<SymbolName> --no-interactive
    ```
 3. For targeted Python unit tests:

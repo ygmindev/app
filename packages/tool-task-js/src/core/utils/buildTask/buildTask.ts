@@ -15,7 +15,9 @@ import {
 import { prompt } from '@tool/task/core/utils/prompt/prompt';
 
 export const buildTask = <TParams = unknown, TResult = unknown>({
+  alias,
   context,
+  description,
   name,
   params,
   prompts,
@@ -51,5 +53,5 @@ export const buildTask = <TParams = unknown, TResult = unknown>({
       ),
     );
   };
-  return Object.assign(runner, { prompts, taskName: name });
+  return Object.assign(runner, { alias, description, prompts, taskName: name });
 };

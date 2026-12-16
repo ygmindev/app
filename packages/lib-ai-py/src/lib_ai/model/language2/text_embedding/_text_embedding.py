@@ -1,14 +1,39 @@
 from lib_ai.data.matrix_data import MatrixData
 from lib_ai.data.text_data import TextData
 from lib_ai.dataset.xy_dataset.xy_dataset import XYDataset
-from lib_ai.model.language.text_embedding._text_embedding_models import (
-    _TextEmbeddingFitParamsModel,
-    _TextEmbeddingModel,
-    _TextEmbeddingParamsModel,
-    _TextEmbeddingPredParamsModel,
+from lib_ai.model.language.base_language import (
+    BaseLanguageEvalParamsModel,
+    BaseLanguageFitParamsModel,
+    BaseLanguageModel,
+    BaseLanguageParamsModel,
+    BaseLanguagePredParamsModel,
 )
 from sentence_transformers import SentenceTransformer
 from torch import Tensor
+
+
+class _TextEmbeddingParamsModel(BaseLanguageParamsModel): ...
+
+
+class _TextEmbeddingFitParamsModel(BaseLanguageFitParamsModel): ...
+
+
+class _TextEmbeddingEvalParamsModel(BaseLanguageEvalParamsModel): ...
+
+
+class _TextEmbeddingPredParamsModel(BaseLanguagePredParamsModel): ...
+
+
+class _TextEmbeddingModel(
+    BaseLanguageModel[
+        _TextEmbeddingParamsModel,
+        _TextEmbeddingFitParamsModel,
+        _TextEmbeddingEvalParamsModel,
+        _TextEmbeddingPredParamsModel,
+        TextData,
+        MatrixData,
+    ],
+): ...
 
 
 class _TextEmbedding(_TextEmbeddingModel):

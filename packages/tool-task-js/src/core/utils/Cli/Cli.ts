@@ -11,6 +11,7 @@ import { type ExecutionContextModel } from '@lib/model/orchestrator/ExecutionCon
 import { type PromptArrayModel } from '@lib/model/orchestrator/Prompt/Prompt.models';
 import { WORKFLOW_EXECUTION } from '@lib/model/orchestrator/Workflow/Workflow.constants';
 import { WORKFLOW_STEP_TYPE } from '@lib/model/orchestrator/WorkflowStep/WorkflowStep.constants';
+import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentError/InvalidArgumentError';
 import { NotFoundError } from '@lib/shared/core/errors/NotFoundError/NotFoundError';
 import { Bootstrappable } from '@lib/shared/core/utils/Bootstrappable/Bootstrappable';
 import { cleanObject } from '@lib/shared/core/utils/cleanObject/cleanObject.base';
@@ -40,6 +41,8 @@ type CliMetaArgsModel = ExecutionContextModel & {
 
 export class Cli extends Bootstrappable implements CliModel {
   protected _aliases: Record<string, string> = {};
+
+  protected _explicitAliases = new Set<string>();
 
   protected _registry: Record<string, CliRegistryModel>;
 
@@ -73,9 +76,18 @@ export class Cli extends Bootstrappable implements CliModel {
       async (result, v) => {
         const { main } = fileInfo(v);
         const func = (await import(v))[main] as TaskModel & {
+          alias?: string;
+          description?: string;
           prompts?: PromptArrayModel<unknown>;
         };
-        this.register(main, { func, kind: 'task', pathname: v, prompts: func?.prompts });
+        this.register(main, {
+          alias: func?.alias,
+          description: func?.description,
+          func,
+          kind: 'task',
+          pathname: v,
+          prompts: func?.prompts,
+        });
         return { ...result, [main]: func };
       },
       {} as Record<string, TaskModel>,
@@ -134,6 +146,7 @@ export class Cli extends Bootstrappable implements CliModel {
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([entryName, meta]) => ({
         alias: this.getAliasFor(entryName),
+        description: meta.description,
         kind: meta.kind ?? 'task',
         name: entryName,
         prompts: (meta.prompts ?? []).map((p) => ({
@@ -144,7 +157,7 @@ export class Cli extends Bootstrappable implements CliModel {
       }));
 
     if (asJson) {
-      console.log(JSON.stringify(entries, null, 2));
+      process.stdout.write(`${JSON.stringify(entries, null, 2)}\n`);
       return;
     }
 
@@ -153,6 +166,7 @@ export class Cli extends Bootstrappable implements CliModel {
       const aliasStr = entry.alias ? ` (alias: ${entry.alias})` : '';
       const flags = entry.prompts.map((p) => `--${p.key}${p.isOptional ? '?' : ''}`).join(' ');
       console.log(`  [${entry.kind}] ${entry.name}${aliasStr}${flags ? `  ${flags}` : ''}`);
+      entry.description && console.log(`      ${entry.description}`);
     }
     console.log(
       '\nUsage: pnpm run run <name|alias> [--flag=value] [--no-interactive] [--help] [--list] [--json]',
@@ -162,6 +176,7 @@ export class Cli extends Bootstrappable implements CliModel {
   printTaskHelp = (entryName: string, entry: CliRegistryModel, asJson: boolean): void => {
     const payload = {
       alias: this.getAliasFor(entryName),
+      description: entry.description,
       kind: entry.kind ?? 'task',
       name: entryName,
       pathname: entry.pathname,
@@ -175,13 +190,14 @@ export class Cli extends Bootstrappable implements CliModel {
     };
 
     if (asJson) {
-      console.log(JSON.stringify(payload, null, 2));
+      process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
       return;
     }
 
     console.log(
       `${payload.kind}: ${payload.name}${payload.alias ? ` (alias: ${payload.alias})` : ''}`,
     );
+    payload.description && console.log(payload.description);
     console.log(`source: ${payload.pathname}`);
     if (payload.prompts.length) {
       console.log('\nParameters:');
@@ -201,11 +217,25 @@ export class Cli extends Bootstrappable implements CliModel {
   };
 
   register = (name: string, params: CliRegistryModel): void => {
+    this._registry[name] = params;
+
+    // explicit aliases are declared by the task itself: they must be unique and win over derived ones
+    if (params.alias) {
+      const owner = this._aliases[params.alias];
+      if (owner && owner !== name && this._explicitAliases.has(params.alias)) {
+        throw new InvalidArgumentError(
+          `Duplicate alias "${params.alias}" declared by "${name}" and "${owner}"`,
+        );
+      }
+      this._aliases[params.alias] = name;
+      this._explicitAliases.add(params.alias);
+      return;
+    }
+
     const alias = kebabCase(name)
       .split('-')
       .map((p) => p.charAt(0))
       .join('');
-    this._registry[name] = params;
     if (!this._aliases[alias]) {
       this._aliases[alias] = name;
     } else {
@@ -233,6 +263,18 @@ export class Cli extends Bootstrappable implements CliModel {
     ) {
       this.printList(isJson);
       return;
+    }
+
+    const isNameMissing = !name || name.startsWith('-');
+    if (
+      isNameMissing &&
+      (process.env.TOOL_TASK_NO_INTERACTIVE === '1' ||
+        process.env.CI === 'true' ||
+        process.env.CI === '1' ||
+        !process.stdin.isTTY)
+    ) {
+      this.printList(isJson);
+      throw new InvalidArgumentError('Missing task or workflow name (see the list above)');
     }
 
     let nameF =

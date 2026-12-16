@@ -6,6 +6,9 @@ import { LINT } from '@tool/task/node/tasks/lint/lint.constants';
 import { type LintModel, type LintParamsModel } from '@tool/task/node/tasks/lint/lint.models';
 
 export const lint = buildTask<LintParamsModel, LintModel>({
+  description:
+    'ESLint (with Prettier) for JS/TS files; pass --files=a.ts,b.ts and --isFix=false to only check.',
+
   name: LINT,
 
   prompts: [

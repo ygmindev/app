@@ -14,17 +14,7 @@ import tseslint from 'typescript-eslint';
 
 const CODE_FILES = ['**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'];
 
-export const _lint = ({
-  exclude,
-  indentWidth,
-  isParenthesis,
-  isSameLine,
-  isSingleQuote,
-  isSpacing,
-  isTrailingComma,
-  printWidth,
-  unusedIgnore,
-}: LintConfigModel): _LintConfigModel => {
+export const _lint = ({ exclude, unusedIgnore }: LintConfigModel): _LintConfigModel => {
   const rootDir = fromRoot();
 
   return defineConfig(
@@ -98,6 +88,18 @@ export const _lint = ({
         '@typescript-eslint/unbound-method': 'off',
         'no-empty': ['warn', { allowEmptyCatch: true }],
         'no-param-reassign': 'error',
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['../*', '!../package.json'],
+                message:
+                  'Use workspace aliases (@lib/*, @app/*, @service/*, @tool/*) instead of ../ imports.',
+              },
+            ],
+          },
+        ],
         'no-return-await': 'off',
         'no-unused-expressions': 'off',
         'no-unused-vars': 'off',
@@ -109,7 +111,6 @@ export const _lint = ({
         ],
         'perfectionist/sort-objects': ['error', { ignoreCase: false, type: 'alphabetical' }],
         'prefer-destructuring': 'error',
-        quotes: ['error', isSingleQuote ? 'single' : 'double', { avoidEscape: true }],
         'react/display-name': 'off',
         'react/jsx-key': 'off',
         'react/jsx-newline': 'error',
@@ -140,23 +141,13 @@ export const _lint = ({
       },
     },
 
-    prettierPlugin,
     {
-      rules: {
-        'prettier/prettier': [
-          'error',
-          {
-            arrowParens: isParenthesis ? 'always' : 'never',
-            bracketSameLine: isSameLine,
-            bracketSpacing: isSpacing,
-            printWidth,
-            singleAttributePerLine: isSameLine,
-            singleQuote: isSingleQuote,
-            tabWidth: indentWidth,
-            trailingComma: isTrailingComma ? 'all' : 'none',
-          },
-        ],
-      },
+      // plain JS cannot carry return type annotations
+      files: ['**/*.{js,mjs,cjs}'],
+      rules: { '@typescript-eslint/explicit-function-return-type': 'off' },
     },
+
+    // Prettier options come from the root `.prettierrc.json` (single source of truth, shared with editors)
+    prettierPlugin,
   ) as _LintConfigModel;
 };

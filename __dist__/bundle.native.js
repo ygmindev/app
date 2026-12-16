@@ -1,1 +1,0 @@
-import{r as e}from"./tasks.js";var t=e.extend(()=>({}));export{t as bundleConfig};

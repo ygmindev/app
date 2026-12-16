@@ -9,5 +9,8 @@
       "default": "./src/*"
     }
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "dependencies": {
+    "date-fns": "^4.4.0"
+  }
 }

@@ -120,5 +120,5 @@ __pycache__
 # Cloudfare
 .wrangler
 
-# Continue
-**/.continue/agents/config.yaml
+# Build output
+**/__dist__

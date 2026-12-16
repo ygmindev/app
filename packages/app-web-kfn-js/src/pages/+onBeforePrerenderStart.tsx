@@ -1,7 +1,6 @@
+import { databaseConfig } from '@app/web-kfn/config/database';
+import { routes } from '@app/web-kfn/config/routes';
 import { onBeforePrerender } from '@lib/config/node/framework/onBeforePrerender/onBeforePrerender';
-
-import { databaseConfig } from '../config/database';
-import { routes } from '../config/routes';
 
 export const onBeforePrerenderStart = onBeforePrerender({
   database: () => databaseConfig.params(),

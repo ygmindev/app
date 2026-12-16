@@ -1,6 +1,6 @@
 # AGENTS.md — Monorepo Engineering Guide
 
-This is a polyglot monorepo (`26` packages: `18` TypeScript/React/Node packages managed by `pnpm@12` on Node `>24`, and `8` Python `3.13.12` packages managed by `uv`).
+This is a polyglot monorepo of TypeScript/React/Node packages (`pnpm` workspaces, versions pinned in `package.json` `packageManager` / `engines`) and Python packages (`uv` workspace, versions pinned in the root `pyproject.toml` / `.python-version`). List packages with `ls packages/`; do not rely on counts in docs.
 
 ## 1. Package Map
 
@@ -19,12 +19,13 @@ Always use `pnpm run run <task|workflow>` (never `npm`, `yarn`, `poetry`, or raw
   - `pnpm run run --list` (or `--list --json`)
   - `pnpm run run <task> --help`
 - Always pass `--no-interactive` (auto-enabled when stdin is not a TTY or `CI=true`) and explicit `--key=value` flags in automated/agent shells.
+- Aliases are declared per task in `buildTask({ alias, description })` and must be unique (duplicates fail at startup); the aliases below are stable.
 - Key daily tasks:
-  - `pnpm run run checkChanged --no-interactive` (`cc`) — lint & typeCheck modified JS/TS and Python files (`--isFix=true`, `--withTests=true`)
+  - `pnpm run run checkChanged --no-interactive` (`cc`) — lint modified JS/TS and Python files, type-check the whole TS project, and with `--withTests=true` run Jest tests related to the changed JS files plus pytest for affected Python packages (`--isFix=true`, `--base=<ref>`)
   - `pnpm run run lint --files=path/to/file.ts --no-interactive` (`l`) — ESLint fix/check (loads `@lib/config/node/lint/eslint.config.ts` directly via `jiti`)
   - `pnpm run run lintPython --files=path/to/file.py --no-interactive` (`lp`) — `uv run ruff check --fix` + `uv run ruff format`
-  - `pnpm run run typeCheck --app=<pkg-js> --no-interactive` (`tc`) — `tsc --noEmit`
-  - `pnpm run run test --match=<pattern> --no-interactive` (`t`) — Jest tests
+  - `pnpm run run typeCheck --no-interactive` (`tc`) — `tsc --noEmit` on the whole project; fails only on errors **not** in `.typecheck-baseline.json` (use `--updateBaseline=true` after fixing errors to ratchet it down; never to hide new ones)
+  - `pnpm run run test --app=<pkg-js> --match=<pattern> --no-interactive` (`t`) — Jest tests (`--files=<abs paths>` runs only related tests)
   - `pnpm run run testPython --app=<pkg-py> --include=<path> --no-interactive` (`tp`) — `uv run pytest`
   - `pnpm run run generate --template=<name> --<VAR>=<value> --no-interactive` (`g`) — scaffold compliant modules from `packages/tool-task-js/templates/`
 
@@ -40,6 +41,7 @@ Always use `pnpm run run <task|workflow>` (never `npm`, `yarn`, `poetry`, or raw
 ### Python (`packages/*-py`)
 - **Tooling**: `uv` + `ruff` everywhere (configured centrally in root `pyproject.toml`). Never use `poetry`, `black`, `flake8`, or `pip`.
 - **Style**: Python `3.13` PEP 695 generic syntax (`class Foo[TParams: BaseModel]:`), `lib_shared.core.utils.base_model.base_model.BaseModel`, and mirrored tests under `tests/.../<name>_test.py`.
+- **Layout**: one public symbol per `<name>/<name>.py` with a re-exporting `__init__.py`; types, protocols and models live in that same file (no `<name>_models.py`), constants in `constants.py`. Closely related symbols may share a folder (e.g. `collector/<kind>_market_collector.py`) with the `__init__.py` re-exporting them. Python folders and files are always `snake_case`.
 
 ### Scoped conventions (nested `AGENTS.md`)
 - `lib-frontend-js` → also applies to every `app-*-js` package (React Native Web).
@@ -58,4 +60,5 @@ Always use `pnpm run run <task|workflow>` (never `npm`, `yarn`, `poetry`, or raw
 All agents (Claude Code, Cursor, others) share one set of files — never duplicate them:
 - **Instructions**: root + nested `AGENTS.md` (`CLAUDE.md` only imports `@AGENTS.md`). No `.cursor/rules`.
 - **Skills**: `.claude/skills/<name>/SKILL.md` (read natively by both Claude Code and Cursor).
-- **Hooks**: `.claude/settings.json` → `.claude/hooks/*.sh` (Cursor loads Claude hooks by default). Hooks must call the `@tool/task` CLI, not raw `eslint`/`ruff`.
+- **Hooks**: `.claude/settings.json` → `.claude/hooks/*.mjs` (dependency-free Node; Cursor loads Claude hooks by default). Hooks must call the `@tool/task` CLI, not raw `eslint`/`ruff`. Hooks are advisory: the pre-commit hook and CI are the real gates.
+- **Secrets**: `.env`, `.env.local` and `.secrets/` are never read by agents (see `permissions.deny`); tracked config lives in `.env.public`. Never hardcode tokens in source.

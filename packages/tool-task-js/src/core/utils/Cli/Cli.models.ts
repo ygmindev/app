@@ -3,6 +3,10 @@ import { type PromptArrayModel } from '@lib/model/orchestrator/Prompt/Prompt.mod
 import { type BootstrappableModel } from '@lib/shared/core/utils/Bootstrappable/Bootstrappable.models';
 
 export type CliRegistryModel = {
+  alias?: string;
+
+  description?: string;
+
   kind?: 'task' | 'workflow';
 
   pathname: string;

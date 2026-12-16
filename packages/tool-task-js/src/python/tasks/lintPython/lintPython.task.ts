@@ -9,6 +9,9 @@ import {
 } from '@tool/task/python/tasks/lintPython/lintPython.models';
 
 export const lintPython = buildTask<LintPythonParamsModel, LintPythonModel>({
+  description:
+    'Ruff check + format via uv; pass --files=a.py,b.py and --isFix=false to only check.',
+
   name: LINT_PYTHON,
 
   prompts: [

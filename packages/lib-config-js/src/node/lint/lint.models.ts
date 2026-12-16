@@ -7,20 +7,6 @@ export type LintConfigModel = {
 
   include: Array<string>;
 
-  indentWidth: number;
-
-  isParenthesis?: boolean;
-
-  isSameLine?: boolean;
-
-  isSingleQuote?: boolean;
-
-  isSpacing?: boolean;
-
-  isTrailingComma?: boolean;
-
-  printWidth: number;
-
   unusedIgnore?: string;
 
   lintCommand(

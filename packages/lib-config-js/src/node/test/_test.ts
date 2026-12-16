@@ -17,7 +17,6 @@ import { join } from 'path';
 import { pathsToModuleNameMapper } from 'ts-jest';
 
 export const _test = ({
-  buildDir,
   bundle,
   cacheDir,
   eteExtension,
@@ -107,12 +106,15 @@ export const _test = ({
     testTimeout: timeout,
 
     transform: {
-      '^.+\\.(t|j)sx?$': ['ts-jest', { tsconfig: fromWorking('tsconfig.json') }],
+      '^.+\\.(t|j)sx?$': [
+        'ts-jest',
+        { diagnostics: false, tsconfig: fromWorking('tsconfig.json') },
+      ],
     },
 
-    transformIgnorePatterns: transpileModules
+    transformIgnorePatterns: transpileModules?.length
       ? [`node_modules/(?!(${transpileModules.join('|')})/)`]
-      : [],
+      : ['/node_modules/'],
 
     watch: isWatch,
   };

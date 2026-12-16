@@ -1,4 +1,3 @@
-import os
 from typing import List, cast
 
 from lib_ai.data.message_data import MessageData
@@ -6,13 +5,13 @@ from lib_ai.data.message_data.message_data_models import MessageModel
 from lib_ai.data.text_output_data import TextOutputData
 from lib_ai.data.text_output_data.text_output_data_models import TextOutputModel
 from lib_ai.dataset.xy_dataset.xy_dataset import XYDataset
-from lib_ai.model.language.text_generation._text_generation_models import (
+from lib_ai.model.language.text_generation._text_generation import (
     _TextGenerationFitParamsModel,
     _TextGenerationModel,
     _TextGenerationParamsModel,
     _TextGenerationPredParamsModel,
 )
-from lib_ai.model.language.text_generation.text_generation_constants import (
+from lib_ai.model.language.text_generation.constants import (
     TextGenerationKey,
 )
 from lib_shared.core.utils.get_item import get_item

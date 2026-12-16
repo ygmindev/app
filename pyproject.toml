@@ -2,6 +2,7 @@
 members = ["packages/*-py"]
 
 [tool.ruff]
+extend-exclude = ["packages/tool-task-js/templates"]
 line-length = 88
 
 [tool.ruff.lint]
