@@ -96,7 +96,6 @@ export const checkChanged = buildTask<CheckChangedParamsModel, CheckChangedModel
       await lint({ files: jsFiles.join(','), isFix });
 
       // a change can break any dependent package, so always type-check the whole project
-      // (new errors only; known ones live in .typecheck-baseline.json)
       logger.info('checkChanged: running TypeScript typeCheck');
       await typeCheck({});
 

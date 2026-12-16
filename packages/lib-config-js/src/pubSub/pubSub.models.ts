@@ -30,6 +30,6 @@ export type PubSubConfigModel = {
 export type _PubSubConfigModel = ConnectionOptions;
 
 export type RootPubSubSchemaModel = {
-  [LOG_MESSAGE_RESOURCE_NAME]: LogMessageModel;
+  [LOG_MESSAGE_RESOURCE_NAME]: Partial<LogMessageModel>;
   message: Partial<MessageModel>;
 };

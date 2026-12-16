@@ -17,7 +17,7 @@ Run deterministic local checks before finishing edits or opening a PR.
    - Pass `--base=main` to include branch commits as well as working-tree changes.
 2. For targeted TypeScript checking or JS/TS unit tests:
    ```bash
-   pnpm run run typeCheck --no-interactive   # whole project; fails only on errors not in .typecheck-baseline.json
+   pnpm run run typeCheck --no-interactive   # whole project (`tsc --noEmit`)
    pnpm run run test --app=@lib/config --match=<SymbolName> --no-interactive
    ```
 3. For targeted Python unit tests:

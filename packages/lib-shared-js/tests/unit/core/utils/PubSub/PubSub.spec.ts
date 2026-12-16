@@ -13,7 +13,7 @@ describe(displayName, () => {
     const pubSub = new PubSub(pubSubConfig.params());
     await pubSub.initialize();
     const subscription = await pubSub.subscribe(TOPIC);
-    await pubSub.publish(TOPIC, { _id: '1', message: 'data' });
+    await pubSub.publish(TOPIC, { message: 'data' });
     await sleep(1000);
     await subscription.return?.();
     await pubSub.cleanUp();
