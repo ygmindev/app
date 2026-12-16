@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "./packages/lib-config-js/src/node/typescript/types/index.d.ts",
+    "${configDir}/src/**/*",
+    "${configDir}/tests/**/*",
+    "${configDir}/*.ts",
+    "${configDir}/*.js"
+  ]
+}

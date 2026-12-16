@@ -60,7 +60,7 @@ export const _test = ({
     moduleNameMapper: {
       ...reduce(aliases, (result, v, k) => ({ ...result, [`^${k}$`]: v }), {}),
       ...(compilerOptions?.paths
-        ? pathsToModuleNameMapper(compilerOptions.paths, { prefix: fromRoot() })
+        ? pathsToModuleNameMapper(compilerOptions.paths, { prefix: `${fromRoot()}/` })
         : {}),
       [`(${fileExtensions.join('|')})$`]: join(mockPath, 'file'),
     },

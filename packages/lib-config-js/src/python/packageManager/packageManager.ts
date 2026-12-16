@@ -3,7 +3,7 @@ import { fromWorking } from '@lib/backend/file/utils/fromWorking/fromWorking';
 import { type PackageManagerConfigModel } from '@lib/config/python/packageManager/packageManager.models';
 import { Config } from '@lib/config/utils/Config/Config';
 
-export const packageManagerCofing = new Config<PackageManagerConfigModel>({
+export const packageManagerConfig = new Config<PackageManagerConfigModel>({
   params: () => ({
     // TODO: ignore fixed versions
     fixedVersions: {},
@@ -15,37 +15,34 @@ export const packageManagerCofing = new Config<PackageManagerConfigModel>({
             .map(
               (v) =>
                 `cd ${fromPackages(v)} && ${
-                  names
-                    ? `poetry add ${options.isDev ? '--group dev' : ''} ${names}`
-                    : 'poetry update'
+                  names ? `uv add ${options.isDev ? '--dev ' : ''}${names}` : 'uv sync'
                 }`,
             )
             .join(' && ')
-        : '';
+        : 'uv sync';
       return `${command} && cd ${pwd}`;
     },
 
-    name: 'poetry',
+    name: 'uv',
 
     pythonVersionCommand: (version, packages) => {
       const pwd = fromWorking();
       const command = packages
         ? packages
-            .map(
-              (v) =>
-                `pyenv install -s ${version} && cd ${fromPackages(v)} && pyenv local ${version} && poetry env use $(pyenv which python) && poetry update`,
-            )
+            .map((v) => `cd ${fromPackages(v)} && uv python pin ${version} && uv sync`)
             .join(' && ')
-        : '';
+        : `uv python pin ${version} && uv sync`;
       return `${command} && cd ${pwd}`;
     },
 
     removeCommand: (names, packages) => {
       const pwd = fromWorking();
       const command = packages
-        ? packages.map((v) => `cd ${fromPackages(v)} && poetry remove ${names}`).join(' && ')
+        ? packages.map((v) => `cd ${fromPackages(v)} && uv remove ${names}`).join(' && ')
         : '';
       return `${command} && cd ${pwd}`;
     },
   }),
 });
+
+export const packageManagerCofing = packageManagerConfig;

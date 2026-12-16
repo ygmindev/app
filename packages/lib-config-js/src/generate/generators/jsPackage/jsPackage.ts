@@ -6,6 +6,7 @@ import { packageInfo } from '@lib/shared/core/utils/packageInfo/packageInfo';
 import { sort } from '@lib/shared/core/utils/sort/sort';
 import { stringify } from '@lib/shared/core/utils/stringify/stringify';
 import { prompt } from '@tool/task/core/utils/prompt/prompt';
+import { existsSync, readFileSync } from 'fs';
 import uniq from 'lodash/uniq';
 
 export const jsPackage: GeneratorParamsModel = {
@@ -19,6 +20,23 @@ export const jsPackage: GeneratorParamsModel = {
       value.bundledDependencies = [...(value.bundledDependencies ?? []), target];
       value.bundledDependencies = sort(uniq(value.bundledDependencies));
       writeFile({ pathname, value: stringify(value) });
+
+      const tsconfigPathname = fromRoot('tsconfig.json');
+      if (existsSync(tsconfigPathname)) {
+        const tsconfig = JSON.parse(readFileSync(tsconfigPathname, 'utf8')) as {
+          compilerOptions?: { paths?: Record<string, Array<string>> };
+        };
+        if (tsconfig.compilerOptions?.paths) {
+          const nextPaths: Record<string, Array<string>> = {
+            ...tsconfig.compilerOptions.paths,
+            [`${target}/*`]: [`./packages/${root}/src/*`],
+          };
+          tsconfig.compilerOptions.paths = Object.fromEntries(
+            Object.entries(nextPaths).sort(([a], [b]) => a.localeCompare(b)),
+          );
+          writeFile({ pathname: tsconfigPathname, value: stringify(tsconfig) });
+        }
+      }
     }
   },
 

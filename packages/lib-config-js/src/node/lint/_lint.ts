@@ -1,26 +1,21 @@
 import eslintPlugin from '@eslint/js';
-import { toRelative } from '@lib/backend/file/utils/toRelative/toRelative';
+import { fromRoot } from '@lib/backend/file/utils/fromRoot/fromRoot';
 import { type _LintConfigModel, type LintConfigModel } from '@lib/config/node/lint/lint.models';
 import { trimValue } from '@lib/shared/core/utils/trimValue/trimValue';
 import { flatConfigs as importPlugin } from 'eslint-plugin-import';
 import jsoncPlugin from 'eslint-plugin-jsonc';
+import perfectionist from 'eslint-plugin-perfectionist';
 import prettierPlugin from 'eslint-plugin-prettier/recommended';
 import reactPlugin from 'eslint-plugin-react';
 import unusedImportsPlugin from 'eslint-plugin-unused-imports';
+import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
-import { defineConfig } from 'eslint/config';
-import perfectionist from 'eslint-plugin-perfectionist';
-import { dirname, resolve } from 'path';
-import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
+const CODE_FILES = ['**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'];
 
 export const _lint = ({
   exclude,
-  include,
   indentWidth,
   isParenthesis,
   isSameLine,
@@ -29,33 +24,50 @@ export const _lint = ({
   isTrailingComma,
   printWidth,
   unusedIgnore,
-}: LintConfigModel): _LintConfigModel =>
-  defineConfig(
+}: LintConfigModel): _LintConfigModel => {
+  const rootDir = fromRoot();
+
+  return defineConfig(
     {
-      ignores: [`!(${include.map((v) => toRelative({ to: v })).join('|')})`, ...exclude],
+      ignores: exclude,
     },
 
-    eslintPlugin.configs.recommended,
+    ...jsoncPlugin.configs['flat/recommended-with-jsonc'],
+
     {
-      rules: {
-        'no-empty': ['warn', { allowEmptyCatch: true }],
-        'no-param-reassign': 'error',
-        'no-return-await': 'off',
-        'no-unused-expressions': 'off',
-        'no-unused-vars': 'off',
-        'object-shorthand': 'error',
-        'prefer-destructuring': 'error',
-        quotes: ['error', isSingleQuote ? 'single' : 'double', { avoidEscape: true }],
+      extends: [
+        eslintPlugin.configs.recommended,
+        ...tseslint.configs.recommended,
+        reactPlugin.configs.flat.recommended,
+        reactPlugin.configs.flat['jsx-runtime'],
+        importPlugin.recommended,
+      ],
+      files: CODE_FILES,
+      languageOptions: {
+        ecmaVersion: 'latest',
+        globals: trimValue({
+          ...globals.browser,
+          ...globals.jest,
+          ...globals.node,
+          ...globals.serviceworker,
+        }),
+        parser: tseslint.parser,
+        parserOptions: {
+          allowDefaultProject: true,
+          projectService: true,
+          tsconfigRootDir: rootDir,
+        },
+        sourceType: 'module',
       },
-    },
-
-    ...tseslint.configs.recommended,
-    {
+      plugins: {
+        perfectionist,
+        'unused-imports': unusedImportsPlugin,
+      },
       rules: {
         '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
         '@typescript-eslint/consistent-type-imports': [
           'error',
-          { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
+          { fixStyle: 'inline-type-imports', prefer: 'type-imports' },
         ],
         '@typescript-eslint/explicit-function-return-type': ['warn', { allowExpressions: true }],
         '@typescript-eslint/member-ordering': [
@@ -69,7 +81,7 @@ export const _lint = ({
         ],
         '@typescript-eslint/no-empty-interface': 'off',
         '@typescript-eslint/no-floating-promises': ['error', { ignoreVoid: true }],
-        '@typescript-eslint/no-require-imports': ['error', { allow: ['/*\.js$'] }],
+        '@typescript-eslint/no-require-imports': ['error', { allow: ['/*\\.js$'] }],
         '@typescript-eslint/no-unnecessary-type-constraint': 'off',
         '@typescript-eslint/no-unused-expressions': [
           'warn',
@@ -84,47 +96,26 @@ export const _lint = ({
         ],
         '@typescript-eslint/return-await': ['error', 'in-try-catch'],
         '@typescript-eslint/unbound-method': 'off',
-      },
-    },
-
-    reactPlugin.configs.flat.recommended,
-    reactPlugin.configs.flat['jsx-runtime'],
-    {
-      rules: {
+        'no-empty': ['warn', { allowEmptyCatch: true }],
+        'no-param-reassign': 'error',
+        'no-return-await': 'off',
+        'no-unused-expressions': 'off',
+        'no-unused-vars': 'off',
+        'object-shorthand': 'error',
+        'perfectionist/sort-enums': ['error', { ignoreCase: false, type: 'alphabetical' }],
+        'perfectionist/sort-imports': [
+          'error',
+          { ignoreCase: false, newlinesBetween: 1, type: 'alphabetical' },
+        ],
+        'perfectionist/sort-objects': ['error', { ignoreCase: false, type: 'alphabetical' }],
+        'prefer-destructuring': 'error',
+        quotes: ['error', isSingleQuote ? 'single' : 'double', { avoidEscape: true }],
         'react/display-name': 'off',
         'react/jsx-key': 'off',
         'react/jsx-newline': 'error',
         'react/jsx-sort-props': 'error',
         'react/no-unknown-property': ['warn', { ignore: ['css'] }],
         'react/prop-types': 'off',
-      },
-      settings: {
-        react: {
-          version: '19',
-        },
-      },
-    },
-
-    importPlugin.recommended,
-
-    ...jsoncPlugin.configs['flat/recommended-with-jsonc'],
-
-    {
-      plugins: {
-        perfectionist,
-      },
-
-      rules: {
-        'perfectionist/sort-enums': ['error', { type: 'alphabetical', ignoreCase: false }],
-        'perfectionist/sort-imports': ['error', { type: 'alphabetical', newlinesBetween: 1, ignoreCase: false }],
-        'perfectionist/sort-objects': ['error', { type: 'alphabetical', ignoreCase: false }],
-      },
-    },
-    {
-      plugins: {
-        'unused-imports': unusedImportsPlugin,
-      },
-      rules: {
         'unused-imports/no-unused-imports': 'error',
         'unused-imports/no-unused-vars': [
           'warn',
@@ -135,6 +126,17 @@ export const _lint = ({
             varsIgnorePattern: unusedIgnore,
           },
         ],
+      },
+      settings: {
+        'import/resolver': {
+          typescript: {
+            alwaysTryTypes: true,
+            project: fromRoot('tsconfig.json'),
+          },
+        },
+        react: {
+          version: '19',
+        },
       },
     },
 
@@ -147,49 +149,14 @@ export const _lint = ({
             arrowParens: isParenthesis ? 'always' : 'never',
             bracketSameLine: isSameLine,
             bracketSpacing: isSpacing,
-            indentWidth,
             printWidth,
             singleAttributePerLine: isSameLine,
             singleQuote: isSingleQuote,
+            tabWidth: indentWidth,
             trailingComma: isTrailingComma ? 'all' : 'none',
           },
         ],
       },
     },
-
-    {
-      languageOptions: {
-        parser: tseslint.parser,
-        
-        ecmaVersion: 'latest',
-
-        globals: trimValue({
-          ...globals.browser,
-          ...globals.jest,
-          ...globals.node,
-          ...globals.serviceworker,
-        }),
-
-        parserOptions: {
-          allowDefaultProject: true,
-          extraFileExtensions: ['.json'],
-          // project: resolve(__dirname, '../tsconfig.json'),
-          projectService: true,
-          tsconfigRootDir: resolve(__dirname, '..'),
-          // project: toRelative({ from: fromDist(), to: fromRoot('tsconfig.json') }),
-          // tsconfigRootDir: toRelative({ from: fromDist(), to: fromRoot() }),
-        },
-
-        sourceType: 'module',
-      },
-
-      settings: {
-        'import/resolver': {
-          typescript: {
-            alwaysTryTypes: true,
-            project: './tsconfig.json',
-          },
-        },
-      },
-    },
   ) as _LintConfigModel;
+};

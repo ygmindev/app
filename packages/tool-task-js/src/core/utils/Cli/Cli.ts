@@ -8,6 +8,7 @@ import { joinPaths } from '@lib/backend/file/utils/joinPaths/joinPaths';
 import { withDir } from '@lib/backend/file/utils/withDir/withDir';
 import { taskConfig } from '@lib/config/task/task';
 import { type ExecutionContextModel } from '@lib/model/orchestrator/ExecutionContext/ExecutionContext.models';
+import { type PromptArrayModel } from '@lib/model/orchestrator/Prompt/Prompt.models';
 import { WORKFLOW_EXECUTION } from '@lib/model/orchestrator/Workflow/Workflow.constants';
 import { WORKFLOW_STEP_TYPE } from '@lib/model/orchestrator/WorkflowStep/WorkflowStep.constants';
 import { NotFoundError } from '@lib/shared/core/errors/NotFoundError/NotFoundError';
@@ -25,6 +26,17 @@ import { prompt } from '@tool/task/core/utils/prompt/prompt';
 import { type BuildWorkflowParamsModel } from '@tool/task/orchestrator/utils/buildWorkflow/buildWorkflow.models';
 import kebabCase from 'lodash/kebabCase';
 import toNumber from 'lodash/toNumber';
+
+type CliMetaArgsModel = ExecutionContextModel & {
+  h?: boolean;
+  help?: boolean;
+  json?: boolean;
+  list?: boolean;
+  'no-interactive'?: boolean;
+  noInteractive?: boolean;
+  workers?: number | string;
+  yes?: boolean;
+};
 
 export class Cli extends Bootstrappable implements CliModel {
   protected _aliases: Record<string, string> = {};
@@ -44,6 +56,9 @@ export class Cli extends Bootstrappable implements CliModel {
     return this._registry;
   }
 
+  getAliasFor = (name: string): string | undefined =>
+    Object.entries(this._aliases).find(([, target]) => target === name)?.[0];
+
   onInitialize = async (): Promise<void> => {
     const { taskExtension, workflowExtension } = taskConfig.params();
 
@@ -57,8 +72,10 @@ export class Cli extends Bootstrappable implements CliModel {
       taskPathnames,
       async (result, v) => {
         const { main } = fileInfo(v);
-        const func = (await import(v))[main];
-        this.register(main, { func, pathname: v });
+        const func = (await import(v))[main] as TaskModel & {
+          prompts?: PromptArrayModel<unknown>;
+        };
+        this.register(main, { func, kind: 'task', pathname: v, prompts: func?.prompts });
         return { ...result, [main]: func };
       },
       {} as Record<string, TaskModel>,
@@ -108,8 +125,79 @@ export class Cli extends Bootstrappable implements CliModel {
           : mapSequence(executions);
       };
 
-      this.register(main, { func, pathname });
+      this.register(main, { func, kind: 'workflow', pathname, prompts });
     }
+  };
+
+  printList = (asJson: boolean): void => {
+    const entries = Object.entries(this._registry)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([entryName, meta]) => ({
+        alias: this.getAliasFor(entryName),
+        kind: meta.kind ?? 'task',
+        name: entryName,
+        prompts: (meta.prompts ?? []).map((p) => ({
+          isOptional: Boolean(p.isOptional),
+          key: p.key,
+          type: p.type,
+        })),
+      }));
+
+    if (asJson) {
+      console.log(JSON.stringify(entries, null, 2));
+      return;
+    }
+
+    console.log('Available tasks and workflows:\n');
+    for (const entry of entries) {
+      const aliasStr = entry.alias ? ` (alias: ${entry.alias})` : '';
+      const flags = entry.prompts.map((p) => `--${p.key}${p.isOptional ? '?' : ''}`).join(' ');
+      console.log(`  [${entry.kind}] ${entry.name}${aliasStr}${flags ? `  ${flags}` : ''}`);
+    }
+    console.log(
+      '\nUsage: pnpm run run <name|alias> [--flag=value] [--no-interactive] [--help] [--list] [--json]',
+    );
+  };
+
+  printTaskHelp = (entryName: string, entry: CliRegistryModel, asJson: boolean): void => {
+    const payload = {
+      alias: this.getAliasFor(entryName),
+      kind: entry.kind ?? 'task',
+      name: entryName,
+      pathname: entry.pathname,
+      prompts: (entry.prompts ?? []).map((p) => ({
+        defaultValue: p.defaultValue,
+        isOptional: Boolean(p.isOptional),
+        key: p.key,
+        options: p.options?.map((o) => o.id),
+        type: p.type,
+      })),
+    };
+
+    if (asJson) {
+      console.log(JSON.stringify(payload, null, 2));
+      return;
+    }
+
+    console.log(
+      `${payload.kind}: ${payload.name}${payload.alias ? ` (alias: ${payload.alias})` : ''}`,
+    );
+    console.log(`source: ${payload.pathname}`);
+    if (payload.prompts.length) {
+      console.log('\nParameters:');
+      for (const p of payload.prompts) {
+        const opt = p.isOptional ? ' (optional)' : ' (required)';
+        const choices = p.options?.length
+          ? ` [${p.options.slice(0, 8).join(', ')}${p.options.length > 8 ? ', ...' : ''}]`
+          : '';
+        console.log(`  --${p.key}${opt}${choices}`);
+      }
+    } else {
+      console.log('\nParameters: none required');
+    }
+    console.log(
+      '\nGlobal flags: --app=<pkg> --environment=<env> --root=<dir> --no-interactive --yes --json',
+    );
   };
 
   register = (name: string, params: CliRegistryModel): void => {
@@ -117,30 +205,71 @@ export class Cli extends Bootstrappable implements CliModel {
       .split('-')
       .map((p) => p.charAt(0))
       .join('');
-    if (this._aliases[alias]) {
-      logger.warn(`alias ${alias} (${name} vs. ${this._aliases[alias]}) already exists`);
-    }
     this._registry[name] = params;
-    this._aliases[alias] = name;
+    if (!this._aliases[alias]) {
+      this._aliases[alias] = name;
+    } else {
+      logger.debug(`alias ${alias} kept for ${this._aliases[alias]} (skipped for ${name})`);
+    }
   };
 
   run = async (name?: string): Promise<void> => {
+    const args = parseArgs<CliMetaArgsModel>();
+    const isJson = Boolean(args.json);
+
+    if (args.noInteractive || args['no-interactive'] || args.yes) {
+      process.env.TOOL_TASK_NO_INTERACTIVE = '1';
+    }
+
+    if (name === '--list' || args.list) {
+      this.printList(isJson);
+      return;
+    }
+
+    if (
+      name === '--help' ||
+      name === '-h' ||
+      ((!name || name.startsWith('-')) && (args.help || args.h))
+    ) {
+      this.printList(isJson);
+      return;
+    }
+
     let nameF =
-      name ??
-      (
-        await prompt<{ workflow: string }>([
-          { key: 'workflow', options: Object.keys(this.registry).map((v) => ({ id: v })) },
-        ])
-      ).workflow;
+      name && !name.startsWith('-')
+        ? name
+        : (
+            await prompt<{ workflow: string }>([
+              { key: 'workflow', options: Object.keys(this.registry).map((v) => ({ id: v })) },
+            ])
+          ).workflow;
 
     nameF = this._aliases[nameF] ?? nameF;
     const v = this.registry[nameF] ?? this.registry[kebabCase(nameF)];
     if (!v) {
       throw new NotFoundError(nameF);
     }
-    const args = parseArgs<ExecutionContextModel>();
+
+    if (args.help || args.h) {
+      this.printTaskHelp(nameF, v, isJson);
+      return;
+    }
+
     const { func } = v;
-    const { environment, queue, root, workers, ...rest } = args;
+    const {
+      environment,
+      h: _h,
+      help: _help,
+      json: _json,
+      list: _list,
+      'no-interactive': _noInteractiveHyphen,
+      noInteractive: _noInteractive,
+      queue,
+      root,
+      workers,
+      yes: _yes,
+      ...rest
+    } = args;
     const { name: appName } = packageInfo();
     const context: ExecutionContextModel = {
       app: args.app,
@@ -150,7 +279,7 @@ export class Cli extends Bootstrappable implements CliModel {
       root,
     };
     if (workers) {
-      await Promise.all(new Array(toNumber(workers)).fill(func(rest, context)));
+      await Promise.all(Array.from({ length: toNumber(workers) }, () => func(rest, context)));
     } else {
       await func(rest, context);
     }

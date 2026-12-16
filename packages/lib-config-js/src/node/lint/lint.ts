@@ -1,5 +1,11 @@
 import { fromRoot } from '@lib/backend/file/utils/fromRoot/fromRoot';
-import { EXTENSIONS_BASE } from '@lib/config/file/file.constants';
+import {
+  BUILD_DIR,
+  CACHE_DIR,
+  DIST_DIR,
+  EXTENSIONS_BASE,
+  TEMP_DIR,
+} from '@lib/config/file/file.constants';
 import { _lint } from '@lib/config/node/lint/_lint';
 import { ESLINT_CONFIG_FILENAME } from '@lib/config/node/lint/lint.constants';
 import { type _LintConfigModel, type LintConfigModel } from '@lib/config/node/lint/lint.models';
@@ -12,7 +18,20 @@ export const lintConfig = new Config<LintConfigModel, _LintConfigModel>({
   params: () => ({
     configFilename: ESLINT_CONFIG_FILENAME,
 
-    exclude: ['**/node_modules', 'generate/templates/**/*'],
+    exclude: [
+      ...[
+        BUILD_DIR,
+        CACHE_DIR,
+        DIST_DIR,
+        TEMP_DIR,
+        'node_modules',
+        '.venv',
+        'coverage',
+        'ios/Pods',
+        'android/.gradle',
+      ].map((dir) => `**/${dir}/**`),
+      '**/packages/tool-task-js/templates/**',
+    ],
 
     include: cartesianString(['src/**/*', 'tests/**/*'], EXTENSIONS_BASE),
 
@@ -28,17 +47,23 @@ export const lintConfig = new Config<LintConfigModel, _LintConfigModel>({
 
     isTrailingComma: true,
 
-    printWidth: 100,
-
-    unusedIgnore: '^_',
-
-    lintCommand: (config, root, isFix = true) => {
+    lintCommand: (config, root, isFix = true, files) => {
       const { configFilename, exclude, include } = config;
-      return `eslint --config ${fromRoot(configFilename)} ${
+      const appRoot = fromRoot();
+      const targets = files?.length
+        ? files.map((file) => `"${file}"`).join(' ')
+        : root === appRoot
+          ? include.map((v) => `"${appRoot}/packages/*/${v}"`).join(' ')
+          : include.map((v) => `"${root}/${v}"`).join(' ');
+      return `pnpm exec eslint --config "${fromRoot(configFilename)}" ${
         isFix ? '--fix' : ''
       } --no-error-on-unmatched-pattern ${exclude
         .map((pattern) => `--ignore-pattern "${pattern}"`)
-        .join(' ')} ${include.map((v) => `${root}/${v}`).join(' ')}`;
-      },
+        .join(' ')} ${targets}`;
+    },
+
+    printWidth: 100,
+
+    unusedIgnore: '^_',
   }),
 });

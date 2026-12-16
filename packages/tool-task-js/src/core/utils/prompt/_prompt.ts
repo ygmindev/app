@@ -13,6 +13,12 @@ import { fileSelector } from 'inquirer-file-selector';
 import startCase from 'lodash/startCase';
 import toString from 'lodash/toString';
 
+const isNonInteractive = (): boolean =>
+  process.env.TOOL_TASK_NO_INTERACTIVE === '1' ||
+  process.env.CI === 'true' ||
+  process.env.CI === '1' ||
+  !process.stdin.isTTY;
+
 export const _prompt = async <TType extends unknown>(
   prompts: _PromptParamsModel<TType>,
 ): Promise<_PromptModel<TType>> =>
@@ -32,6 +38,50 @@ export const _prompt = async <TType extends unknown>(
       },
     ) => {
       const typeF = type ?? (options ? PROMPT_TYPE.LIST : PROMPT_TYPE.INPUT);
+
+      if (isNonInteractive()) {
+        let nonInteractiveValue: unknown;
+        if (defaultValue?.length) {
+          const [firstDefault] = defaultValue;
+          switch (typeF) {
+            case PROMPT_TYPE.CONFIRM:
+              nonInteractiveValue = firstDefault === BOOLEAN_STRING.TRUE || firstDefault === 'true';
+              break;
+            case PROMPT_TYPE.MULTIPLE:
+              nonInteractiveValue = defaultValue;
+              break;
+            default:
+              nonInteractiveValue = firstDefault;
+              break;
+          }
+        } else if (typeF === PROMPT_TYPE.MULTIPLE && isAll && options) {
+          nonInteractiveValue = options.map((option) => option.id);
+        } else if (isOptional) {
+          switch (typeF) {
+            case PROMPT_TYPE.CONFIRM:
+              nonInteractiveValue = false;
+              break;
+            case PROMPT_TYPE.MULTIPLE:
+              nonInteractiveValue = [];
+              break;
+            default:
+              nonInteractiveValue = undefined;
+              break;
+          }
+        } else {
+          const optionHint = options?.length
+            ? ` (options: ${options
+                .slice(0, 10)
+                .map((option) => option.id)
+                .join(', ')}${options.length > 10 ? ', ...' : ''})`
+            : '';
+          throw new InvalidArgumentError(
+            `Missing required argument "--${toString(key)}" in non-interactive mode${optionHint}`,
+          );
+        }
+        return { ...(result as object), [key]: nonInteractiveValue } as TType;
+      }
+
       const messageF = `${message}${isOptional ? ' (Optional)' : ''}`;
 
       const getChoices = async (

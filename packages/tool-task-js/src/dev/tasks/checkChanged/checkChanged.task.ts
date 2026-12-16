@@ -1,0 +1,99 @@
+import { fromRoot } from '@lib/backend/file/utils/fromRoot/fromRoot';
+import { logger } from '@lib/shared/logging/utils/Logger/Logger';
+import { buildTask } from '@tool/task/core/utils/buildTask/buildTask';
+import { execute } from '@tool/task/core/utils/execute/execute';
+import { CHECK_CHANGED } from '@tool/task/dev/tasks/checkChanged/checkChanged.constants';
+import {
+  type CheckChangedModel,
+  type CheckChangedParamsModel,
+} from '@tool/task/dev/tasks/checkChanged/checkChanged.models';
+import { lint } from '@tool/task/node/tasks/lint/lint.task';
+import { typeCheck } from '@tool/task/node/tasks/typeCheck/typeCheck.task';
+import { lintPython } from '@tool/task/python/tasks/lintPython/lintPython.task';
+import { execSync } from 'child_process';
+import { existsSync } from 'fs';
+import { resolve } from 'path';
+
+const getChangedFiles = (root: string, base?: string): Array<string> => {
+  const files = new Set<string>();
+  const porcelain = execSync('git status --porcelain -uall', { cwd: root, encoding: 'utf8' });
+  for (const line of porcelain.split('\n')) {
+    if (!line.trim()) continue;
+    const rawPath = line.slice(3).trim();
+    const [, renamedPath] = rawPath.split(' -> ');
+    const targetPath = renamedPath ?? rawPath;
+    files.add(targetPath);
+  }
+  if (base) {
+    const diffOut = execSync(`git diff --name-only ${base}...HEAD`, {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    for (const line of diffOut.split('\n')) {
+      if (line.trim()) files.add(line.trim());
+    }
+  }
+  return Array.from(files)
+    .map((file) => resolve(root, file))
+    .filter((file) => existsSync(file));
+};
+
+export const checkChanged = buildTask<CheckChangedParamsModel, CheckChangedModel>({
+  name: CHECK_CHANGED,
+
+  prompts: [
+    { isOptional: true, key: 'base' },
+    { isOptional: true, key: 'isFix' },
+    { isOptional: true, key: 'withTests' },
+  ],
+
+  task: async ({ base, isFix = false, withTests = false }) => {
+    const root = fromRoot();
+    const changed = getChangedFiles(root, base);
+    const jsFiles = changed.filter((f) => /\.(ts|tsx|js|jsx|mjs|cjs)$/.test(f));
+    const pyFiles = changed.filter((f) => /\.py$/.test(f));
+
+    if (!jsFiles.length && !pyFiles.length) {
+      logger.info('checkChanged: no modified JS/TS or Python files detected.');
+      return {};
+    }
+
+    if (pyFiles.length) {
+      logger.info(`checkChanged: linting ${pyFiles.length} Python file(s) with uv + ruff`);
+      await lintPython({ files: pyFiles.join(','), isFix });
+      if (withTests) {
+        const pyPackages = Array.from(
+          new Set(
+            pyFiles
+              .map((f) => f.match(/packages\/([^/]+-py)\//)?.[1])
+              .filter((v): v is string => Boolean(v)),
+          ),
+        );
+        for (const pkg of pyPackages) {
+          const testsDir = resolve(root, 'packages', pkg, 'tests');
+          if (existsSync(testsDir)) {
+            logger.info(`checkChanged: running pytest for ${pkg}`);
+            await execute({
+              command: `uv run pytest "${testsDir}"`,
+              root: resolve(root, 'packages', pkg),
+            });
+          }
+        }
+      }
+    }
+
+    if (jsFiles.length) {
+      logger.info(`checkChanged: linting ${jsFiles.length} JS/TS file(s) with ESLint`);
+      await lint({ files: jsFiles.join(','), isFix });
+      const tsFiles = jsFiles.filter((f) => /\.(ts|tsx)$/.test(f));
+      if (tsFiles.length) {
+        logger.info(
+          `checkChanged: running TypeScript typeCheck on ${tsFiles.length} modified TS file(s)`,
+        );
+        await typeCheck({ files: tsFiles.join(',') });
+      }
+    }
+
+    return {};
+  },
+});

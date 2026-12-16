@@ -8,11 +8,23 @@ import { type LintModel, type LintParamsModel } from '@tool/task/node/tasks/lint
 export const lint = buildTask<LintParamsModel, LintModel>({
   name: LINT,
 
-  task: async ({ isFix = true }, context) => {
+  prompts: [
+    { isOptional: true, key: 'files' },
+    { isOptional: true, key: 'isFix' },
+  ],
+
+  task: async ({ files, isFix = true }, context) => {
     const config = lintConfig.params();
     const root = context?.root ?? fromRoot();
-    return execute({
-      command: config.lintCommand(config, root, isFix),
+    const fileList = files
+      ? files
+          .split(',')
+          .map((v) => v.trim())
+          .filter(Boolean)
+      : undefined;
+    await execute({
+      command: config.lintCommand(config, root, isFix, fileList),
     });
+    return {};
   },
 });

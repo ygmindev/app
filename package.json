@@ -1,21 +1,26 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
+  "bin": {
+    "run": "./packages/tool-task-js/src/cli.js"
+  },
   "bundledDependencies": [
     "@app/native",
-    "@app/web",
+    "@app/web-ai",
     "@app/web-internal",
-    "@app/web-orchestrator",
+    "@app/web-kfn",
+    "@app/web-main",
     "@app/web-template",
     "@asset/static",
-    "@service/job",
-    "@service/main",
-    "@service/lambda",
-    "@service/lambda-crawl",
     "@lib/backend",
     "@lib/config",
     "@lib/frontend",
     "@lib/model",
     "@lib/shared",
+    "@service/ai",
+    "@service/internal",
+    "@service/job",
+    "@service/lambda",
+    "@service/main",
     "@tool/task"
   ],
   "engines": {
@@ -23,14 +28,11 @@
   },
   "license": "MIT",
   "name": "app",
+  "packageManager": "pnpm@12.3.4",
   "private": true,
-  "type": "module",
-  "version": "0.0.0",
-  "bin": {
-    "run": "./packages/tool-task-js/src/cli.js"
-  },
   "scripts": {
     "run": "./packages/tool-task-js/src/cli.js"
   },
-  "packageManager": "pnpm@12.3.4"
+  "type": "module",
+  "version": "0.0.0"
 }

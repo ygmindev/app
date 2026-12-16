@@ -13,6 +13,21 @@ import { boilerplate } from '@tool/task/generate/utils/boilerplate/boilerplate';
 
 const { templateDir } = generateConfig.params();
 
+const toTemplateVariables = (raw: Record<string, unknown>): Record<string, string> => {
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (key === '_' || key === 'template' || value === undefined || value === null) {
+      continue;
+    }
+    const token =
+      key.startsWith('{{') && key.endsWith('}}')
+        ? key
+        : `{{${key.replaceAll('-', '_').toUpperCase()}}}`;
+    result[token] = String(value);
+  }
+  return result;
+};
+
 export const generate = buildTask<GenerateParamsModel, GenerateModel>({
   name: GENERATE,
 
@@ -23,11 +38,15 @@ export const generate = buildTask<GenerateParamsModel, GenerateModel>({
     },
   ],
 
-  task: async ({ template }) => {
+  task: async ({ template, ...rest }) => {
     if (template) {
       const { generator, templateDir } = generateConfig.params();
       const { onSuccess, outPathname, prepare } = generator?.[template] || {};
-      const params = merge([{ onSuccess, outPathname }, prepare ? await prepare() : {}]);
+      const cliVariables = toTemplateVariables(rest);
+      const params = merge([
+        { onSuccess, outPathname, variables: cliVariables },
+        prepare ? await prepare() : {},
+      ]);
       const files = await boilerplate({ ...params, template, templateDir });
       const { eteExtension, specExtension } = testConfig.params();
       const testFiles = files.filter(

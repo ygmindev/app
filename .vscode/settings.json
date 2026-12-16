@@ -31,8 +31,31 @@
     },
     "editor.defaultFormatter": "dbaeumer.vscode-eslint"
   },
+  "basedpyright.analysis.extraPaths": [
+    "${workspaceFolder}/packages/lib-ai-py/src",
+    "${workspaceFolder}/packages/lib-config-py/src",
+    "${workspaceFolder}/packages/lib-model-py/src",
+    "${workspaceFolder}/packages/lib-quant-py/src",
+    "${workspaceFolder}/packages/lib-shared-py/src",
+    "${workspaceFolder}/packages/service-ai-py/src",
+    "${workspaceFolder}/packages/service-job-py/src",
+    "${workspaceFolder}/packages/service-main-py/src"
+  ],
+  "chat.disableAIFeatures": false,
+  "continue.enableConsole": true,
+  "cursorpyright.analysis.extraPaths": [
+    "${workspaceFolder}/packages/lib-ai-py/src",
+    "${workspaceFolder}/packages/lib-config-py/src",
+    "${workspaceFolder}/packages/lib-model-py/src",
+    "${workspaceFolder}/packages/lib-quant-py/src",
+    "${workspaceFolder}/packages/lib-shared-py/src",
+    "${workspaceFolder}/packages/service-ai-py/src",
+    "${workspaceFolder}/packages/service-job-py/src",
+    "${workspaceFolder}/packages/service-main-py/src"
+  ],
+  "editor.inlineSuggest.enabled": true,
   "editor.minimap.enabled": false,
-  "eslint.debug": true,
+  "editor.quickSuggestionsDelay": 100,
   "eslint.useFlatConfig": true,
   "eslint.validate": [
     "javascript",
@@ -40,7 +63,7 @@
     "json",
     "jsonc",
     "typescript",
-    "typescriptreact",
+    "typescriptreact"
   ],
   "explorer.compactFolders": false,
   "explorer.expandSingleFolderWorkspaces": false,
@@ -48,40 +71,29 @@
     "**/packages/tool-task-js/templates/**/*": "plaintext"
   },
   "files.autoSave": "afterDelay",
-  "isort.interpreter": [
-    "${workspaceFolder}/.venv/bin/python"
-  ],
   "javascript.preferences.importModuleSpecifier": "non-relative",
   "javascript.updateImportsOnFileMove.enabled": "always",
   "mypy-type-checker.enabled": true,
   "mypy-type-checker.importStrategy": "useBundled",
-  "mypy-type-checker.interpreter": [
-    "${workspaceFolder}/.venv/bin/python"
-  ],
+  "mypy-type-checker.interpreter": ["${workspaceFolder}/.venv/bin/python"],
   "mypy-type-checker.reportingScope": "workspace",
-  "pylint.importStrategy": "useBundled",
-  "pylint.interpreter": ["${workspaceFolder}/.venv/bin/python"],
   "python-envs.defaultEnvManager": "ms-python.python:system",
   "python.analysis.autoImportCompletions": true,
   "python.analysis.autoSearchPaths": true,
   "python.analysis.enablePytestSupport": false,
   "python.analysis.extraPaths": [
-    "${workspaceFolder}/packages/lib-config-py/src",
     "${workspaceFolder}/packages/lib-ai-py/src",
+    "${workspaceFolder}/packages/lib-config-py/src",
     "${workspaceFolder}/packages/lib-model-py/src",
+    "${workspaceFolder}/packages/lib-quant-py/src",
     "${workspaceFolder}/packages/lib-shared-py/src",
-    "${workspaceFolder}/packages/lib-quant-py/src"
+    "${workspaceFolder}/packages/service-ai-py/src",
+    "${workspaceFolder}/packages/service-job-py/src",
+    "${workspaceFolder}/packages/service-main-py/src"
   ],
   "python.analysis.indexing": true,
   "python.analysis.inlayHints.functionReturnTypes": true,
   "python.analysis.typeCheckingMode": "basic",
-  "cursorpyright.analysis.extraPaths": [
-    "${workspaceFolder}/packages/lib-config-py/src",
-    "${workspaceFolder}/packages/lib-ai-py/src",
-    "${workspaceFolder}/packages/lib-model-py/src",
-    "${workspaceFolder}/packages/lib-shared-py/src",
-    "${workspaceFolder}/packages/lib-quant-py/src"
-  ],
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
   "python.envFile": "${workspaceFolder}/.env.public",
   "python.terminal.useEnvFile": true,
@@ -92,16 +104,5 @@
   "typescript.updateImportsOnFileMove.enabled": "always",
   "workbench.colorTheme": "Default Dark+",
   "workbench.iconTheme": "vs-minimal",
-  "workbench.sideBar.location": "right",
-  "editor.quickSuggestionsDelay": 100,
-  "chat.disableAIFeatures": false,
-  "continue.enableConsole": true,
-  "editor.inlineSuggest.enabled": true,
-  "basedpyright.analysis.extraPaths": [
-    "${workspaceFolder}/packages/lib-config-py/src",
-    "${workspaceFolder}/packages/lib-ai-py/src",
-    "${workspaceFolder}/packages/lib-model-py/src",
-    "${workspaceFolder}/packages/lib-shared-py/src",
-    "${workspaceFolder}/packages/lib-quant-py/src"
-  ]
+  "workbench.sideBar.location": "right"
 }

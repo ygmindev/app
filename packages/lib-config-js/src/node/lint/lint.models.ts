@@ -23,7 +23,12 @@ export type LintConfigModel = {
 
   unusedIgnore?: string;
 
-  lintCommand(params: LintConfigModel, root: string, isFix?: boolean): string;
+  lintCommand(
+    params: LintConfigModel,
+    root: string,
+    isFix?: boolean,
+    files?: Array<string>,
+  ): string;
 };
 
 export type _LintConfigModel = Linter.FlatConfig;

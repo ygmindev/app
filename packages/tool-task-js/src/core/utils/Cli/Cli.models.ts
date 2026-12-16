@@ -1,8 +1,13 @@
 import { type ExecutionContextModel } from '@lib/model/orchestrator/ExecutionContext/ExecutionContext.models';
+import { type PromptArrayModel } from '@lib/model/orchestrator/Prompt/Prompt.models';
 import { type BootstrappableModel } from '@lib/shared/core/utils/Bootstrappable/Bootstrappable.models';
 
 export type CliRegistryModel = {
+  kind?: 'task' | 'workflow';
+
   pathname: string;
+
+  prompts?: PromptArrayModel<unknown>;
 
   func(params: unknown, context?: ExecutionContextModel): Promise<unknown>;
 };

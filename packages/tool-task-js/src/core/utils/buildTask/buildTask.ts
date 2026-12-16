@@ -14,15 +14,14 @@ import {
 } from '@tool/task/core/utils/buildTask/buildTask.models';
 import { prompt } from '@tool/task/core/utils/prompt/prompt';
 
-export const buildTask =
-  <TParams = unknown, TResult = unknown>({
-    context,
-    name,
-    params,
-    prompts,
-    task: fn,
-  }: TaskParamsModel<TParams, TResult>): TaskModel<TParams, TResult> =>
-  async (paramsOverrides, contextOverrides) => {
+export const buildTask = <TParams = unknown, TResult = unknown>({
+  context,
+  name,
+  params,
+  prompts,
+  task: fn,
+}: TaskParamsModel<TParams, TResult>): TaskModel<TParams, TResult> => {
+  const runner: TaskModel<TParams, TResult> = async (paramsOverrides, contextOverrides) => {
     let paramsF = merge([cleanObject(paramsOverrides), params]) as TParams;
     const promptsF = prompts?.filter((v) => !(v.key in (paramsF as object)));
     promptsF?.length && (paramsF = { ...paramsF, ...(await prompt(promptsF)) });
@@ -52,3 +51,5 @@ export const buildTask =
       ),
     );
   };
+  return Object.assign(runner, { prompts, taskName: name });
+};

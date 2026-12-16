@@ -9,7 +9,6 @@
     "esbenp.prettier-vscode",
     "ms-azuretools.vscode-docker",
     "ms-python.mypy-type-checker",
-    "ms-python.pylint",
     "ms-vscode-remote.remote-containers",
     "njpwerner.autodocstring",
     "saoudrizwan.claude-dev"

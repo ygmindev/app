@@ -24,7 +24,7 @@ export const test = buildTask<TestParamsModel, TestModel>({
   task: async ({ isWatch, match }, context) => {
     const root = context?.root ?? fromRoot();
     const config = testConfig.config({ isWatch, match, root });
-    await runCLI(
+    const { results } = await runCLI(
       {
         config: JSON.stringify(config),
         runInBand: true,
@@ -32,6 +32,9 @@ export const test = buildTask<TestParamsModel, TestModel>({
       } as Config.Argv,
       [root],
     );
+    if (!results.success) {
+      throw new Error(`Jest tests failed (${results.numFailedTests} failed)`);
+    }
     return {};
   },
 });

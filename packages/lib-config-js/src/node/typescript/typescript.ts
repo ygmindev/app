@@ -18,25 +18,24 @@ export const typescriptConfig = new Config<TypescriptConfigModel, _TypescriptCon
 
   params: () => {
     const { modulesDir } = packageManagerConfig.params();
+    const jsPackageDirs = fileConfig.params().packageDirs.filter((dir) => dir.endsWith('-js'));
     return {
       configFilename: 'tsconfig.json',
 
       outPathname: fromWorking(BUILD_DIR, './out-tsc'),
 
       paths: {
-        // 'css-in-js-utils/lib/*': `${modulesDir}/css-in-js-utils/es/*`,
-        // 'inline-style-prefixer/lib/*': `${modulesDir}/inline-style-prefixer/es/*`,
-        'redux-persist/integration/*': `${modulesDir}/redux-persist/types/integration/*`,
         ...reduce(
-          fileConfig.params().packageDirs,
+          jsPackageDirs,
           (result, v) => {
             const packageJson = JSON.parse(
               readFileSync(fromPackages(v, 'package.json')).toString(),
             ) as { name: string };
-            return { ...result, [`${packageJson.name}/*`]: `packages/${v}/src/*` };
+            return { ...result, [`${packageJson.name}/*`]: `./packages/${v}/src/*` };
           },
           {},
         ),
+        'redux-persist/integration/*': `./${modulesDir}/redux-persist/types/integration/*`,
       },
 
       rootDir: fromRoot(),
