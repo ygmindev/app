@@ -145,3 +145,41 @@ class DateUnit(StrEnum):
     MONTH = "MONTH"
     QUARTER = "QUARTER"
     YEAR = "YEAR"
+
+    @property
+    def period_field(self) -> str:
+        return {
+            DateUnit.DAY: "days",
+            DateUnit.WEEK: "weeks",
+            DateUnit.MONTH: "months",
+            DateUnit.QUARTER: "quarters",
+            DateUnit.YEAR: "years",
+        }[self]
+
+
+DATE_UNIT_ALIASES: dict[str, DateUnit] = {
+    "D": DateUnit.DAY,
+    "DAY": DateUnit.DAY,
+    "DAYS": DateUnit.DAY,
+    "W": DateUnit.WEEK,
+    "WK": DateUnit.WEEK,
+    "WKS": DateUnit.WEEK,
+    "WEEK": DateUnit.WEEK,
+    "WEEKS": DateUnit.WEEK,
+    "M": DateUnit.MONTH,
+    "MO": DateUnit.MONTH,
+    "MOS": DateUnit.MONTH,
+    "MON": DateUnit.MONTH,
+    "MONTH": DateUnit.MONTH,
+    "MONTHS": DateUnit.MONTH,
+    "Q": DateUnit.QUARTER,
+    "QTR": DateUnit.QUARTER,
+    "QTRS": DateUnit.QUARTER,
+    "QUARTER": DateUnit.QUARTER,
+    "QUARTERS": DateUnit.QUARTER,
+    "Y": DateUnit.YEAR,
+    "YR": DateUnit.YEAR,
+    "YRS": DateUnit.YEAR,
+    "YEAR": DateUnit.YEAR,
+    "YEARS": DateUnit.YEAR,
+}

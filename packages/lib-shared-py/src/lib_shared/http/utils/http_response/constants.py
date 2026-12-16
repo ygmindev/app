@@ -13,4 +13,5 @@ class HttpStatusCode(Enum):
     OK = 200
     REDIRECT = 302
     SERVICE_UNAVAILABLE = 503
+    TOO_MANY_REQUESTS = 429
     UNAUTHORIZED = 401

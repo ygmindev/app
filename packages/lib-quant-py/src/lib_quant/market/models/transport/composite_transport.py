@@ -1,0 +1,60 @@
+from lib_shared.core.utils.field.field import Field
+from pydantic import SerializeAsAny
+
+from lib_quant.market.constants import PayloadFormat, TransportStatus
+from lib_quant.market.models.semantic_block.semantic_block import RawPayload
+from lib_quant.market.models.transport.base_transport import BaseTransport
+from lib_quant.market.models.transport.browser_transport import BrowserTransport
+from lib_quant.market.models.transport.fred_transport import FredTransport
+from lib_quant.market.models.transport.http_transport import HttpTransport
+from lib_quant.market.models.transport.openbb_transport import OpenBBTransport
+
+
+class CompositeTransport(BaseTransport):
+    """
+    Multi-tier transport waterfall: tries fast `HttpTransport` first, and automatically
+    escalates to `BrowserTransport` (when available) if blocked or unhydrated.
+    Transports that don't `supports` a URL (e.g. `FredTransport` for `fred://`,
+    `OpenBBTransport` for `openbb://`) are skipped, so one collector can mix web
+    pages and API series.
+    """
+
+    name: str = Field(default="composite")
+    transports: list[SerializeAsAny[BaseTransport]] = Field(
+        default_factory=lambda: [
+            HttpTransport(),
+            BrowserTransport(),
+            FredTransport(),
+            OpenBBTransport(),
+        ]
+    )
+
+    async def fetch(
+        self,
+        url: str,
+        *,
+        headers: dict[str, str] | None = None,
+        format_hint: PayloadFormat = PayloadFormat.AUTO,
+    ) -> RawPayload:
+        first_failure: RawPayload | None = None
+        for transport in self.transports:
+            if not transport.supports(url):
+                continue
+            if isinstance(transport, BrowserTransport) and not transport.is_available():
+                continue
+            payload = await transport.fetch(
+                url,
+                headers=headers,
+                format_hint=format_hint,
+            )
+            if payload.status == TransportStatus.SUCCESS:
+                return payload
+            if first_failure is None:
+                first_failure = payload
+
+        return first_failure or RawPayload(
+            url=url,
+            transport_name=self.name,
+            status=TransportStatus.NETWORK_ERROR,
+            error_message="No transports configured",
+        )

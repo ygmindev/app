@@ -1,9 +1,9 @@
 from typing import Sequence
 
 import QuantLib as ql
+
 from lib_quant.curve.models.curve.constants import Compounding
 from lib_quant.curve.models.curve.curve import Curve
-
 from lib_quant.datetime.models.period.period import Period
 
 

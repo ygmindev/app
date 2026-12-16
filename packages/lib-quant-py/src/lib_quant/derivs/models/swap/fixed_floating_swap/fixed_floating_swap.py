@@ -1,5 +1,5 @@
-from lib_quant.derivs.models.fixed_leg.fixed_leg import FixedLeg
-from lib_quant.derivs.models.floating_leg.floating_leg import FloatingLeg
+from lib_quant.derivs.models.swap.fixed_leg.fixed_leg import FixedLeg
+from lib_quant.derivs.models.swap.floating_leg.floating_leg import FloatingLeg
 from lib_quant.derivs.models.swap.swap import Swap
 
 

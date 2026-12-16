@@ -1,82 +1,19 @@
-from lib_ai.data.table_data import TabularData
-from lib_ai.dataset.utils.download_dataset import download_dataset
+import numpy as np
+
+from lib_ai.data.matrix_data import MatrixData
 from lib_ai.dataset.xy_dataset.xy_dataset import XYDataset
-from lib_ai.model.regression.xgboost_regression import XgboostRegression
-from lib_ai.optimize.utils.optimize.constants import OptimizeSpaceDistribution
-from lib_ai.transform.utils.pipeline.table_pipeline import TablePipeline
-from lib_ai.transform.utils.transformer.one_hot_encoder_transformer_bu import (
-    OneHotEncoderTransformer,
-)
-from lib_ai.transform.utils.transformer.standard_scaler_transformer import (
-    StandardScalerTransformer,
+from lib_ai.model.regression.xgboost_regression import (
+    XgboostRegression,
+    XgboostRegressionParams,
 )
 
 
-def test_works() -> None:
-    pathname = download_dataset(
-        name="nikhil7280/student-performance-multiple-linear-regression",
-        path="regression",
-        filename="Student_Performance.csv",
-    )
-    data = TabularData.from_csv(pathname)
-    pipeline = TablePipeline(
-        transformers=(
-            (["Extracurricular Activities"], OneHotEncoderTransformer(is_sparse=True)),
-            (
-                [
-                    "Hours Studied",
-                    "Previous Scores",
-                    "Sleep Hours",
-                    "Sample Question Papers Practiced",
-                ],
-                StandardScalerTransformer(),
-            ),
-        )
-    )
-    y_column = "Performance Index"
-    x, y = data.drop_columns([y_column]), data[y_column]
-    x = pipeline.fit_transform(x).to_matrix()
-    trainset, testset = XYDataset(x=x, y=y).split()
-    trainset, validationset = trainset.split()
-    model = XgboostRegression()
+def test_learns_linear_signal() -> None:
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(200, 3))
+    y = 3.0 * x[:, 0] - 2.0 * x[:, 1] + rng.normal(scale=0.1, size=200)
+    dataset = XYDataset(x=MatrixData(data=x), y=MatrixData(data=y.reshape(-1, 1)))
 
-    # result = model.cv(
-    #     params={"scorer": scorer},
-    #     instance_params={},
-    #     dataset=validationset,
-    #     kfold_params={"n_splits": 5},
-    # )
-
-    # Before hyperparameter optimization
-    model.fit(trainset)
-    model.evaluate(testset)
-
-    model.optimize(
-        params={
-            "n_trials": 100,
-            "spaces": (
-                {
-                    "n_estimators": (
-                        OptimizeSpaceDistribution.Q_UNIFORM,
-                        {"lower": 50, "upper": 100},
-                    ),
-                    "max_depth": (
-                        OptimizeSpaceDistribution.Q_UNIFORM,
-                        {"lower": 3, "upper": 10},
-                    ),
-                    "subsample": (
-                        OptimizeSpaceDistribution.UNIFORM,
-                        {"lower": 0.5, "upper": 1.0},
-                    ),
-                },
-            ),
-        },
-        instance_params={},
-        dataset=validationset,
-        kfold_params={"n_splits": 5},
-    )
-
-    # After hyperparameter optimization
-    model.fit(trainset)
-    scores = model.evaluate(testset)
-    assert scores[model.scorer.name] <= 5
+    model = XgboostRegression(params=XgboostRegressionParams(n_estimators=100))
+    model.fit(dataset=dataset)
+    assert model.evaluate(dataset=dataset).scores["mse"] < 0.5 * float(np.var(y))

@@ -29,15 +29,29 @@ dependencies = [
     "langchain-ollama>=1.0.1",
     "langchain-openai>=1.1.11",
     "langgraph>=1.1.3",
+    "catboost>=1.2.10",
+    "chronos-forecasting>=3.0.0",
+    "lightgbm>=4.7.0",
+    "pandas>=2.2,<2.4",
+    "lib-model",
     "lib-shared",
     "mcp>=1.26.0",
     "polars>=1.43.1",
+    "prophet>=1.1.6",
     "scikit-learn>=1.8.0",
+    "statsforecast>=2.0.0",
     "tiktoken>=0.12.0",
     "torch>=2.10.0",
     "torcheval>=0.0.7",
     "xgboost>=3.3.0",
 ]
 
+[project.optional-dependencies]
+mitra = [
+    "autogluon-tabular[mitra]>=1.6",
+    "tabarena>=0.1.0",
+]
+
 [tool.uv.sources]
+lib-model = { workspace = true }
 lib-shared = { workspace = true }

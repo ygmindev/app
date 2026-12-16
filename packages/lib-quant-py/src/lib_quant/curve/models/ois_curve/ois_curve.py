@@ -1,9 +1,9 @@
 import QuantLib as ql
-from lib_quant.derivs.models.ois.ois import Ois
 
 from lib_quant.curve.models.bootstrappable_curve.bootstrappable_curve import (
     BootstrappableCurve,
 )
+from lib_quant.derivs.models.swap.ois.ois import Ois
 from lib_quant.pricing.models.quote.swap_quote.swap_quote import SwapQuote
 from lib_quant.rates.models.deposit.deposit import Deposit
 

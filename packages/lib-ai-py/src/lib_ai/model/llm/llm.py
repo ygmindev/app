@@ -1,5 +1,3 @@
-# template version: 1.0.0
-
 import asyncio
 import contextlib
 from typing import Any, AsyncIterator, cast
@@ -9,6 +7,7 @@ import tiktoken
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessageChunk
 from langchain_openai import ChatOpenAI
+from lib_model.chat.message.constants import MessageRole
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.get_env.get_env import get_env
@@ -16,17 +15,14 @@ from lib_shared.core.utils.logger.logger import logger
 from lib_shared.core.utils.private_field.private_field import PrivateField
 
 from lib_ai.agent.utils.ai_message.ai_message import AIMessage
-from lib_ai.agent.utils.ai_message.constants import MessageRole
 from lib_ai.agent.utils.tool import Tool
 from lib_ai.model.llm.constants import LLM_NAME, LLM_PROVIDER, LLM_PROVIDER_MODEL
 
 LLM_SEMAPHORE = asyncio.Semaphore(4)
 
-
 class LlmChunk(BaseModel):
     delta: str | None = Field(default=None)
     message: AIMessage | None = Field(default=None)
-
 
 class _Llm(BaseModel):
     provider: str = Field(default=LLM_PROVIDER.OPENROUTER)
@@ -100,6 +96,12 @@ class _Llm(BaseModel):
         if not self._llm:
             raise ValueError("_llm")
         return self._llm
+
+    @property
+    def has_credentials(self) -> bool:
+        if self.provider == LLM_PROVIDER.LMSTUDIO:
+            return True
+        return bool(self._secret(self.provider))
 
     @property
     def input_tokens(self) -> int:
@@ -226,6 +228,5 @@ class _Llm(BaseModel):
             self._record_usage(result)
             return AIMessage.deserialize(result)
         return None
-
 
 class Llm(_Llm): ...

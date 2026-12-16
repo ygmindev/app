@@ -1,13 +1,13 @@
 from typing import Any
 
 import QuantLib as ql
-from lib_quant.rates.models.benchmark.benchmark import Benchmark
 from lib_shared.core.utils.private_field.private_field import PrivateField
 
 from lib_quant.curve.models.bootstrappable_curve.bootstrappable_curve import (
     BootstrappableCurve,
 )
 from lib_quant.datetime.models.period.period import Period
+from lib_quant.rates.models.benchmark.benchmark import Benchmark
 
 
 class DailySofr(Benchmark):

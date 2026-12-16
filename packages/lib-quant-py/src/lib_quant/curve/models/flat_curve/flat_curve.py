@@ -1,8 +1,9 @@
 from typing import Any, Self
 
 import QuantLib as ql
-from lib_quant.curve.models.curve.curve import Curve
 from lib_shared.core.utils.private_field.private_field import PrivateField
+
+from lib_quant.curve.models.curve.curve import Curve
 
 
 class FlatCurve(Curve):

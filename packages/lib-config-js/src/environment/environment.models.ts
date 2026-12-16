@@ -1,4 +1,3 @@
-// COMPLETE
 import { type SERVERLESS_RUNTIME } from '@lib/backend/serverless/serverless.constants';
 import { type BOOLEAN_STRING } from '@lib/shared/core/core.constants';
 import { type RUNTIME } from '@lib/shared/environment/environment.constants';
@@ -65,6 +64,7 @@ export type EnvironmentConfigModel = {
   SERVER_ENCRYPTION_ALGORITHM: string;
   SERVER_FIREBASE_ADMIN_EMAIL: string;
   SERVER_FIREBASE_ADMIN_SECRET: string;
+  SERVER_FRED_API_KEY: string;
   SERVER_IV_LENGTH: string;
   SERVER_KEY_LENGTH: string;
   SERVER_OTP_STATIC?: string;

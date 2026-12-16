@@ -2,7 +2,7 @@ import datetime
 
 import numpy as np
 
-from lib_quant.simulation.base_simulator.base_simulator import (
+from lib_quant.simulation.models.base_simulator.base_simulator import (
     BaseSimulator,
     TCalib,
     TResult,

@@ -1,7 +1,7 @@
 import datetime
 
-from lib_quant.instrument.models.base_instrument.base_instrument import BaseInstrument
 from lib_quant.derivs.models.option.constants import ExerciseType, OptionType
+from lib_quant.instrument.models.base_instrument.base_instrument import BaseInstrument
 
 
 class Option(BaseInstrument):

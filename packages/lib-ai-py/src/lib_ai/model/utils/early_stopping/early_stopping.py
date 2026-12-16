@@ -1,8 +1,15 @@
-from lib_ai.model.utils.early_stopping.early_stopping_models import EarlyStoppingModel
+from lib_shared.core.utils.base_model.base_model import BaseModel
+
 from lib_ai.scoring.constants import ScoringMode
 
 
-class EarlyStopping(EarlyStoppingModel):
+class EarlyStopping(BaseModel):
+    best: float | None = None
+    count: int = 0
+    patience: int = 100
+    tolerance: float = 1e-1
+    scoring_mode: ScoringMode = ScoringMode.MIN
+
     def is_improved(
         self,
         score: float,

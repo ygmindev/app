@@ -1,5 +1,3 @@
-# template version: 1.0.0
-
 import asyncio
 from inspect import isawaitable
 from typing import (
@@ -10,13 +8,13 @@ from typing import (
 )
 
 from langgraph.types import interrupt
+from lib_model.chat.message.constants import MessageRole
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.private_field.private_field import PrivateField
 from pydantic import ValidationError
 
 from lib_ai.agent.utils.agent_state import AgentState
 from lib_ai.agent.utils.ai_message.ai_message import AIMessage, ToolCall
-from lib_ai.agent.utils.ai_message.constants import MessageRole
 from lib_ai.agent.utils.skill import Skill
 from lib_ai.agent.utils.streamable.streamable import Streamable
 from lib_ai.agent.utils.tool import Tool
@@ -32,7 +30,6 @@ from lib_ai.model.llm.llm import Llm
 
 TState = TypeVar("TState", bound=AgentState)
 
-
 class _Agent(
     Streamable[TState],
     Generic[TState],
@@ -40,7 +37,7 @@ class _Agent(
     descriptions: list[str] = Field(default_factory=list)
     name: str = Field(default="Agent")
     llm: Llm = Field(default_factory=Llm)
-    initial_state: TState = Field(default_factory=AgentState)  # type: ignore[assignment]
+    initial_state: TState = Field(default_factory=AgentState)
     skills: list[Skill] | None = Field(default=None)
     tools: list[Tool] | None = Field(default=None)
     max_tool_rounds: int = Field(default=10)
@@ -249,6 +246,5 @@ class _Agent(
                 and updates.type == StreamEventType.DELTA
             ):
                 yield updates
-
 
 class Agent(_Agent[TState]): ...

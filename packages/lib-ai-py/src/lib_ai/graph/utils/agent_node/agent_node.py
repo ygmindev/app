@@ -1,20 +1,16 @@
-# template version: 1.0.0
-
-
 from typing import AsyncIterable, TypeVar
 
+from lib_model.chat.message.constants import MessageRole
 from lib_shared.core.utils.field.field import Field
 
 from lib_ai.agent.utils.agent.agent import Agent
 from lib_ai.agent.utils.agent_state import AgentState
 from lib_ai.agent.utils.ai_message.ai_message import AIMessage
-from lib_ai.agent.utils.ai_message.constants import MessageRole
 from lib_ai.graph.utils.graph_node import GraphNode
 from lib_ai.graph.utils.stream_event.constants import StreamEventType
 from lib_ai.graph.utils.stream_event.stream_event import StreamEvent
 
 TState = TypeVar("TState", bound=AgentState)
-
 
 class AgentNode(
     GraphNode,

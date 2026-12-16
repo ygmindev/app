@@ -1,7 +1,7 @@
 import datetime
 from typing import Any
 
-from lib_quant.fixed_income.credit.credit.credit import Credit
+from lib_quant.fixed_income.models.credit.credit.credit import Credit
 
 
 class Tranche(Credit):

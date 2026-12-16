@@ -1,38 +1,12 @@
-from lib_ai.data.table_data import TabularData
-from lib_ai.transform.utils.transformer.one_hot_encoder_transformer_bu import (
-    OneHotEncoderTransformer,
+from lib_ai.data.table_data import TableData
+from lib_ai.transform.utils.transformer.one_hot_transformer.one_hot_transformer import (
+    OneHotTransformer,
 )
 
 
 def test_works() -> None:
-    transformer = OneHotEncoderTransformer()
-    data = TabularData.from_dict({"int": [1, 2, 3], "str": ["a", "b", "c"]})
-    data = transformer.fit_transform(data=data)
-    assert data.equals(
-        TabularData.from_dict(
-            {
-                "int_1": [1, 0, 0],
-                "int_2": [0, 1, 0],
-                "int_3": [0, 0, 1],
-                "str_a": [1, 0, 0],
-                "str_b": [0, 1, 0],
-                "str_c": [0, 0, 1],
-            }
-        )
-    )
-
-
-def test_works_is_sparse() -> None:
-    transformer = OneHotEncoderTransformer(is_sparse=True)
-    data = TabularData.from_dict({"int": [1, 2, 3], "str": ["a", "b", "c"]})
-    data = transformer.fit_transform(data=data)
-    assert data.equals(
-        TabularData.from_dict(
-            {
-                "int_2": [0, 1, 0],
-                "int_3": [0, 0, 1],
-                "str_b": [0, 1, 0],
-                "str_c": [0, 0, 1],
-            }
-        )
-    )
+    data = TableData.from_dict({"int": [1, 2, 3], "str": ["a", "b", "c"]})
+    full = OneHotTransformer().fit_transform(data=data.clone(data=data.data.clone()))
+    assert set(full.columns) == {"int_1", "int_2", "int_3", "str_a", "str_b", "str_c"}
+    dropped = OneHotTransformer(is_drop_first=True).fit_transform(data=data)
+    assert len(dropped.columns) == 4

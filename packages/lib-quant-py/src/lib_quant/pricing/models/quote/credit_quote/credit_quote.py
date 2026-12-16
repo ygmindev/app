@@ -1,6 +1,6 @@
-from lib_quant.fixed_income.credit.credit.credit import Credit
 from lib_shared.core.utils.field.field import Field
 
+from lib_quant.fixed_income.models.credit.credit.credit import Credit
 from lib_quant.pricing.models.quote.credit_quote.constants import (
     CreditQuoteType,
 )

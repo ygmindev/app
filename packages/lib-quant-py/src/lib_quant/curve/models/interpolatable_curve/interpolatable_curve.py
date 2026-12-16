@@ -2,14 +2,13 @@ import datetime
 from typing import Callable, Self, Sequence
 
 import numpy as np
-from lib_quant.curve.models.curve.curve import Curve
-from lib_quant.curve.models.interpolatable_curve.constants import InterpolationMethod
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.private_field.private_field import PrivateField
 from scipy.interpolate import CubicSpline, interp1d
 
+from lib_quant.curve.models.curve.curve import Curve
+from lib_quant.curve.models.interpolatable_curve.constants import InterpolationMethod
 from lib_quant.datetime.models.period.period import Period
-
 
 class InterpolatableCurve(Curve):
     interpolation: InterpolationMethod = Field(
@@ -65,7 +64,7 @@ class InterpolatableCurve(Curve):
                     self._tenors,
                     self._rates,
                     kind="linear",
-                    fill_value="extrapolate",  # pyright: ignore[reportArgumentType]
+                    fill_value="extrapolate",
                 )
             case InterpolationMethod.CUBIC_SPLINE:
                 spline = CubicSpline(

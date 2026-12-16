@@ -1,10 +1,11 @@
-from typing import Callable, Protocol, cast
+from typing import Callable, Protocol, cast, runtime_checkable
 
 from lib_ai.data.matrix_data import MatrixData
 
 Scorer = Callable[[MatrixData, MatrixData], float]
 
 
+@runtime_checkable
 class DecoratedScorer[TType: Scorer](Protocol):
     name: str
     is_loss: bool = False

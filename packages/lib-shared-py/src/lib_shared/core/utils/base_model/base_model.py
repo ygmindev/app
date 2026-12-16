@@ -1,6 +1,4 @@
-# template version: 1.0.0
-
-from typing import Any, ClassVar, Self
+from typing import Any, Self
 
 from pydantic import BaseModel as PydanticBaseClass
 from pydantic import ConfigDict
@@ -8,6 +6,7 @@ from pydantic import ConfigDict
 from lib_shared.core.utils.base_model.constants import ExportMode
 from lib_shared.core.utils.merge.constants import MergeStrategy
 
+_MODEL_REGISTRY: dict[str, type["_BaseModel"]] = {}
 
 class _BaseModel(PydanticBaseClass):
     model_config = ConfigDict(
@@ -19,17 +18,19 @@ class _BaseModel(PydanticBaseClass):
         use_enum_values=True,
     )
 
-    _registry: ClassVar[dict[str, type["_BaseModel"]]] = {}
-
     @classmethod
     def __pydantic_init_subclass__(cls, **kwargs: Any) -> None:
         super().__pydantic_init_subclass__(**kwargs)
-        _BaseModel._registry[cls.__name__] = cls
+        _MODEL_REGISTRY[cls.__name__] = cls
+
+    @classmethod
+    def registry(cls) -> dict[str, type["_BaseModel"]]:
+        return _MODEL_REGISTRY
 
     @classmethod
     def rebuild(cls) -> None:
-        for model_cls in cls._registry.values():
-            model_cls.model_rebuild(_types_namespace=cls._registry, force=True)
+        for model_cls in _MODEL_REGISTRY.values():
+            model_cls.model_rebuild(_types_namespace=_MODEL_REGISTRY, force=True)
 
     def clone(self, **kwargs: Any) -> Self:
         return self.model_copy(update=kwargs)
@@ -89,6 +90,5 @@ class _BaseModel(PydanticBaseClass):
             exclude=exclude,
             exclude_none=exclude_none,
         )
-
 
 class BaseModel(_BaseModel): ...

@@ -9,6 +9,7 @@ from typing import (
     Generator,
     Optional,
     Self,
+    Sequence,
     Union,
     get_args,
     get_origin,
@@ -19,30 +20,35 @@ from beanie import BackLink, Document, Link, PydanticObjectId
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.constants import FieldRelation
 from pydantic import BeforeValidator
+from pymongo import ASCENDING, IndexModel
 
 from lib_model.core.utils.entity.entity import Entity
-
 
 def _extract_id(x: Any) -> Any:
     if isinstance(x, dict):
         return x.get("_id", x.get("id", x))
     return getattr(x, "id", getattr(x, "_id", x))
 
-
 class _DatabaseEntity(Document):
     def __init_subclass__(
         cls,
         *,
         name: str | None = None,
+        unique_keys: Sequence[str] | None = None,
         **kwargs: Any,
     ) -> None:
         super().__init_subclass__(**kwargs)
         if name is not None:
-            cls.Settings = type(
-                "Settings",
-                (),
-                {"name": name, "keep_nulls": False},
-            )
+            settings: dict[str, Any] = {"name": name, "keep_nulls": False}
+            if unique_keys:
+                settings["indexes"] = [
+                    IndexModel(
+                        [(key, ASCENDING) for key in unique_keys],
+                        name=f"unique_{'_'.join(unique_keys)}",
+                        unique=True,
+                    )
+                ]
+            cls.Settings = type("Settings", (), settings)
 
     @contextmanager
     def _clean(self) -> Generator[Self, Any, None]:
@@ -68,6 +74,11 @@ class _DatabaseEntity(Document):
         with self._clean():
             return await super().insert(*args, **kwargs)
 
+    @classmethod
+    async def insert_one(cls, document: Any, *args: Any, **kwargs: Any):
+        with document._clean():
+            return await super().insert_one(document, *args, **kwargs)
+
     async def save(self, *args: Any, **kwargs: Any):
         with self._clean():
             return await super().save(*args, **kwargs)
@@ -80,7 +91,7 @@ class _DatabaseEntity(Document):
     def initialize(cls) -> None:
         models = [
             m
-            for m in BaseModel._registry.values()
+            for m in BaseModel.registry().values()
             if issubclass(m, _DatabaseEntity) and m is not _DatabaseEntity
         ]
         models = list(dict.fromkeys(models))
@@ -176,7 +187,6 @@ class _DatabaseEntity(Document):
                 **full_ns,
             }
             model.model_rebuild(force=True, _types_namespace=rebuild_ns)
-
 
 class DatabaseEntity(
     Entity,

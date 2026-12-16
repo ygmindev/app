@@ -1,17 +1,31 @@
-from typing import Generic, cast
+from typing import Callable, Generic, Type, TypeVar, cast
+
+import attr
 
 from lib_shared.core.utils.merge import merge
-from lib_shared.database.utils.api_data_loader.api_data_loader_models import (
-    ApiDataLoaderModel,
-    ApiDataLoaderParams,
-)
 from lib_shared.database.utils.data_loader import DataLoader
-from lib_shared.database.utils.data_loader.data_loader import TType
-from lib_shared.http.utils.constants import HttpContentType
+from lib_shared.database.utils.data_loader.data_loader import (
+    DataLoaderParams,
+    TType,
+)
+from lib_shared.http.utils.constants import HttpContentType, HttpMethod
 from lib_shared.http.utils.http_client.http_client import http_client
 
+TResponse = TypeVar("TResponse")
 
-class ApiDataLoader(DataLoader, ApiDataLoaderModel, Generic[TType]):
+
+@attr.s(auto_attribs=True, kw_only=True)
+class ApiDataLoaderParams(DataLoaderParams[TType], Generic[TType, TResponse]):
+    uri: str
+    transformer: Callable[[TResponse], list[TType]]
+    response: Type[TResponse] | None = None
+    method: HttpMethod | None = HttpMethod.GET
+    content_type: HttpContentType | None = HttpContentType.JSON
+    headers: dict | None = {}
+    params: dict | None = {}
+
+
+class ApiDataLoader(DataLoader, Generic[TType]):
     def __init__(
         self,
         params: ApiDataLoaderParams,

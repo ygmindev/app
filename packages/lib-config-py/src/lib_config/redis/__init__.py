@@ -1,5 +1,3 @@
-# template version: 1.0.0
+from .redis import RedisConfigModel, redis_config
 
-from .redis import redis_config
-
-__all__ = ["redis_config"]
+__all__ = ["RedisConfigModel", "redis_config"]

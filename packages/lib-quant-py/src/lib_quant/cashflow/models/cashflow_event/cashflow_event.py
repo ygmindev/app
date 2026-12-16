@@ -1,14 +1,13 @@
 import datetime
 
-from lib_quant.curve.models.curve.constants import Compounding
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 
 from lib_quant.app.models.quant_settings.quant_settings import QuantSettings
 from lib_quant.cashflow.utils.discount_factor.discount_factor import discount_factor
+from lib_quant.curve.models.curve.constants import Compounding
 from lib_quant.datetime.constants import Frequency
 from lib_quant.datetime.models.calendar.calendar import Calendar
-
 
 class CashflowEvent(BaseModel):
     date: datetime.date
@@ -33,16 +32,6 @@ class CashflowEvent(BaseModel):
     @property
     def amount_paid(self) -> float:
         return self.principal_paid + self.interest_paid
-
-    # @property
-    # def amount_total(self) -> float:
-    #     return (
-    #         (self.interest_paid or 0.0)
-    #         + (self.principal_scheduled or 0.0)
-    #         + (self.prepayment or 0.0)
-    #         + (self.prepayment_penalty or 0.0)
-    #         + (self.recovery or 0.0)
-    #     )
 
     def present_value(
         self,

@@ -1,9 +1,8 @@
-# template version: 1.0.0
+from types import TracebackType
+from typing import Any, Literal, Self, Sequence
 
-from typing import Any, Literal, Sequence
-
-from beanie import SortDirection, init_beanie
-from lib_config.database.database_models import DatabaseConfigModel
+from beanie import BulkWriter, SortDirection, init_beanie
+from lib_config.database.database import DatabaseConfigModel
 from lib_model.core.utils.database_entity.database_entity import DatabaseEntity
 from pymongo import AsyncMongoClient
 
@@ -11,36 +10,35 @@ from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.private_field.private_field import PrivateField
 from lib_shared.database.utils.database.constants import UpsertStrategy
 
-
 class CreateResultModel[TType: DatabaseEntity](BaseModel):
     result: TType
     success: bool
-
 
 class CreateManyResultModel[TType: DatabaseEntity](BaseModel):
     result: list[TType]
     count: int
     success: bool
 
-
 class FindResultModel[TType: DatabaseEntity](BaseModel):
     result: list[TType]
-
 
 class UpdateResultModel[TType: DatabaseEntity](BaseModel):
     result: TType
     success: bool
 
-
 class DeleteResultModel(BaseModel):
     result: str
     success: bool
-
 
 class UpsertResultModel[TType: DatabaseEntity](BaseModel):
     result: TType
     success: bool
 
+class UpsertManyResultModel[TType: DatabaseEntity](BaseModel):
+    result: list[TType]
+    inserted: int
+    replaced: int
+    success: bool
 
 class _Database(BaseModel):
     config: DatabaseConfigModel
@@ -66,6 +64,22 @@ class _Database(BaseModel):
 
     async def close(self) -> None:
         await self._client.close()
+
+    async def __aenter__(self) -> Self:
+        try:
+            await self.initialize()
+        except BaseException:
+            await self.close()
+            raise
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        await self.close()
 
     async def create[TType: DatabaseEntity](
         self,
@@ -120,7 +134,9 @@ class _Database(BaseModel):
                 *(
                     (
                         s[0],
-                        SortDirection.ASCENDING if s[1] else SortDirection.DESCENDING,
+                        SortDirection.ASCENDING
+                        if s[1] == 1
+                        else SortDirection.DESCENDING,
                     )
                     for s in sort
                 )
@@ -197,5 +213,47 @@ class _Database(BaseModel):
             )
         raise ValueError(f"Unknown upsert strategy: {strategy}")
 
+    async def upsert_many[TType: DatabaseEntity](
+        self,
+        data: list[TType],
+        resource: type[TType],
+        index_fields: Sequence[str],
+        batch_size: int = 500,
+    ) -> UpsertManyResultModel[TType]:
+        """
+        Save `data`, replacing the stored document that has the same values for
+        `index_fields` and inserting the rest, in a single bulk write. If several of
+        `data` share a key, the last one wins.
+        """
+        by_key = {tuple(getattr(d, f) for f in index_fields): d for d in data}
+        keys = list(by_key)
+
+        stored: dict[tuple, TType] = {}
+        for start in range(0, len(keys), batch_size):
+            query = {
+                "$or": [
+                    dict(zip(index_fields, key, strict=True))
+                    for key in keys[start : start + batch_size]
+                ]
+            }
+            for doc in await resource.find(query).to_list():
+                stored[tuple(getattr(doc, f) for f in index_fields)] = doc
+
+        replaced = 0
+        if by_key:
+            async with BulkWriter(object_class=resource) as writer:
+                for key, doc in by_key.items():
+                    if (existing := stored.get(key)) is None:
+                        await resource.insert_one(doc, bulk_writer=writer)
+                    else:
+                        doc.id = existing.id
+                        await doc.replace(bulk_writer=writer)
+                        replaced += 1
+        return UpsertManyResultModel(
+            result=list(by_key.values()),
+            inserted=len(by_key) - replaced,
+            replaced=replaced,
+            success=True,
+        )
 
 class Database(_Database): ...

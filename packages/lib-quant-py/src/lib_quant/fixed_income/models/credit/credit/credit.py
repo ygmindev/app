@@ -3,8 +3,6 @@ from collections import defaultdict
 from typing import Any, Callable, Generic, TypeVar
 
 import QuantLib as ql
-from lib_quant.fixed_income.credit.credit.constants import AmortizationType
-from lib_quant.fixed_income.fixed_income.fixed_income import FixedIncome
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.private_field.private_field import PrivateField
 
@@ -19,10 +17,11 @@ from lib_quant.curve.models.bootstrappable_curve.bootstrappable_curve import (
 from lib_quant.datetime.constants import Direction, Frequency
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.derivs.models.option.option import Option
+from lib_quant.fixed_income.models.credit.credit.constants import AmortizationType
+from lib_quant.fixed_income.models.fixed_income.fixed_income import FixedIncome
 from lib_quant.prepayment.models.base_provision.base_provision import BaseProvision
 
 TType = TypeVar("TType", bound=ql.Bond)
-
 
 class Credit(
     FixedIncome,
@@ -436,7 +435,6 @@ class Credit(
             principal_scheduled = min(balance, balance * paydown_rate)
             balanace_remaining = balance - principal_scheduled
 
-            # prepayment
             prepayment = None
             prepayment_penalty = None
             is_prepayable = (
@@ -459,7 +457,6 @@ class Credit(
                 )
                 balanace_remaining -= prepayment
 
-            # default
             defaulted = self._amount_from_curve(
                 self.default_rate,
                 i,

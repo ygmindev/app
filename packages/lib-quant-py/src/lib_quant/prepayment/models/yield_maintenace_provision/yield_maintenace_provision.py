@@ -1,7 +1,7 @@
 import datetime
 from typing import Callable
 
-from lib_shared.core.utils.field.field import Field
+from lib_shared.core.utils.private_field.private_field import PrivateField
 
 from lib_quant.cashflow.models.cashflow_schedule.cashflow_schedule import (
     CashflowSchedule,
@@ -14,8 +14,8 @@ from lib_quant.prepayment.models.base_provision.base_provision import BaseProvis
 class YieldMaintenanceProvision(BaseProvision):
     rate: Callable[[datetime.date], float]
 
-    _cashflows_remaining: CashflowSchedule | None = Field(default=None)
-    _frequency: Frequency | None = Field(default=None)
+    _cashflows_remaining: CashflowSchedule | None = PrivateField(default=None)
+    _frequency: Frequency | None = PrivateField(default=None)
 
     def _is_prepayable(
         self,

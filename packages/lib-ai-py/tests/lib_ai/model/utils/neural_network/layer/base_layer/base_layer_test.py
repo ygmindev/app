@@ -1,7 +1,5 @@
-from lib_ai.model.utils.neural_network.layer.base_layer.base_layer_models import (
-    BaseLayerModel,
-)
+from lib_ai.model.utils.neural_network.layer.base_layer import BaseLayer
 
 
 def test_works() -> None:
-    assert 1 == 1
+    assert BaseLayer is not None

@@ -1,14 +1,14 @@
 import numpy as np
 from lib_shared.core.utils.base_model.base_model import BaseModel
 
-from lib_quant.simulation.rates_simulator.rates_simulator import (
-    RatesSimulator,
-)
 from lib_quant.simulation.models.calibration_params.calibration_params import (
     CalibrationParams,
 )
 from lib_quant.simulation.models.calibration_result.calibration_result import (
     CalibrationResult,
+)
+from lib_quant.simulation.models.rates_simulator.rates_simulator import (
+    RatesSimulator,
 )
 from lib_quant.simulation.models.simulation_params.simulation_params import (
     SimulationParams,

@@ -1,10 +1,7 @@
-from lib_ai.model.trainable import BaseModel
-from lib_ai.model.utils.neural_network._neural_network import _NeuralNetwork
-from lib_ai.model.utils.neural_network.neural_network_models import NeuralNetworkModel
+from .neural_network import (
+    NeuralNetwork,
+    NeuralNetworkFitParams,
+    NeuralNetworkParams,
+)
 
-
-class NeuralNetwork(
-    _NeuralNetwork,
-    NeuralNetworkModel,
-    BaseModel,
-): ...
+__all__ = ["NeuralNetwork", "NeuralNetworkFitParams", "NeuralNetworkParams"]

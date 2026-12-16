@@ -1,3 +1,3 @@
-from .xgboost_regression import XgboostRegression
+from .xgboost_regression import XgboostRegression, XgboostRegressionParams
 
-__all__ = ["XgboostRegression"]
+__all__ = ["XgboostRegression", "XgboostRegressionParams"]

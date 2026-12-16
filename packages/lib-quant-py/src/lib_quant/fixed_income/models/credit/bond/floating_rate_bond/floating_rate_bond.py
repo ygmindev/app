@@ -1,6 +1,5 @@
-from lib_quant.fixed_income.credit.floating_rate_credit.floating_rate_credit import (
+from lib_quant.fixed_income.models.credit.floating_rate_credit.floating_rate_credit import (
     FloatingRateCredit,
 )
-
 
 class FloatingRateBond(FloatingRateCredit): ...

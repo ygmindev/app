@@ -1,7 +1,9 @@
 from lib_shared.core.utils.base_model.base_model import BaseModel
 
-from lib_quant.tranche.tranche.tranche import Tranche
-from lib_quant.tranche.waterfall_payment.waterfall_payment import WaterfallPayment
+from lib_quant.tranche.models.tranche.tranche import Tranche
+from lib_quant.tranche.models.waterfall_payment.waterfall_payment import (
+    WaterfallPayment,
+)
 
 
 class SequentialWaterfall(BaseModel):

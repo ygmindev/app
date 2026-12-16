@@ -1,4 +1,3 @@
-# template version: 1.0.0
 import json
 from typing import Any, AsyncIterable, cast
 
@@ -6,12 +5,12 @@ from beanie import PydanticObjectId
 from lib_ai.agent.utils.agent.agent import Agent
 from lib_ai.agent.utils.agent_state.agent_state import AgentState
 from lib_ai.agent.utils.ai_message.ai_message import AIMessage
-from lib_ai.agent.utils.ai_message.constants import MessageRole
 from lib_ai.agent.utils.llm_payload.constants import LlmPayloadType
 from lib_ai.agent.utils.llm_payload.llm_payload import LlmPayload
 from lib_config.database.database import database_config
 from lib_config.redis.redis import redis_config
 from lib_model.chat.chat.chat import Chat
+from lib_model.chat.message.constants import MessageRole
 from lib_model.user.user.user import User
 
 from lib_shared.core.utils.base_model.base_model import BaseModel
@@ -23,7 +22,6 @@ _HISTORY_LIMIT = 20
 _CHAT_MAX_LENGTH = 25
 
 _MAX_HISTORY_TOKENS = 6000
-
 
 class ChatService(BaseModel):
     _database: Database = PrivateField()
@@ -183,6 +181,5 @@ class ChatService(BaseModel):
             chat_id,
             history,
         )
-
 
 chat_service = ChatService()

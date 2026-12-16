@@ -1,11 +1,8 @@
-# template version: 1.0.0
-
 import torch
 from lib_shared.core.constants import DataType
 
 from lib_ai.data.matrix_data.matrix_data import MatrixData
 from lib_ai.scoring.utils.scorable.scorable import scorable
-
 
 @scorable(name="cross_entropy")
 def _cross_entropy_scorer(
@@ -14,7 +11,7 @@ def _cross_entropy_scorer(
 ) -> float:
     loss_function = torch.nn.CrossEntropyLoss()
     loss = loss_function(
-        y_pred.to_tensor(),
+        y_pred.to_tensor(dtype=DataType.FLOAT),
         y.to_tensor(dtype=DataType.LONG),
     )
     try:
@@ -22,6 +19,5 @@ def _cross_entropy_scorer(
     except Exception:
         ...
     return loss.item()
-
 
 cross_entropy_scorer = _cross_entropy_scorer

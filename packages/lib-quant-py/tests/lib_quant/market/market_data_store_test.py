@@ -1,0 +1,200 @@
+import asyncio
+import os
+from collections.abc import Awaitable, Callable
+from datetime import date
+from uuid import uuid4
+
+import pytest
+from lib_ai.data.table_data import TableData
+from lib_config.database.database import database_config
+from lib_model.core.utils.database_entity.database_entity import DatabaseEntity
+from lib_model.market.market_collection_run.market_collection_run import (
+    MarketCollectionRun,
+)
+from lib_model.market.market_data_point.constants import MARKET_DATA_POINT_KEYS
+from lib_model.market.market_data_point.market_data_point import MarketDataPoint
+from lib_shared.database.utils.database.database import Database
+from pymongo import AsyncMongoClient
+from pymongo.errors import DuplicateKeyError
+
+from lib_quant.datetime.models.period.period import Period
+from lib_quant.market import (
+    MarketDataLoader,
+    MarketDataStore,
+    MarketDomain,
+    TreasuryMarketCollector,
+)
+from lib_quant.market.models.collector.treasury_market_collector import (
+    OPENBB_TREASURY_URL,
+)
+
+from ._helpers import MockTransport, json_payload
+
+MONGO_URL = os.environ.get("TEST_MONGO_URL", "mongodb://localhost:27017")
+_NOV_18, _NOV_19 = date(2026, 11, 18), date(2026, 11, 19)
+
+
+def _with_database(test: Callable[[Database], Awaitable[None]]) -> None:
+    async def _run() -> None:
+        client = AsyncMongoClient(MONGO_URL, serverSelectionTimeoutMS=500)
+        try:
+            await client.admin.command("ping")
+        except Exception:
+            pytest.skip(f"no MongoDB at {MONGO_URL}")
+        name = f"market_test_{uuid4().hex}"
+        config = database_config.clone(
+            database=name, host=MONGO_URL, username=None, password=None
+        )
+        try:
+            async with Database(config=config) as database:
+                await test(database)
+        finally:
+            await client.drop_database(name)
+            await client.close()
+
+    asyncio.run(_run())
+
+
+def _point(
+    source: str,
+    key: str,
+    value: float | None,
+    day: date,
+    *,
+    field: str = "yield_rate",
+    text: str | None = None,
+) -> MarketDataPoint:
+    return MarketDataPoint(
+        run_id="r",
+        domain="TREASURY",
+        record_key=key,
+        as_of_date=day,
+        field_name=field,
+        value=value,
+        value_text=text,
+        source=source,
+        source_url=f"test://{source}",
+    )
+
+
+def _rows(table: TableData) -> list[dict]:
+    return table.to_dataframe().to_dicts()
+
+
+async def _collect_and_save(
+    database: Database, day: str = "2026-11-19", year_2: float = 0.0476
+) -> MarketCollectionRun:
+    transport = MockTransport(
+        responses={
+            OPENBB_TREASURY_URL: json_payload(
+                OPENBB_TREASURY_URL, [{"date": day, "year_2": year_2}]
+            )
+        }
+    )
+    collector = TreasuryMarketCollector(tenors=["2Y"], transport=transport)
+    return await MarketDataStore(database=database).collect_and_save(collector)
+
+
+def test_market_entities_registered() -> None:
+    for entity in (MarketDataPoint, MarketCollectionRun):
+        assert issubclass(entity, DatabaseEntity)
+        assert entity in database_config.resources
+
+
+def test_store_upsert_history_and_unique_index() -> None:
+    async def _test(database: Database) -> None:
+        first = await _collect_and_save(database, "2026-11-19", 0.0476)
+        second = await _collect_and_save(database, "2026-11-19", 0.0480)
+        await _collect_and_save(database, "2026-11-20", 0.0482)
+        assert first.id != second.id
+
+        found = await database.find({}, MarketDataPoint, sort=[("as_of_date", 1)])
+        assert [(p.as_of_date, p.value) for p in found.result] == [
+            (date(2026, 11, 19), 0.0480),
+            (date(2026, 11, 20), 0.0482),
+        ]
+        runs = (await database.find({}, MarketCollectionRun)).result
+        assert len(runs) == 3
+
+        duplicate = MarketDataPoint(**found.result[0].model_dump(exclude={"id"}))
+        with pytest.raises(DuplicateKeyError):
+            await database.create(duplicate)
+
+    _with_database(_test)
+
+
+def test_loader_at_history_and_source_priority() -> None:
+    async def _test(database: Database) -> None:
+        await database.upsert_many(
+            [
+                _point("openbb", "2Y", 0.0470, _NOV_18),
+                _point("fred", "5Y", 0.0440, _NOV_18),
+                _point("openbb", "2Y", 0.0476, _NOV_19),
+                _point("fred", "2Y", 0.0480, _NOV_19),
+                _point("fred", "5Y", 0.0450, _NOV_19),
+                _point("openbb", "2Y", 99.5, _NOV_19, field="price"),
+                _point("openbb", "2Y", None, _NOV_19, field="cusip", text="91282CKX"),
+            ],
+            MarketDataPoint,
+            MARKET_DATA_POINT_KEYS,
+        )
+        loader = MarketDataLoader(database=database)
+
+        latest = await loader.at(
+            MarketDomain.TREASURY, ["2Y", Period(years=5)], fields=["yield_rate"]
+        )
+        assert _rows(latest) == [
+            {"as_of_date": _NOV_19, "yield_rate_2Y": 0.0476, "yield_rate_5Y": 0.0450}
+        ]
+        fred_first = await loader.at(
+            MarketDomain.TREASURY,
+            ["2Y"],
+            fields=["yield_rate"],
+            sources=["fred", "openbb"],
+        )
+        assert _rows(fred_first)[0]["yield_rate_2Y"] == 0.0480
+
+        all_fields = await loader.at(MarketDomain.TREASURY, ["2Y"])
+        assert all_fields.columns == [
+            "as_of_date",
+            "yield_rate_2Y",
+            "price_2Y",
+            "cusip_2Y",
+        ]
+        assert _rows(all_fields)[0]["cusip_2Y"] == "91282CKX"
+
+        hist = await loader.history(
+            MarketDomain.TREASURY, ["2Y", "5Y"], fields=["yield_rate"]
+        )
+        assert [r["as_of_date"] for r in _rows(hist)] == [_NOV_18, _NOV_19]
+
+        for bad in ([], ["rate"], ["as_of_date"]):
+            with pytest.raises(ValueError, match="fields must be among"):
+                await loader.at(MarketDomain.TREASURY, ["2Y"], fields=bad)
+
+    _with_database(_test)
+
+
+def test_loader_resolve_and_max_age() -> None:
+    async def _test(database: Database) -> None:
+        await database.upsert_many(
+            [
+                _point("openbb", "2Y", 0.0476, _NOV_19),
+                _point("fred", "2Y", 0.0500, _NOV_19),
+                _point("openbb", "5Y", 0.0450, date(2026, 11, 1)),
+            ],
+            MarketDataPoint,
+            MARKET_DATA_POINT_KEYS,
+        )
+        recent = await MarketDataLoader(database=database).resolve(
+            MarketDomain.TREASURY, ["2Y", "5Y"]
+        )
+        assert [r.record_key for r in recent.records] == ["2Y"]
+        assert recent.missing_keys == ["5Y"] and recent.has_discrepancies
+
+        wide = await MarketDataLoader(database=database, max_age_days=30).resolve(
+            MarketDomain.TREASURY, ["2Y", "5Y"]
+        )
+        assert [r.record_key for r in wide.records] == ["2Y", "5Y"]
+
+    _with_database(_test)

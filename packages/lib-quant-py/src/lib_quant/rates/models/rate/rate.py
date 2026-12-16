@@ -1,10 +1,10 @@
 import datetime
 
-from lib_quant.rates.models.benchmark.benchmark import Benchmark
-from lib_quant.rates.models.rate.constants import RateType
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 
+from lib_quant.rates.models.benchmark.benchmark import Benchmark
+from lib_quant.rates.models.rate.constants import RateType
 
 class Rate(BaseModel):
     benchmark: Benchmark | None = None
@@ -22,7 +22,6 @@ class Rate(BaseModel):
         if self.rate_type == RateType.FLOATING:
             if not self.benchmark:
                 raise ValueError("missing benchmark for floating")
-            # base = self.benchmark
             base = 0.0
             if self.floor is not None:
                 base = max(base, self.floor)

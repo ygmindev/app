@@ -1,19 +1,18 @@
 import QuantLib as ql
-from lib_quant.fixed_income.credit.usd.us_treasury.us_treasury import (
-    USTreasury,
-)
-from lib_quant.fixed_income.credit.usd.us_treasury_bill.us_treasury_bill import (
-    USTreasuryBill,
-)
 
 from lib_quant.curve.models.bootstrappable_curve.bootstrappable_curve import (
     BootstrappableCurve,
+)
+from lib_quant.fixed_income.models.credit.usd.us_treasury.us_treasury import (
+    USTreasury,
+)
+from lib_quant.fixed_income.models.credit.usd.us_treasury_bill.us_treasury_bill import (
+    USTreasuryBill,
 )
 from lib_quant.pricing.models.quote.credit_quote.constants import CreditQuoteType
 from lib_quant.pricing.models.quote.credit_quote.credit_quote import (
     CreditQuote,
 )
-
 
 class TreasuryCurve(BootstrappableCurve[CreditQuote]):
     def _get_helper(

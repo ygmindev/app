@@ -2039,7 +2039,7 @@ importers:
         specifier: ^1.4.1
         version: 1.4.1
 
-  packages/service-jobs-py: {}
+  packages/service-job-py: {}
 
   packages/service-lambda-js:
     dependencies:

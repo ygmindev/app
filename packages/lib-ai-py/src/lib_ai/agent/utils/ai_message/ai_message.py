@@ -1,6 +1,3 @@
-# template version: 1.0.0
-
-
 import base64
 from typing import Self
 
@@ -14,18 +11,15 @@ from langchain_core.messages import (
 from langchain_core.messages.tool import ToolCall as LangchainToolCall
 from lib_model.chat.content.constants import ContentType
 from lib_model.chat.content.content import Content
+from lib_model.chat.message.constants import MessageRole
 from lib_model.chat.message.message import Message
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
-
-from lib_ai.agent.utils.ai_message.constants import MessageRole
-
 
 class ToolCall(BaseModel):
     id: str = Field()
     name: str = Field()
     params: dict = Field()
-
 
 class _AIMessage(Message):
     current_tool_call: ToolCall | None = Field(default=None)
@@ -197,6 +191,5 @@ class _AIMessage(Message):
         else:
             raise ValueError(f"Unknown message type: {type(message)}")
         return instance
-
 
 class AIMessage(_AIMessage): ...

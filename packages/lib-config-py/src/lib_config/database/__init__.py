@@ -1,5 +1,3 @@
-# template version: 1.0.0
+from .database import DatabaseConfigModel, database_config
 
-from .database import database_config
-
-__all__ = ["database_config"]
+__all__ = ["DatabaseConfigModel", "database_config"]

@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from typing import Any, Callable, Mapping, Tuple, cast
 
-from hyperopt import STATUS_OK, Trials, fmin, hp, tpe
+import numpy as np
+from hyperopt import STATUS_OK, Trials, fmin, hp, space_eval, tpe
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.invalid_type_exception import InvalidTypeException
 
@@ -17,20 +18,20 @@ class OptimizeSpaceMinMaxParams(BaseModel):
 
 
 class OptimizeSpaceQMinMaxParams(OptimizeSpaceMinMaxParams):
-    q: int | None = None
+    q: int = 1
 
 
 class OptimizeSpaceNormalParams(BaseModel):
-    lower: float
-    upper: float
+    mu: float
+    sigma: float
 
 
 class OptimizeSpaceQNormalParams(OptimizeSpaceNormalParams):
-    q: int | None = None
+    q: float = 1.0
 
 
 class OptimizeSpaceOptionsParams(BaseModel):
-    options: list[dict]
+    options: list[Any]
 
 
 type OptimizeSpaceParams = (
@@ -49,39 +50,35 @@ type OptimizeSpaceModel = dict[
 
 class OptimizeParams(BaseModel):
     n_trials: int
-    objective: Callable[[Any], float]
     spaces: list[OptimizeSpaceModel]
+    objective: Callable[[Any], float] | None = None
     scoring_mode: ScoringMode = ScoringMode.MIN
+    random_seed: int | None = None
 
 
 def _get_space(
     name: str,
-    dist: OptimizeSpaceDistribution,
+    dist: OptimizeSpaceDistribution | str,
     params: OptimizeSpaceParams,
 ) -> Any:
-    match dist:
+    match OptimizeSpaceDistribution(dist):
         case OptimizeSpaceDistribution.LOG_NORMAL:
-            dist_params = cast(OptimizeSpaceMinMaxParams, params)
-            mu = params.mu
-            sigma = params.sigma
-            return hp.lognormal(name, mu, sigma)
+            p = cast(OptimizeSpaceNormalParams, params)
+            return hp.lognormal(name, p.mu, p.sigma)
         case OptimizeSpaceDistribution.OPTIONS:
-            options = params.options
-            return hp.choice(name, options)
+            p = cast(OptimizeSpaceOptionsParams, params)
+            return hp.choice(name, p.options)
         case OptimizeSpaceDistribution.Q_LOG_NORMAL:
-            mu = params.mu
-            sigma = params.sigma
-            q = params.q
-            return hp.qlognormal(name, mu, sigma, q[1])
+            p = cast(OptimizeSpaceQNormalParams, params)
+            return hp.qlognormal(name, p.mu, p.sigma, p.q)
         case OptimizeSpaceDistribution.Q_UNIFORM:
-            lower = params.lower
-            upper = params.upper
-            q = params.q
-            return hp.uniformint(name, lower, upper, q=q[1])
+            p = cast(OptimizeSpaceQMinMaxParams, params)
+            if p.q == 1:
+                return hp.uniformint(name, p.lower, p.upper)
+            return hp.quniform(name, p.lower, p.upper, p.q)
         case OptimizeSpaceDistribution.UNIFORM:
-            lower = params.lower
-            upper = params.upper
-            return hp.uniform(name, lower, upper)
+            p = cast(OptimizeSpaceMinMaxParams, params)
+            return hp.uniform(name, p.lower, p.upper)
         case _:
             raise InvalidTypeException()
 
@@ -89,35 +86,46 @@ def _get_space(
 def _optimize[TType: Mapping[str, Any]](
     params: OptimizeParams,
 ) -> TType:
+    if params.objective is None:
+        raise ValueError("OptimizeParams.objective is required")
+    objective = params.objective
+
+    scoring_mode = ScoringMode(params.scoring_mode)
+
     def _objective(space: TType) -> dict[str, Any]:
-        score = params.objective(space)
-        loss = score if params.scoring_mode is ScoringMode.MIN else -score
+        score = objective(space)
+        loss = score if scoring_mode is ScoringMode.MIN else -score
         return {"loss": loss, "status": STATUS_OK}
 
     space = hp.choice(
         "optimize",
-        [{k: _get_space(k, *v) for k, v in space.items()} for space in params.spaces],
+        [{k: _get_space(k, *v) for k, v in s.items()} for s in params.spaces],
     )
 
     early_stopping = EarlyStopping()
 
     def _early_stopping(trials, *args) -> tuple[bool, Tuple[Any, ...]]:
-        return early_stopping.stop(score=trials.losses()[-1]), args
+        losses = trials.losses()
+        if not losses or losses[-1] is None:
+            return False, args
+        return early_stopping.stop(score=losses[-1]), args
 
     trials = Trials()
-    best = fmin(
-        algo=tpe.suggest,
-        early_stop_fn=_early_stopping,
-        fn=_objective,
-        max_evals=params.n_trials,
-        space=space,
-        trials=trials,
-        verbose=False,
-    )
-    if best:
-        best.pop("optimize")
+    fmin_kwargs: dict[str, Any] = {
+        "algo": tpe.suggest,
+        "early_stop_fn": _early_stopping,
+        "fn": _objective,
+        "max_evals": params.n_trials,
+        "space": space,
+        "trials": trials,
+        "verbose": False,
+    }
+    if params.random_seed is not None:
+        fmin_kwargs["rstate"] = np.random.default_rng(params.random_seed)
 
-    return cast(TType, best)
+    best = fmin(**fmin_kwargs)
+    decoded = space_eval(space, best) if best else {}
+    return cast(TType, decoded)
 
 
 optimize = _optimize

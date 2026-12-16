@@ -1,12 +1,11 @@
 from typing import Any
 
 import QuantLib as ql
-from lib_quant.fixed_income.credit.credit.credit import Credit
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.private_field.private_field import PrivateField
 
 from lib_quant.datetime.constants import Frequency
-
+from lib_quant.fixed_income.models.credit.credit.credit import Credit
 
 class FloatingRateCredit(Credit[ql.FloatingRateBond]):
     frequency: Frequency = Field(default=Frequency.QUARTERLY)
@@ -38,7 +37,7 @@ class FloatingRateCredit(Credit[ql.FloatingRateBond]):
                 [] if self.rate.spread is None else [self.rate.spread],
                 [] if self.rate.cap is None else [self.rate.cap],
                 [] if self.rate.floor is None else [self.rate.floor],
-                False,  # self.in_arrears,
+                False,
                 ql.Date(
                     self.issue_date.day,
                     self.issue_date.month,
@@ -58,7 +57,7 @@ class FloatingRateCredit(Credit[ql.FloatingRateBond]):
                 [] if self.rate.spread is None else [self.rate.spread],
                 [] if self.rate.cap is None else [self.rate.cap],
                 [] if self.rate.floor is None else [self.rate.floor],
-                False,  # self.in_arrears,
+                False,
                 100.0,
                 ql.Date(
                     self.issue_date.day, self.issue_date.month, self.issue_date.year

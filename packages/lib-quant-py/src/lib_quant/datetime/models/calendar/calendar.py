@@ -1,4 +1,5 @@
 import datetime
+from typing import Any
 
 import QuantLib as ql
 from lib_shared.core.utils.base_model.base_model import BaseModel
@@ -23,6 +24,11 @@ class Calendar(BaseModel):
     as_of_date: datetime.date = Field(default_factory=datetime.date.today)
 
     def model_post_init(self, __context: Any) -> None:
+        self.business_day_convention = BusinessDayConvention(
+            self.business_day_convention
+        )
+        self.day_count = DayCount(self.day_count)
+        self.region = Region(self.region)
         ql.Settings.instance().evaluationDate = ql.Date(
             self.as_of_date.day,
             self.as_of_date.month,

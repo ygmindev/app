@@ -2,12 +2,12 @@ import datetime
 from typing import Generic, Self, TypeVar
 
 import QuantLib as ql
-from lib_quant.curve.models.bootstrappable_curve.constants import BootstrappingMethod
-from lib_quant.curve.models.curve.constants import Compounding
-from lib_quant.curve.models.curve.curve import Curve
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.private_field.private_field import PrivateField
 
+from lib_quant.curve.models.bootstrappable_curve.constants import BootstrappingMethod
+from lib_quant.curve.models.curve.constants import Compounding
+from lib_quant.curve.models.curve.curve import Curve
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.pricing.models.quote.quote.quote import Quote
 
