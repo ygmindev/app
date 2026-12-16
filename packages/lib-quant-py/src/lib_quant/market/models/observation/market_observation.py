@@ -5,15 +5,8 @@ from lib_shared.core.utils.field.field import Field
 
 from lib_quant.market.constants import MarketDomain
 
+
 class MarketObservation(BaseModel):
-    """
-    One collected datum: what one source reported for one field of one instrument
-    on one date. All sources' observations go into a single long table, so nothing a
-    source returned is lost, whichever value is eventually chosen.
-
-    `value` holds numbers; non-numeric fields (dates, labels) go in `value_text`.
-    """
-
     run_id: str
     domain: MarketDomain
     record_key: str
