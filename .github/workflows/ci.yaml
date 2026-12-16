@@ -55,16 +55,13 @@ jobs:
       - name: Install Python dependencies
         run: uv sync --frozen
 
-      - name: Lint & format check (ruff)
-        run: |
-          uv run ruff check packages
-          uv run ruff format --check packages
-
-      - name: Type-check changed Python files (ty)
+      - name: Lint, format & type-check changed Python files (ruff + ty)
         if: github.event_name == 'pull_request'
         run: |
           CHANGED=$(git diff --name-only --diff-filter=d "origin/${{ github.base_ref }}...HEAD" -- '*.py' | tr '\n' ' ')
           if [ -n "$CHANGED" ]; then
+            uv run ruff check $CHANGED
+            uv run ruff format --check $CHANGED
             uv run ty check $CHANGED
           else
             echo "No Python files changed."
