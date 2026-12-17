@@ -38,7 +38,9 @@ export const test = buildTask<TestParamsModel, TestModel>({
         config: JSON.stringify(config),
         runInBand: true,
         watch: isWatch,
-        ...(related?.length ? { _: related, findRelatedTests: true, passWithNoTests: true } : {}),
+        ...(related?.length
+          ? { _: related, coverage: false, findRelatedTests: true, passWithNoTests: true }
+          : {}),
       } as Config.Argv,
       [root],
     );

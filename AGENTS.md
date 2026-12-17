@@ -21,7 +21,7 @@ Always use `pnpm run run <task|workflow>` (never `npm`, `yarn`, `poetry`, or raw
 - Always pass `--no-interactive` (auto-enabled when stdin is not a TTY or `CI=true`) and explicit `--key=value` flags in automated/agent shells.
 - Aliases are auto-derived from camelCase initials (e.g. `typeCheck` → `tc`, `checkChanged` → `cc`), and can be pinned via `buildTask({ alias })` when needed to avoid collisions (duplicate explicit aliases fail at startup).
 - Key daily tasks:
-  - `pnpm run run checkChanged --no-interactive` (`cc`) — lint modified JS/TS and Python files, type-check TS (`tsc`) and modified Python (`ty`), and with `--withTests=true` run Jest tests related to the changed JS files plus pytest for affected Python packages (`--isFix=true`, `--base=<ref>`)
+  - `pnpm run run checkChanged --no-interactive` (`cc`) — lint modified JS/TS and Python files, type-check the whole TS project (`tsc`) and Python workspace (`ty`), and with `--withTests=true` run Jest tests related to the changed JS files in every package (Jest follows the real import graph, so dependents are covered) plus pytest for all Python packages. If a dependency or config file changes (`package.json`, lockfiles, `tsconfig*`, `eslint.config.*`, `pyproject.toml`, …) everything runs (`--isFix=true`, `--base=<ref>`)
   - `pnpm run run lint --files=path/to/file.ts --no-interactive` (`l`) — ESLint + standalone Prettier (`eslint-config-prettier`, loads `@lib/config/node/lint/eslint.config.ts` directly via `jiti`)
   - `pnpm run run lintPython --files=path/to/file.py --no-interactive` (`lp`) — `uv run ruff check --fix` + `uv run ruff format`
   - `pnpm run run typeCheck --no-interactive` (`tc`) — `tsc --noEmit` on the whole project (or scoped with `--app` / `--project`)

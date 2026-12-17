@@ -13,40 +13,32 @@ import { typeCheck } from '@tool/task/node/tasks/typeCheck/typeCheck.task';
 import { lintPython } from '@tool/task/python/tasks/lintPython/lintPython.task';
 import { typeCheckPython } from '@tool/task/python/tasks/typeCheckPython/typeCheckPython.task';
 import { execSync } from 'child_process';
-import { existsSync } from 'fs';
-import { resolve } from 'path';
+import { existsSync, readdirSync } from 'fs';
+import { basename, resolve } from 'path';
+
+const JS_GLOBAL =
+  /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig.*\.json|\.prettierrc.*|eslint\.config\..+)$/;
+const PY_GLOBAL = /^(pyproject\.toml|uv\.lock|\.python-version)$/;
 
 const getChangedFiles = (root: string, base?: string): Array<string> => {
-  const files = new Set<string>();
-  const porcelain = execSync('git status --porcelain -uall', { cwd: root, encoding: 'utf8' });
-  for (const line of porcelain.split('\n')) {
-    if (!line.trim()) continue;
-    if (line.slice(0, 2).includes('D')) continue;
-    const rawPath = line.slice(3).trim();
-    const [, renamedPath] = rawPath.split(' -> ');
-    const targetPath = renamedPath ?? rawPath;
-    files.add(targetPath);
-  }
-  if (base) {
-    const diffOut = execSync(`git diff --name-only --diff-filter=d ${base}...HEAD`, {
-      cwd: root,
-      encoding: 'utf8',
-    });
-    for (const line of diffOut.split('\n')) {
-      if (line.trim()) files.add(line.trim());
-    }
-  }
-  return Array.from(files)
-    .map((file) => resolve(root, file))
-    .filter((file) => existsSync(file));
+  const run = (cmd: string): Array<string> =>
+    execSync(cmd, { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const files = new Set([
+    ...run('git diff --name-only --diff-filter=d HEAD'),
+    ...run('git ls-files --others --exclude-standard'),
+    ...(base ? run(`git diff --name-only --diff-filter=d ${base}...HEAD`) : []),
+  ]);
+  return [...files].map((file) => resolve(root, file)).filter((file) => existsSync(file));
 };
 
-const getPackageName = (pathname: string): string | undefined =>
-  pathname.match(/\/packages\/([^/]+-js)\//)?.[1];
+const packagesWithTests = (root: string, suffix: '-js' | '-py'): Array<string> =>
+  readdirSync(resolve(root, 'packages')).filter(
+    (dir) => dir.endsWith(suffix) && existsSync(resolve(root, 'packages', dir, 'tests')),
+  );
 
 export const checkChanged = buildTask<CheckChangedParamsModel, CheckChangedModel>({
   description:
-    'Lint, type-check and (with --withTests) test everything changed vs the working tree and --base.',
+    'Lint, type-check and (with --withTests) test everything changed vs the working tree and --base. Dependency/config changes run everything.',
 
   name: CHECK_CHANGED,
 
@@ -61,61 +53,42 @@ export const checkChanged = buildTask<CheckChangedParamsModel, CheckChangedModel
     const changed = getChangedFiles(root, base);
     const jsFiles = changed.filter((f) => /\.(ts|tsx|js|jsx|mjs|cjs)$/.test(f));
     const pyFiles = changed.filter((f) => /\.py$/.test(f));
+    const isFullJs = changed.some((f) => JS_GLOBAL.test(basename(f)) && !/-py\//.test(f));
+    const isFullPy = changed.some((f) => PY_GLOBAL.test(basename(f)));
 
-    if (!jsFiles.length && !pyFiles.length) {
-      logger.info('checkChanged: no modified JS/TS or Python files detected.');
+    if (!jsFiles.length && !pyFiles.length && !isFullJs && !isFullPy) {
+      logger.info('checkChanged: no modified source, config or dependency files detected.');
       return {};
     }
 
-    if (pyFiles.length) {
-      logger.info(`checkChanged: linting ${pyFiles.length} Python file(s) with uv + ruff`);
-      await lintPython({ files: pyFiles.join(','), isFix });
-      logger.info(`checkChanged: type-checking ${pyFiles.length} Python file(s) with uv + ty`);
-      await typeCheckPython({ files: pyFiles.join(',') });
+    if (isFullPy || pyFiles.length) {
+      logger.info(
+        `checkChanged: Python (${isFullPy ? 'full run: config/dependency change' : 'changed files'})`,
+      );
+      await lintPython({ files: isFullPy ? undefined : pyFiles.join(','), isFix });
+      await typeCheckPython({});
       if (withTests) {
-        const pyPackages = Array.from(
-          new Set(
-            pyFiles
-              .map((f) => f.match(/packages\/([^/]+-py)\//)?.[1])
-              .filter((v): v is string => Boolean(v)),
-          ),
-        );
-        for (const pkg of pyPackages) {
-          const testsDir = resolve(root, 'packages', pkg, 'tests');
-          if (existsSync(testsDir)) {
-            logger.info(`checkChanged: running pytest for ${pkg}`);
-            await execute({
-              command: `uv run pytest "${testsDir}"`,
-              root: resolve(root, 'packages', pkg),
-            });
-          }
+        for (const pkg of packagesWithTests(root, '-py')) {
+          await execute({ command: 'uv run pytest tests', root: resolve(root, 'packages', pkg) });
         }
       }
     }
 
-    if (jsFiles.length) {
-      logger.info(`checkChanged: linting ${jsFiles.length} JS/TS file(s) with ESLint`);
-      await lint({ files: jsFiles.join(','), isFix });
-
-      // a change can break any dependent package, so always type-check the whole project
-      logger.info('checkChanged: running TypeScript typeCheck');
-      await typeCheck({});
-
+    if (isFullJs || jsFiles.length) {
+      logger.info(
+        `checkChanged: JS/TS (${isFullJs ? 'full run: config/dependency change' : 'changed files'})`,
+      );
+      if (isFix) {
+        await lint({ files: isFullJs ? undefined : jsFiles.join(','), isFix });
+        await typeCheck({});
+      } else {
+        await Promise.all([
+          lint({ files: isFullJs ? undefined : jsFiles.join(','), isFix }),
+          typeCheck({}),
+        ]);
+      }
       if (withTests) {
-        const filesByPackage = new Map<string, Array<string>>();
-        for (const file of jsFiles) {
-          const pkg = getPackageName(file);
-          pkg && filesByPackage.set(pkg, [...(filesByPackage.get(pkg) ?? []), file]);
-        }
-        for (const [pkg, files] of filesByPackage) {
-          const pkgRoot = resolve(root, 'packages', pkg);
-          if (existsSync(resolve(pkgRoot, 'tests'))) {
-            logger.info(
-              `checkChanged: running Jest tests related to ${files.length} file(s) in ${pkg}`,
-            );
-            await test({ files: files.join(',') }, { root: pkgRoot });
-          }
-        }
+        await test(isFullJs ? {} : { files: jsFiles.join(',') });
       }
     }
 

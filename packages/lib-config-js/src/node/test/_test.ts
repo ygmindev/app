@@ -36,6 +36,7 @@ export const _test = ({
 
   const testExtension =
     environment.variables.TEST_IS_ETE === BOOLEAN_STRING.TRUE ? eteExtension : specExtension;
+  const testPrefix = root && root !== fromRoot() ? '<rootDir>' : '<rootDir>/packages/*';
 
   return {
     cacheDirectory: fromWorking(BUILD_DIR, cacheDir, outDir),
@@ -95,8 +96,8 @@ export const _test = ({
             const extF = trim(ext, '.');
             return [
               ...result,
-              joinPaths([`<rootDir>/tests/**/${match || '*'}*`], { extension: extF }),
-              joinPaths([`<rootDir>/tests/**/_${match || '*'}*`], { extension: extF }),
+              joinPaths([`${testPrefix}/tests/**/${match || '*'}*`], { extension: extF }),
+              joinPaths([`${testPrefix}/tests/**/_${match || '*'}*`], { extension: extF }),
             ];
           },
           [] as Array<string>,
@@ -108,7 +109,7 @@ export const _test = ({
     transform: {
       '^.+\\.(t|j)sx?$': [
         'ts-jest',
-        { diagnostics: false, tsconfig: fromWorking('tsconfig.json') },
+        { diagnostics: false, tsconfig: { ...compilerOptions, isolatedModules: true } },
       ],
     },
 
