@@ -10,6 +10,7 @@ from lib_ai.data.time_series_data.time_series_data_fixtures import (
     TIME_SERIES_DATA_FIXTURE_2,
 )
 
+
 def test_validation_and_sorting() -> None:
     unsorted = TimeSeriesData.from_dict(
         {
@@ -25,6 +26,7 @@ def test_validation_and_sorting() -> None:
 
     with pytest.raises(ValueError, match="time_column"):
         TimeSeriesData.from_dict({"x": [1, 2]}, time_column="date")
+
 
 def test_inherited_operations_preserve_metadata() -> None:
     head = TIME_SERIES_DATA_FIXTURE_1.head(2)
@@ -43,6 +45,7 @@ def test_inherited_operations_preserve_metadata() -> None:
 
     vals_only = TIME_SERIES_DATA_FIXTURE_1[["price"]]
     assert type(vals_only) is TableData
+
 
 def test_split_and_split_by_time() -> None:
     train, test = TIME_SERIES_DATA_FIXTURE_1.split(size=0.8)
@@ -64,10 +67,9 @@ def test_split_and_split_by_time() -> None:
     assert t_train.end_time == date(2025, 1, 3)
     assert t_test.start_time == date(2025, 1, 4)
 
+
 def test_between_lag_diff_rolling_fill_resample() -> None:
-    windowed = TIME_SERIES_DATA_FIXTURE_1.between(
-        start=date(2025, 1, 2), end=date(2025, 1, 4)
-    )
+    windowed = TIME_SERIES_DATA_FIXTURE_1.between(start=date(2025, 1, 2), end=date(2025, 1, 4))
     assert len(windowed) == 3
 
     lagged = TIME_SERIES_DATA_FIXTURE_1.lag(periods=[1, 2], columns=["price"])
@@ -81,9 +83,7 @@ def test_between_lag_diff_rolling_fill_resample() -> None:
     pct = TIME_SERIES_DATA_FIXTURE_1.pct_change(periods=1, columns=["price"])
     assert pytest.approx(pct[1, "price_pct_1"]) == 0.02
 
-    rolled = TIME_SERIES_DATA_FIXTURE_1.rolling(
-        window_size=2, agg="mean", columns=["price"]
-    )
+    rolled = TIME_SERIES_DATA_FIXTURE_1.rolling(window_size=2, agg="mean", columns=["price"])
     assert rolled[1, "price_roll_mean_2"] == 101.0
 
     with_null = TimeSeriesData.from_dict(
@@ -98,6 +98,7 @@ def test_between_lag_diff_rolling_fill_resample() -> None:
 
     resampled = TIME_SERIES_DATA_FIXTURE_1.resample(every="2d", agg="mean")
     assert len(resampled) == 3
+
 
 def test_to_matrix_and_to_windows() -> None:
     mat = TIME_SERIES_DATA_FIXTURE_1.to_matrix()
@@ -117,6 +118,7 @@ def test_to_matrix_and_to_windows() -> None:
         torch.tensor([[[100.0, 10.0], [102.0, 20.0]]]),
     )
     assert torch.equal(y[0].to_tensor(), torch.tensor([[[101.0]]]))
+
 
 def test_panel_time_series() -> None:
     panel = TimeSeriesData.from_dict(

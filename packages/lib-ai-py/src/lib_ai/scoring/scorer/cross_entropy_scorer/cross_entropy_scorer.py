@@ -4,6 +4,7 @@ from lib_shared.core.constants import DataType
 from lib_ai.data.matrix_data.matrix_data import MatrixData
 from lib_ai.scoring.utils.scorable.scorable import scorable
 
+
 @scorable(name="cross_entropy")
 def _cross_entropy_scorer(
     y_pred: MatrixData,
@@ -19,5 +20,6 @@ def _cross_entropy_scorer(
     except Exception:
         ...
     return loss.item()
+
 
 cross_entropy_scorer = _cross_entropy_scorer

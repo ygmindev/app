@@ -13,6 +13,7 @@ from lib_ai.data.table_data.table_data_fixtures import (
     TABULAR_DATA_FIXTURE_2,
 )
 
+
 def test_concat_head_tail() -> None:
     result = TABULAR_DATA_FIXTURE_1.concat(TABULAR_DATA_FIXTURE_2)
     assert np.array_equal(
@@ -42,6 +43,7 @@ def test_concat_head_tail() -> None:
         result.tail(2).to_numpy(),
         np.array([[8, "i"], [9, "j"]], dtype=object),
     )
+
 
 def test_index() -> None:
     assert np.array_equal(
@@ -78,6 +80,7 @@ def test_index() -> None:
     assert masked.shape == (2, 2)
     assert masked[1, "str"] == "c"
 
+
 def test_split() -> None:
     train, test = TABULAR_DATA_FIXTURE_1.split(size=0.8)
     assert np.array_equal(
@@ -88,6 +91,7 @@ def test_split() -> None:
         test.to_numpy(),
         np.array([[4, "e"]], dtype=object),
     )
+
 
 def test_map_filter_with_column() -> None:
     result = TABULAR_DATA_FIXTURE_1.map(
@@ -116,6 +120,7 @@ def test_map_filter_with_column() -> None:
     filtered = TABULAR_DATA_FIXTURE_1.filter(pl.col("int") >= 3)
     assert len(filtered) == 2
 
+
 def test_to_matrix_and_from_matrix() -> None:
     with pytest.raises(TypeError):
         TABULAR_DATA_FIXTURE_1.to_matrix()
@@ -128,10 +133,12 @@ def test_to_matrix_and_from_matrix() -> None:
     assert rebuilt.columns == ["int"]
     assert rebuilt.shape == (5, 1)
 
+
 def test_to_numpy_dtype() -> None:
     numeric = TableData.from_dict({"a": [1, 2], "b": [3, 4]})
     assert numeric.to_numpy(dtype=DataType.FLOAT32).dtype == np.float32
     assert numeric.to_numpy(dtype=DataType.FLOAT64).dtype == np.float64
+
 
 def test_parquet_and_csv_roundtrip(tmp_path: Path) -> None:
     pq_path = tmp_path / "t.parquet"
@@ -141,6 +148,7 @@ def test_parquet_and_csv_roundtrip(tmp_path: Path) -> None:
     csv_path = tmp_path / "t.csv"
     TABULAR_DATA_FIXTURE_1.to_csv(csv_path)
     assert TableData.from_csv(csv_path) == TABULAR_DATA_FIXTURE_1
+
 
 def test_shape_and_nulls() -> None:
     assert TABULAR_DATA_FIXTURE_1.shape == (5, 2)

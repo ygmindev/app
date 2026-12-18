@@ -1,4 +1,5 @@
 from lib_ai.data.text_data import TextData
+
 from lib_ai.model.language.text_embedding import TextEmbedding
 
 

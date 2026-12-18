@@ -4,6 +4,7 @@ from torch.nn import MSELoss
 from lib_ai.data.matrix_data.matrix_data import MatrixData
 from lib_ai.scoring.utils.scorable.scorable import scorable
 
+
 @scorable(name="mse", is_loss=True)
 def _mse_scorer(
     y_pred: MatrixData,
@@ -19,5 +20,6 @@ def _mse_scorer(
     except Exception:
         ...
     return loss.item()
+
 
 mse_scorer = _mse_scorer

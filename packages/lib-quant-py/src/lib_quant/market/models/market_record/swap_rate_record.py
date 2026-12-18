@@ -1,12 +1,11 @@
 from typing import ClassVar
 
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.derivs.models.swap.ois.ois import Ois
 from lib_quant.market.models.market_record.base_market_record import BaseMarketRecord
 from lib_quant.market.utils.financial_parser.financial_parser import FinancialParser
 from lib_quant.pricing.models.quote.swap_quote.swap_quote import SwapQuote
+from lib_shared.core.utils.field.field import Field
 
 
 class SwapRateRecord(BaseMarketRecord):

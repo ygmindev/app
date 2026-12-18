@@ -10,8 +10,7 @@ import { GraphQLError } from 'graphql';
 export const formatGraphqlError = (
   params: FormatGraphqlErrorParamsModel,
 ): FormatGraphqlErrorModel => {
-  const originalError = params.originalError as HttpError;
-  console.trace(originalError);
+  const originalError = params.originalError as HttpError | undefined;
   const error = new GraphQLError(originalError?.message ?? params.message, {
     extensions: {
       stack:
@@ -19,12 +18,12 @@ export const formatGraphqlError = (
         (params.extensions?.stacktrace as string) ??
         (params as Error)?.stack,
       statusCode:
-        HTTP_STATUS_CODE[params.extensions.code as keyof typeof HTTP_STATUS_CODE] ??
+        HTTP_STATUS_CODE[params.extensions?.code as keyof typeof HTTP_STATUS_CODE] ??
         originalError?.statusCode ??
         HTTP_STATUS_CODE.INTERNAL_SERVER_ERROR,
     },
     originalError,
   });
-  logger.error(error.extensions.stack as string);
+  logger.error(originalError ?? error);
   return error;
 };

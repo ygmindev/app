@@ -1,13 +1,12 @@
 from datetime import UTC, datetime
 
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.market.constants import (
     ExtractionTier,
     TransportStatus,
     ValidationSeverity,
 )
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
 
 
 class ValidationIssue(BaseModel):

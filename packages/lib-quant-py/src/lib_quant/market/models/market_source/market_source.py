@@ -1,7 +1,6 @@
+from lib_quant.market.constants import PayloadFormat
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
-
-from lib_quant.market.constants import PayloadFormat
 
 
 class SourceEndpoint(BaseModel):

@@ -4,7 +4,6 @@ from datetime import date
 from typing import Any
 
 import pandas as pd
-
 from lib_quant.market import (
     CompositeTransport,
     FredTransport,
@@ -41,9 +40,7 @@ def test_fred_transport_fetch_and_errors(monkeypatch: Any) -> None:
         index=pd.DatetimeIndex(["2026-11-18", "2026-11-19"]),
     )
     payload = asyncio.run(
-        _FakeFredTransport(api_key="k", series={"DGS2": series}).fetch(
-            FRED_URL_PREFIX + "DGS2"
-        )
+        _FakeFredTransport(api_key="k", series={"DGS2": series}).fetch(FRED_URL_PREFIX + "DGS2")
     )
     assert payload.status == TransportStatus.SUCCESS
     assert payload.detected_format == PayloadFormat.JSON
@@ -61,10 +58,7 @@ def test_fred_transport_fetch_and_errors(monkeypatch: Any) -> None:
         api_key="k",
         series={"DGS2": pd.Series([float("nan")], index=pd.DatetimeIndex(["2026-11-19"]))},
     )
-    assert (
-        asyncio.run(empty.fetch(FRED_URL_PREFIX + "DGS2")).status
-        == TransportStatus.EMPTY
-    )
+    assert asyncio.run(empty.fetch(FRED_URL_PREFIX + "DGS2")).status == TransportStatus.EMPTY
 
 
 def test_composite_routes_fred_past_http() -> None:
@@ -77,9 +71,7 @@ def test_composite_routes_fred_past_http() -> None:
         series={"DGS2": pd.Series([4.61], index=pd.DatetimeIndex(["2026-11-19"]))},
     )
     payload = asyncio.run(
-        CompositeTransport(transports=[_ExplodingHttp(), fred]).fetch(
-            FRED_URL_PREFIX + "DGS2"
-        )
+        CompositeTransport(transports=[_ExplodingHttp(), fred]).fetch(FRED_URL_PREFIX + "DGS2")
     )
     assert (payload.status, payload.transport_name) == (TransportStatus.SUCCESS, "fred")
 
@@ -95,7 +87,7 @@ def test_collectors_map_fred_series() -> None:
         t_res = await MarketDataCollectionAgent(
             spec=t_col.build_spec(),
             transport=t_transport,
-            sources=[s for s in t_col.default_sources() if s.name == "fred"],
+            sources=[s for s in t_col.sources if s.name == "fred"],
         ).collect()
         assert sorted(t_transport.call_log) == sorted(t_urls)
         assert {r.record_key: r.yield_rate for r in t_res.records} == {
@@ -106,9 +98,7 @@ def test_collectors_map_fred_series() -> None:
 
         s_urls = {
             FRED_URL_PREFIX + "SOFR": _fred_payload("SOFR", "2026-11-19", 3.91),
-            FRED_URL_PREFIX + "SOFR30DAYAVG": _fred_payload(
-                "SOFR30DAYAVG", "2026-11-19", 3.92
-            ),
+            FRED_URL_PREFIX + "SOFR30DAYAVG": _fred_payload("SOFR30DAYAVG", "2026-11-19", 3.92),
         }
         s_transport = MockTransport(responses=s_urls)
         s_col = SofrMarketCollector(
@@ -118,7 +108,7 @@ def test_collectors_map_fred_series() -> None:
         s_res = await MarketDataCollectionAgent(
             spec=s_col.build_spec(),
             transport=s_transport,
-            sources=[s for s in s_col.default_sources() if s.name == "fred"],
+            sources=[s for s in s_col.sources if s.name == "fred"],
         ).collect()
         assert {r.record_key: r.rate for r in s_res.records} == {
             "OVERNIGHT": 0.0391,

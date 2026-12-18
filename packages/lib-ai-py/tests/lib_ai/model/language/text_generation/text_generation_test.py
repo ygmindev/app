@@ -1,9 +1,10 @@
 from lib_ai.data.message_data import MessageData
 from lib_ai.data.message_data.message_data_models import MessageRole
-from lib_ai.model.language.knowledge import Knowledge
 from lib_ai.model.language.text_generation.text_generation_constants import (
     TextGenerationKey,
 )
+
+from lib_ai.model.language.knowledge import Knowledge
 
 
 def test_works() -> None:

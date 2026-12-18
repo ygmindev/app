@@ -5,7 +5,6 @@ from types import SimpleNamespace
 from typing import Any
 
 import pandas as pd
-
 from lib_quant.market import (
     CompositeTransport,
     FinancialParser,
@@ -137,7 +136,7 @@ def test_collectors_read_openbb_curves() -> None:
         t_res = await MarketDataCollectionAgent(
             spec=t_col.build_spec(),
             transport=t_obb,
-            sources=[s for s in t_col.default_sources() if s.name == "openbb"],
+            sources=[s for s in t_col.sources if s.name == "openbb"],
         ).collect()
         assert {r.record_key: r.yield_rate for r in t_res.records} == {
             "3M": 0.0434,
@@ -154,7 +153,7 @@ def test_collectors_read_openbb_curves() -> None:
         s_res = await MarketDataCollectionAgent(
             spec=s_col.build_spec(),
             transport=s_obb,
-            sources=[s for s in s_col.default_sources() if s.name == "openbb"],
+            sources=[s for s in s_col.sources if s.name == "openbb"],
         ).collect()
         assert s_res.records[0].rate == 0.0391
 
@@ -171,7 +170,7 @@ def test_collectors_read_openbb_curves() -> None:
         ois_res = await MarketDataCollectionAgent(
             spec=ois_col.build_spec(),
             transport=ois_obb,
-            sources=[s for s in ois_col.default_sources() if s.name == "openbb"],
+            sources=[s for s in ois_col.sources if s.name == "openbb"],
         ).collect()
         assert {r.record_key: r.rate for r in ois_res.records} == {
             "2Y": 0.04545,

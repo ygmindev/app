@@ -26,6 +26,7 @@ _COMBINED_PX_YLD_RE = re.compile(
     r"^\s*(?P<px>\d{2,3}(?:[-':]\d{1,2}\+?|\.\d+))\s*/\s*(?P<yld>[-+]?\d+\.\d+%?)\s*$"
 )
 
+
 class HeuristicExtractor(BaseExtractor):
     """
     Universal zero-configuration semantic extractor.
@@ -124,11 +125,7 @@ class HeuristicExtractor(BaseExtractor):
             norm_syns = [normalize_header_token(s) for s in syn_list]
             for syn in norm_syns:
                 matched_raw = next(
-                    (
-                        raw
-                        for raw, ncol in norm_cols
-                        if raw not in used_raw and ncol == syn
-                    ),
+                    (raw for raw, ncol in norm_cols if raw not in used_raw and ncol == syn),
                     None,
                 )
                 if matched_raw is not None:
@@ -204,9 +201,7 @@ class HeuristicExtractor(BaseExtractor):
 
         inferred_col0 = False
         if key_field not in field_map and blk.rows:
-            col0_hits = sum(
-                1 for r in blk.rows[:10] if r and spec.normalize_key(r[0]) is not None
-            )
+            col0_hits = sum(1 for r in blk.rows[:10] if r and spec.normalize_key(r[0]) is not None)
             if col0_hits >= 1:
                 hdr0 = blk.headers[0] if blk.headers and blk.headers[0] else "__col_0"
                 field_map[key_field] = hdr0
@@ -310,16 +305,12 @@ class HeuristicExtractor(BaseExtractor):
             wide_key_cols: dict[str, str] = {}
             for k in raw_rec:
                 norm_k = spec.normalize_key(k)
-                if norm_k is not None and (
-                    not spec.target_keys or norm_k in spec.target_keys
-                ):
+                if norm_k is not None and (not spec.target_keys or norm_k in spec.target_keys):
                     wide_key_cols[norm_k] = k
 
             if wide_key_cols:
                 row_date = (
-                    raw_rec.get(field_map["as_of_date"])
-                    if "as_of_date" in field_map
-                    else ctx_date
+                    raw_rec.get(field_map["as_of_date"]) if "as_of_date" in field_map else ctx_date
                 )
                 primary_val_field = spec.primary_field
                 for key_id, src_col in wide_key_cols.items():
@@ -389,9 +380,7 @@ class HeuristicExtractor(BaseExtractor):
         if not blk.kv_pairs:
             return [], None
 
-        field_map = self._match_field_map(
-            list(blk.kv_pairs.keys()), spec.field_synonyms
-        )
+        field_map = self._match_field_map(list(blk.kv_pairs.keys()), spec.field_synonyms)
         item: dict[str, Any] = dict(hints)
         if "record_key" not in item and doc.page_title:
             inferred = spec.normalize_key(doc.page_title)

@@ -52,6 +52,7 @@
   "files.autoSave": "afterDelay",
   "javascript.preferences.importModuleSpecifier": "non-relative",
   "javascript.updateImportsOnFileMove.enabled": "always",
+  "pylint.enabled": false,
   "python-envs.defaultEnvManager": "ms-python.python:system",
   "python.analysis.autoImportCompletions": true,
   "python.analysis.autoSearchPaths": true,

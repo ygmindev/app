@@ -76,6 +76,4 @@ class TablePipeline(BaseModel):
         data: TableData,
         params: None = None,
     ) -> TableData:
-        return TableData(
-            data=self._transformer.transform(data.to_dataframe().to_pandas())
-        )
+        return TableData(data=self._transformer.transform(data.to_dataframe().to_pandas()))

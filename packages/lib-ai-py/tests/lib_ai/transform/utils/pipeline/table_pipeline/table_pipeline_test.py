@@ -1,8 +1,9 @@
-from lib_ai.data.table_data.table_data_fixtures import TABULAR_DATA_FIXTURE_1
-from lib_ai.transform.utils.pipeline.table_pipeline import TablePipeline
 from lib_ai.transform.utils.transformer.one_hot_encoder_transformer_bu import (
     OneHotEncoderTransformer,
 )
+
+from lib_ai.data.table_data.table_data_fixtures import TABULAR_DATA_FIXTURE_1
+from lib_ai.transform.utils.pipeline.table_pipeline import TablePipeline
 
 
 def test_works() -> None:

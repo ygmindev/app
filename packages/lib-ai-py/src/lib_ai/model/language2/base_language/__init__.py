@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from lib_ai.data.base_data.base_data_models import BaseDataModel
-from lib_ai.model.trainable import BaseModel
 from lib_ai.model.trainable.trainable_models import (
     BaseModelEvalParamsModel,
     BaseModelFitParamsModel,
@@ -9,6 +8,8 @@ from lib_ai.model.trainable.trainable_models import (
     BaseModelParamsModel,
     BaseModelPredParamsModel,
 )
+
+from lib_ai.model.trainable import BaseModel
 
 
 class BaseLanguageParamsModel(BaseModelParamsModel): ...

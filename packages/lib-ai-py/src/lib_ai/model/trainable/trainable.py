@@ -52,9 +52,7 @@ class Trainable[
         fit_params: TFit | None = None,
     ) -> CvResult:
         cls = type(self)
-        scorer_primary = (
-            self.scorer[0] if isinstance(self.scorer, list) else self.scorer
-        )
+        scorer_primary = self.scorer[0] if isinstance(self.scorer, list) else self.scorer
 
         scores = []
         fold_params = kfold_params.clone(n_rows=len(dataset))
@@ -66,9 +64,7 @@ class Trainable[
                 dataset=trainset,
                 params=fit_params,
             )
-            score = instance.evaluate(testset, params=eval_params).scores[
-                scorer_primary.name
-            ]
+            score = instance.evaluate(testset, params=eval_params).scores[scorer_primary.name]
             scores.append(score)
 
         result = CvResult(
@@ -93,12 +89,8 @@ class Trainable[
 
         params_cls = type(base_params)
         base_dict = base_params.model_dump()
-        scorer_primary = (
-            self.scorer[0] if isinstance(self.scorer, list) else self.scorer
-        )
-        scoring_mode = (
-            ScoringMode.MIN if scorer_primary.is_loss else ScoringMode.MAX
-        )
+        scorer_primary = self.scorer[0] if isinstance(self.scorer, list) else self.scorer
+        scoring_mode = ScoringMode.MIN if scorer_primary.is_loss else ScoringMode.MAX
 
         best_score = float("inf") if scoring_mode is ScoringMode.MIN else float("-inf")
 
@@ -150,9 +142,7 @@ class Trainable[
         y_pred = self.predict(dataset.x)
         if y_pred is None:
             raise NotFoundException("y_pred")
-        result = EvaluationResult(
-            scores={scorer.name: scorer(y_pred, y) for scorer in scorers}
-        )
+        result = EvaluationResult(scores={scorer.name: scorer(y_pred, y) for scorer in scorers})
         logger.debug(result)
         return result
 

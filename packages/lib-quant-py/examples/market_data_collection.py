@@ -1,12 +1,11 @@
 import asyncio
 
 from lib_config.database.database import database_config
-from lib_shared.database.utils.database.database import Database
-
 from lib_quant.curve.models.ois_curve.ois_curve import OisCurve
 from lib_quant.datetime.models.calendar.calendar import Calendar
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market import (
+    BaseMarketCollector,
     MarketDataLoader,
     MarketDataStore,
     MarketDomain,
@@ -14,28 +13,21 @@ from lib_quant.market import (
     SwapMarketCollector,
     TreasuryMarketCollector,
 )
+from lib_shared.database.utils.database.database import Database
 
 
 async def main() -> None:
     async with Database(config=database_config) as database:
         store = MarketDataStore(database=database)
-        collectors = {
-            "US Treasury": TreasuryMarketCollector(
-                tenors=[
-                    Period(months=3),
-                    Period(months=6),
-                    Period(years=1),
-                    Period(years=2),
-                    Period(years=5),
-                    Period(years=10),
-                    Period(years=30),
-                ]
-            ),
+        collectors: dict[str, BaseMarketCollector] = {
+            "US Treasury": TreasuryMarketCollector(),
             "SOFR": SofrMarketCollector(),
             "SOFR OIS": SwapMarketCollector(),
         }
-        for title, collector in collectors.items():
-            run = await store.collect_and_save(collector)
+        runs = await asyncio.gather(
+            *(store.collect_and_save(collector) for collector in collectors.values())
+        )
+        for title, run in zip(collectors, runs, strict=True):
             n_points = sum(source.n_observations for source in run.sources)
             print(
                 f"Saved {title} to MongoDB (run_id={run.id}): "
@@ -48,7 +40,6 @@ async def main() -> None:
         print(treasury.to_dataframe())
 
         ois = await loader.resolve(MarketDomain.SWAP)
-
         quotes = [q for rec in ois.records if (q := rec.to_quote()) is not None]
         as_of_dates = [rec.as_of_date for rec in ois.records if rec.as_of_date]
         if quotes and as_of_dates:

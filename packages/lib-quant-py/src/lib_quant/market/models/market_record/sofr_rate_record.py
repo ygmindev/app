@@ -1,9 +1,8 @@
 from typing import ClassVar
 
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.market.constants import SofrRateType
 from lib_quant.market.models.market_record.base_market_record import BaseMarketRecord
+from lib_shared.core.utils.field.field import Field
 
 
 class SofrRateRecord(BaseMarketRecord):

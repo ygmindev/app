@@ -1,27 +1,24 @@
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.constants import (
     DEFAULT_TREASURY_TENORS,
-    DERIVATIVE_LOGIC_HEADERS,
-    DERIVATIVE_LOGIC_RATES_URL,
     MarketSourceName,
     PayloadFormat,
 )
-from lib_quant.market.models.collector.base_market_collector import BaseMarketCollector
+from lib_quant.market.models.collector.base_market_collector import (
+    BaseMarketCollector,
+    derivative_logic_source,
+)
 from lib_quant.market.models.market_record.treasury_rate_record import (
     TreasuryRateRecord,
 )
 from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.market_spec.treasury_market_spec import TreasuryMarketSpec
-from lib_quant.market.models.transport.fred_transport import FRED_URL_PREFIX
+from lib_quant.market.models.transport.fred_transport import FRED_URL_TEMPLATE
 from lib_quant.market.models.transport.openbb_transport import OPENBB_URL_PREFIX
-from lib_quant.market.utils.financial_parser.financial_parser import FinancialParser
+from lib_shared.core.utils.field.field import Field
 
-FRED_URL_TEMPLATE = FRED_URL_PREFIX + "{symbol}"
 OPENBB_TREASURY_URL = (
-    OPENBB_URL_PREFIX
-    + "fixedincome.government.treasury_rates?provider=federal_reserve&latest=1"
+    OPENBB_URL_PREFIX + "fixedincome.government.treasury_rates?provider=federal_reserve&latest=1"
 )
 
 FRED_TREASURY_SERIES: dict[str, str] = {
@@ -39,6 +36,23 @@ FRED_TREASURY_SERIES: dict[str, str] = {
 }
 
 
+def _default_treasury_sources() -> list[MarketSource]:
+    return [
+        MarketSource(
+            name=MarketSourceName.OPENBB,
+            url=OPENBB_TREASURY_URL,
+            format_hint=PayloadFormat.JSON,
+        ),
+        MarketSource(
+            name=MarketSourceName.FRED,
+            url_template=FRED_URL_TEMPLATE,
+            symbol_by_key=dict(FRED_TREASURY_SERIES),
+            format_hint=PayloadFormat.JSON,
+        ),
+        derivative_logic_source(),
+    ]
+
+
 class TreasuryMarketCollector(BaseMarketCollector[TreasuryRateRecord]):
     """
     US Treasury par yields from three ranked sources, each collected in full:
@@ -50,42 +64,12 @@ class TreasuryMarketCollector(BaseMarketCollector[TreasuryRateRecord]):
     those.
     """
 
-    tenors: list[Period | str] = Field(
-        default_factory=lambda: list(DEFAULT_TREASURY_TENORS)
-    )
+    sources: list[MarketSource] = Field(default_factory=_default_treasury_sources)
+    tenors: list[Period | str] = Field(default_factory=lambda: list(DEFAULT_TREASURY_TENORS))
     derive_missing_price: bool = Field(default=False)
-
-    @property
-    def tenor_labels(self) -> list[str]:
-        return [FinancialParser.as_tenor_label(t) for t in self.tenors]
 
     def build_spec(self) -> TreasuryMarketSpec:
         return TreasuryMarketSpec(
-            target_keys=self.tenor_labels,
+            target_keys=self.tenors,
             derive_missing_price=self.derive_missing_price,
         )
-
-    def default_sources(self) -> list[MarketSource]:
-        return [
-            MarketSource(
-                name=MarketSourceName.OPENBB,
-                url=OPENBB_TREASURY_URL,
-                format_hint=PayloadFormat.JSON,
-            ),
-            MarketSource(
-                name=MarketSourceName.FRED,
-                url_template=FRED_URL_TEMPLATE,
-                symbol_by_key={
-                    label: FRED_TREASURY_SERIES[label]
-                    for label in self.tenor_labels
-                    if label in FRED_TREASURY_SERIES
-                },
-                format_hint=PayloadFormat.JSON,
-            ),
-            MarketSource(
-                name=MarketSourceName.DERIVATIVE_LOGIC,
-                url=DERIVATIVE_LOGIC_RATES_URL,
-                headers=dict(DERIVATIVE_LOGIC_HEADERS),
-                format_hint=PayloadFormat.HTML,
-            ),
-        ]

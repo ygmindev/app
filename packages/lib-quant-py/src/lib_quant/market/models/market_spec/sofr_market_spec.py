@@ -1,7 +1,5 @@
 from typing import Any
 
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.constants import (
     DEFAULT_SOFR_KEYS,
@@ -16,6 +14,7 @@ from lib_quant.market.models.provenance.provenance import (
     ValidationIssue,
 )
 from lib_quant.market.utils.financial_parser.financial_parser import FinancialParser
+from lib_shared.core.utils.field.field import Field
 
 _SOFR_TENOR_BY_TYPE: dict[str, Period] = {
     SofrRateType.OVERNIGHT: Period(days=1),

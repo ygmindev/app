@@ -1,6 +1,3 @@
-from lib_shared.core.utils.field.field import Field
-from pydantic import SerializeAsAny
-
 from lib_quant.market.constants import PayloadFormat, TransportStatus
 from lib_quant.market.models.semantic_block.semantic_block import RawPayload
 from lib_quant.market.models.transport.base_transport import BaseTransport
@@ -8,6 +5,8 @@ from lib_quant.market.models.transport.browser_transport import BrowserTransport
 from lib_quant.market.models.transport.fred_transport import FredTransport
 from lib_quant.market.models.transport.http_transport import HttpTransport
 from lib_quant.market.models.transport.openbb_transport import OpenBBTransport
+from lib_shared.core.utils.field.field import Field
+from pydantic import SerializeAsAny
 
 
 class CompositeTransport(BaseTransport):

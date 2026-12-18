@@ -2,11 +2,11 @@ import json
 from pathlib import Path
 from urllib.parse import urlparse
 
+from lib_quant.market.constants import SemanticBlockType
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.private_field.private_field import PrivateField
 
-from lib_quant.market.constants import SemanticBlockType
 
 class MappingRule(BaseModel):
     """
@@ -28,6 +28,7 @@ class MappingRule(BaseModel):
     wide_key_map: dict[str, str] = Field(default_factory=dict)
     wide_value_field: str | None = Field(default=None)
 
+
 class RuleCache(BaseModel):
     """In-memory + optional JSON-persisted store of deterministic MappingRules."""
 
@@ -39,9 +40,7 @@ class RuleCache(BaseModel):
             try:
                 raw = json.loads(self.storage_path.read_text(encoding="utf-8"))
                 if isinstance(raw, dict):
-                    self._rules = {
-                        k: MappingRule.model_validate(v) for k, v in raw.items()
-                    }
+                    self._rules = {k: MappingRule.model_validate(v) for k, v in raw.items()}
             except Exception:
                 self._rules = {}
 
@@ -62,9 +61,7 @@ class RuleCache(BaseModel):
         key = (
             self.make_key(rule.domain, url, rule.layout_fingerprint)
             if url
-            else (
-                f"{rule.domain.upper()}::{rule.host.lower()}::{rule.layout_fingerprint}"
-            )
+            else (f"{rule.domain.upper()}::{rule.host.lower()}::{rule.layout_fingerprint}")
         )
         self._rules[key] = rule
         if self.storage_path is not None:

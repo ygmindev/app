@@ -12,6 +12,7 @@ from lib_ai.data.matrix_data.matrix_data_fixtures import (
     MATRIX_DATA_FIXTURE_2,
 )
 
+
 def test_concat() -> None:
     result = MATRIX_DATA_FIXTURE_1.concat(MATRIX_DATA_FIXTURE_2)
     assert torch.eq(
@@ -31,6 +32,7 @@ def test_concat() -> None:
             ]
         ),
     ).all()
+
 
 def test_index() -> None:
     result = MATRIX_DATA_FIXTURE_1[1]
@@ -68,6 +70,7 @@ def test_index() -> None:
         torch.tensor([[0, 1, 2], [6, 7, 8]]),
     )
 
+
 def test_split() -> None:
     train, test = MATRIX_DATA_FIXTURE_1.split(size=0.8)
     assert torch.equal(
@@ -83,13 +86,10 @@ def test_split() -> None:
     )
     assert torch.equal(test.to_tensor(), torch.tensor([[12, 13, 14]]))
 
+
 def test_head_tail_shuffle_sample() -> None:
-    assert MATRIX_DATA_FIXTURE_1.head(2) == MatrixData.from_array(
-        [[0, 1, 2], [3, 4, 5]]
-    )
-    assert MATRIX_DATA_FIXTURE_1.tail(2) == MatrixData.from_array(
-        [[9, 10, 11], [12, 13, 14]]
-    )
+    assert MATRIX_DATA_FIXTURE_1.head(2) == MatrixData.from_array([[0, 1, 2], [3, 4, 5]])
+    assert MATRIX_DATA_FIXTURE_1.tail(2) == MatrixData.from_array([[9, 10, 11], [12, 13, 14]])
     assert MATRIX_DATA_FIXTURE_1.tail(0).is_empty
 
     shuffled = MATRIX_DATA_FIXTURE_1.shuffle(random_seed=42)
@@ -97,6 +97,7 @@ def test_head_tail_shuffle_sample() -> None:
 
     sampled = MATRIX_DATA_FIXTURE_1.sample(n=3, random_seed=42)
     assert sampled.shape == (3, 3)
+
 
 def test_from_array_numpy_and_conversions() -> None:
     vec = MatrixData.from_array([1, 2, 3], to=MatrixDataType.NUMPY)
@@ -108,9 +109,8 @@ def test_from_array_numpy_and_conversions() -> None:
     assert vec.to_tensor(dtype=DataType.FLOAT64).dtype == torch.float64
 
     grad_t = MatrixData(data=torch.tensor([1.0, 2.0], requires_grad=True))
-    np.testing.assert_array_equal(
-        grad_t.to_numpy(), np.array([1.0, 2.0], dtype=np.float32)
-    )
+    np.testing.assert_array_equal(grad_t.to_numpy(), np.array([1.0, 2.0], dtype=np.float32))
+
 
 def test_equals_and_has_nan() -> None:
     a = MatrixData.from_array([2**24])
@@ -122,6 +122,7 @@ def test_equals_and_has_nan() -> None:
     assert not MATRIX_DATA_FIXTURE_1.has_nan
     assert MatrixData.from_array([1.0, float("nan")]).has_nan
 
+
 def test_save_and_load(tmp_path: Path) -> None:
     pt_path = tmp_path / "m.pt"
     MATRIX_DATA_FIXTURE_1.save(pt_path)
@@ -131,9 +132,8 @@ def test_save_and_load(tmp_path: Path) -> None:
     MATRIX_DATA_FIXTURE_1.save(npy_path)
     loaded_np = MatrixData.load(npy_path)
     assert loaded_np.data_type == MatrixDataType.NUMPY
-    np.testing.assert_array_equal(
-        loaded_np.to_numpy(), MATRIX_DATA_FIXTURE_1.to_numpy()
-    )
+    np.testing.assert_array_equal(loaded_np.to_numpy(), MATRIX_DATA_FIXTURE_1.to_numpy())
+
 
 def test_shape() -> None:
     assert MATRIX_DATA_FIXTURE_1.shape == (5, 3)

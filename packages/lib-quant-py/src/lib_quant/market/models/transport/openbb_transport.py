@@ -6,14 +6,14 @@ from typing import Any
 from urllib.parse import parse_qsl, urlparse
 
 import pandas as pd
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.market.constants import PayloadFormat, TransportStatus
 from lib_quant.market.models.semantic_block.semantic_block import RawPayload
 from lib_quant.market.models.transport.base_transport import BaseTransport
+from lib_shared.core.utils.field.field import Field
 
 OPENBB_URL_PREFIX = "openbb://"
 LATEST_PARAM = "latest"
+
 
 class OpenBBTransport(BaseTransport):
     """

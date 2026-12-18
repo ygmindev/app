@@ -40,9 +40,7 @@ class _Module(torch.nn.Module):
         super().__init__()
         layers = get_item(params, "layers")
         device = get_device()
-        self._layers = torch.nn.Sequential(*list(map(lambda x: x.layer, layers))).to(
-            device
-        )
+        self._layers = torch.nn.Sequential(*list(map(lambda x: x.layer, layers))).to(device)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self._layers(x)

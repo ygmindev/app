@@ -2,10 +2,6 @@ import re
 from datetime import date, timedelta
 from typing import Any
 
-from lib_shared.core.utils.field.field import Field
-from lib_shared.core.utils.is_listlike.is_listlike import is_listlike
-from pydantic import field_validator
-
 from lib_quant.market.constants import (
     DEFAULT_TREASURY_TENORS,
     MarketDomain,
@@ -21,8 +17,12 @@ from lib_quant.market.models.provenance.provenance import (
     ValidationIssue,
 )
 from lib_quant.market.utils.financial_parser.financial_parser import FinancialParser
+from lib_shared.core.utils.field.field import Field
+from lib_shared.core.utils.is_listlike.is_listlike import is_listlike
+from pydantic import field_validator
 
 _CUSIP_RE = re.compile(r"^[0-9A-Z]{9}$")
+
 
 class TreasuryMarketSpec(BaseMarketSpec[TreasuryRateRecord]):
     """
@@ -292,9 +292,7 @@ class TreasuryMarketSpec(BaseMarketSpec[TreasuryRateRecord]):
                         field_name="maturity_date",
                         severity=ValidationSeverity.WARNING,
                         code="MATURITY_IN_PAST",
-                        message=(
-                            f"Discarded maturity_date={maturity_date} <= as_of={ref}"
-                        ),
+                        message=(f"Discarded maturity_date={maturity_date} <= as_of={ref}"),
                     )
                 )
                 maturity_date = None
@@ -342,11 +340,7 @@ class TreasuryMarketSpec(BaseMarketSpec[TreasuryRateRecord]):
                         ),
                     )
                 )
-        elif (
-            record.price is None
-            and self.derive_missing_price
-            and implied_px is not None
-        ):
+        elif record.price is None and self.derive_missing_price and implied_px is not None:
             record.price = round(implied_px, 4)
 
         return record

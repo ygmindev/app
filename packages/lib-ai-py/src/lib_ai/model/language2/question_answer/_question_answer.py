@@ -3,12 +3,10 @@ from typing import NotRequired
 import numpy as np
 import torch
 from datasets import Dataset
-from lib_ai.core.utils.get_device import get_device
 from lib_ai.data.answer_data import AnswerData
 from lib_ai.data.answer_data.answer_data_models import AnswerInstanceModel, AnswerModel
 from lib_ai.data.question_data import QuestionData
 from lib_ai.data.question_data.question_data_models import QuestionModel
-from lib_ai.dataset.xy_dataset.xy_dataset import XYDataset
 from lib_ai.model.language.base_language import (
     BaseLanguageEvalParamsModel,
     BaseLanguageFitParamsModel,
@@ -27,6 +25,9 @@ from transformers import (
     Trainer,
     TrainingArguments,
 )
+
+from lib_ai.core.utils.get_device import get_device
+from lib_ai.dataset.xy_dataset.xy_dataset import XYDataset
 
 
 class _QuestionAnswerParamsModel(BaseLanguageParamsModel):
@@ -147,10 +148,7 @@ class _QuestionAnswer(_QuestionAnswerModel):
                 i += 1
             context_end = i - 1
 
-            if (
-                offset[context_start][0] > start_index
-                or offset[context_end][1] < end_index
-            ):
+            if offset[context_start][0] > start_index or offset[context_end][1] < end_index:
                 start_positions.append(0)
                 end_positions.append(0)
             else:

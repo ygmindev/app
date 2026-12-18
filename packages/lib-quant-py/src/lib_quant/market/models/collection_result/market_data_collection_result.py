@@ -1,11 +1,7 @@
 from datetime import UTC, datetime
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 import pandas as pd
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-from pydantic import SerializeAsAny
-
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.constants import MarketDomain
 from lib_quant.market.models.market_record.base_market_record import BaseMarketRecord
@@ -13,11 +9,12 @@ from lib_quant.market.models.provenance.provenance import (
     SourceAttemptTrace,
     ValidationIssue,
 )
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
+from pydantic import SerializeAsAny
 
-TRecord = TypeVar("TRecord", bound=BaseMarketRecord)
 
-
-class MarketDataCollectionResult(BaseModel, Generic[TRecord]):
+class MarketDataCollectionResult[TRecord: BaseMarketRecord](BaseModel):
     """
     Structured, database-ready output of one `MarketDataCollectionAgent` run (over
     API reads and/or scraped pages), carrying canonical records, completeness
@@ -52,10 +49,7 @@ class MarketDataCollectionResult(BaseModel, Generic[TRecord]):
         return None
 
     def to_db_records(self, *, include_provenance: bool = True) -> list[dict[str, Any]]:
-        return [
-            rec.to_db_dict(include_provenance=include_provenance)
-            for rec in self.records
-        ]
+        return [rec.to_db_dict(include_provenance=include_provenance) for rec in self.records]
 
     @property
     def df(self) -> pd.DataFrame:

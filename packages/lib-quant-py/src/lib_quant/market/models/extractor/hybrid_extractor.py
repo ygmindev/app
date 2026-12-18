@@ -1,7 +1,5 @@
 from typing import TypeVar
 
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.market.models.extractor.base_extractor import (
     BaseExtractor,
     ExtractionResult,
@@ -13,8 +11,10 @@ from lib_quant.market.models.mapping_rule.mapping_rule import RuleCache
 from lib_quant.market.models.market_record.base_market_record import BaseMarketRecord
 from lib_quant.market.models.market_spec.base_market_spec import BaseMarketSpec
 from lib_quant.market.models.semantic_block.semantic_block import DistilledDocument
+from lib_shared.core.utils.field.field import Field
 
 TRecord = TypeVar("TRecord", bound=BaseMarketRecord)
+
 
 class HybridExtractor(BaseExtractor):
     """
@@ -62,9 +62,7 @@ class HybridExtractor(BaseExtractor):
             self.rule_cache.put(heur_res.learned_rule, url=doc.url)
 
         has_incomplete = any(not spec.is_record_complete(r) for r in heur_res.records)
-        if heur_res.records and not (
-            self.escalate_to_llm_on_partial and has_incomplete
-        ):
+        if heur_res.records and not (self.escalate_to_llm_on_partial and has_incomplete):
             return heur_res
 
         llm_res = await self.llm_extractor.extract(
@@ -84,9 +82,7 @@ class HybridExtractor(BaseExtractor):
             if llm_rec.record_key not in merged_by_key:
                 merged_by_key[llm_rec.record_key] = llm_rec
             else:
-                updated, _ = merged_by_key[llm_rec.record_key].merge_missing_from(
-                    llm_rec
-                )
+                updated, _ = merged_by_key[llm_rec.record_key].merge_missing_from(llm_rec)
                 merged_by_key[llm_rec.record_key] = updated
 
         return ExtractionResult(

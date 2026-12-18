@@ -1,14 +1,13 @@
 from datetime import date
 from typing import Any
 
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.market.constants import (
     PayloadFormat,
     SemanticBlockType,
     TransportStatus,
 )
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
 
 
 class RawPayload(BaseModel):
@@ -49,9 +48,7 @@ class SemanticBlock(BaseModel):
                 parts.append(" | ".join(row))
         if self.records:
             for rec in self.records[:30]:
-                compact_rec = {
-                    k: v for k, v in rec.items() if v is not None and str(v) != ""
-                }
+                compact_rec = {k: v for k, v in rec.items() if v is not None and str(v) != ""}
                 parts.append(str(compact_rec))
         if self.kv_pairs:
             for k, v in list(self.kv_pairs.items())[:50]:

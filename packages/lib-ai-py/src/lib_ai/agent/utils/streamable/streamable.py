@@ -1,14 +1,11 @@
-from typing import AsyncIterable, Generic, TypeVar
+from collections.abc import AsyncIterator
 
 from lib_shared.core.utils.base_model.base_model import BaseModel
 
-TState = TypeVar("TState", bound=BaseModel)
+from lib_ai.graph.utils.stream_event.stream_event import StreamEvent
 
 
-class Streamable(
-    BaseModel,
-    Generic[TState],
-):
+class Streamable[TState: BaseModel](BaseModel):
     async def run(
         self,
         params: TState,
@@ -18,5 +15,5 @@ class Streamable(
     async def stream(
         self,
         params: TState,
-    ) -> AsyncIterable[TState]:
+    ) -> AsyncIterator[TState | StreamEvent]:
         yield await self.run(params)

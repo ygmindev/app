@@ -28,7 +28,14 @@ export const _graphqlPlugin: _GraphqlPluginModel = async (server, { config, logg
       },
       graphqlEndpoint: `/api/${pathname}`,
       landingPage: false,
-      logging: logger ? { ...logger, debug: () => ({}) } : undefined,
+      logging: logger
+        ? {
+            debug: () => undefined,
+            error: (...args: Array<unknown>) => logger.error(...args),
+            info: (...args: Array<unknown>) => logger.info(...args),
+            warn: (...args: Array<unknown>) => logger.warn(...args),
+          }
+        : undefined,
       maskedErrors: {
         maskError(error, message, isDev) {
           return formatGraphqlError(error as GraphQLError);

@@ -1,15 +1,14 @@
 from typing import Generic, TypeVar
 
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-from pydantic import SerializeAsAny
-
 from lib_quant.market.constants import ExtractionTier
 from lib_quant.market.models.mapping_rule.mapping_rule import MappingRule
 from lib_quant.market.models.market_record.base_market_record import BaseMarketRecord
 from lib_quant.market.models.market_spec.base_market_spec import BaseMarketSpec
 from lib_quant.market.models.provenance.provenance import ValidationIssue
 from lib_quant.market.models.semantic_block.semantic_block import DistilledDocument
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
+from pydantic import SerializeAsAny
 
 TRecord = TypeVar("TRecord", bound=BaseMarketRecord)
 

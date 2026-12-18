@@ -15,9 +15,7 @@ class RandomForestRegressionParams(BaseModel):
 
 
 class RandomForestRegression(EstimatorRegression[RandomForestRegressionParams]):
-    def _build_estimator(
-        self, params: RandomForestRegressionParams
-    ) -> RandomForestRegressor:
+    def _build_estimator(self, params: RandomForestRegressionParams) -> RandomForestRegressor:
         return RandomForestRegressor(
             n_estimators=params.n_estimators,
             max_depth=params.max_depth,

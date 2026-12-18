@@ -1,9 +1,8 @@
 from datetime import date
 
+from lib_quant.market.constants import MarketDomain
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
-
-from lib_quant.market.constants import MarketDomain
 
 
 class MarketObservation(BaseModel):

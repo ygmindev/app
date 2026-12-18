@@ -7,10 +7,6 @@ from lib_ai.agent.utils.ai_message.ai_message import AIMessage
 from lib_ai.model.llm.llm import Llm
 from lib_ai.model.structured_llm.structured_llm import StructuredLlm
 from lib_model.chat.message.constants import MessageRole
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-from lib_shared.core.utils.logger.logger import logger
-
 from lib_quant.market.constants import (
     ExtractionTier,
     SemanticBlockType,
@@ -25,18 +21,21 @@ from lib_quant.market.models.market_record.base_market_record import BaseMarketR
 from lib_quant.market.models.market_spec.base_market_spec import BaseMarketSpec
 from lib_quant.market.models.provenance.provenance import ValidationIssue
 from lib_quant.market.models.semantic_block.semantic_block import DistilledDocument
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
+from lib_shared.core.utils.logger.logger import logger
 
 TRecord = TypeVar("TRecord", bound=BaseMarketRecord)
 
 _WS_NORM_RE = re.compile(r"\s+")
 
+
 class LearnedTableMapping(BaseModel):
-    block_id: str = Field(
-        description="block_id of the TABLE block the records came from"
-    )
+    block_id: str = Field(description="block_id of the TABLE block the records came from")
     field_map: dict[str, str] = Field(
         description="Canonical field name -> exact source column header"
     )
+
 
 class LlmExtractionOutput(BaseModel):
     records: list[dict[str, Any]] = Field(
@@ -48,7 +47,9 @@ class LlmExtractionOutput(BaseModel):
         description="Column mapping if all records came from a single table block",
     )
 
+
 LlmPromptRunner = Callable[[str, str], Awaitable[LlmExtractionOutput | dict[str, Any]]]
+
 
 class LlmExtractor(BaseExtractor):
     """
@@ -152,9 +153,7 @@ class LlmExtractor(BaseExtractor):
         for item in output.records:
             merged_item = {**hints, **item}
             rec_label = merged_item.get("tenor") or merged_item.get("rate_type")
-            if self.verify_evidence and not self._check_grounding(
-                merged_item, norm_doc_text
-            ):
+            if self.verify_evidence and not self._check_grounding(merged_item, norm_doc_text):
                 issues.append(
                     ValidationIssue(
                         severity=ValidationSeverity.WARNING,
@@ -218,9 +217,7 @@ class LlmExtractor(BaseExtractor):
         if mapping is None or not mapping.field_map:
             return None
 
-        table_blocks = [
-            b for b in doc.blocks if b.block_type == SemanticBlockType.TABLE
-        ]
+        table_blocks = [b for b in doc.blocks if b.block_type == SemanticBlockType.TABLE]
         for idx, blk in enumerate(table_blocks):
             if blk.block_id == mapping.block_id:
                 return MappingRule(

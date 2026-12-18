@@ -1,8 +1,7 @@
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.market.constants import PayloadFormat
 from lib_quant.market.models.semantic_block.semantic_block import RawPayload
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
 
 DEFAULT_BROWSER_HEADERS: dict[str, str] = {
     "User-Agent": (
@@ -11,8 +10,7 @@ DEFAULT_BROWSER_HEADERS: dict[str, str] = {
         "Chrome/138.0.0.0 Safari/537.36"
     ),
     "Accept": (
-        "text/html,application/xhtml+xml,application/xml;q=0.9,"
-        "application/json;q=0.8,*/*;q=0.7"
+        "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.7"
     ),
     "Accept-Language": "en-US,en;q=0.9",
     "Cache-Control": "no-cache",
@@ -22,9 +20,7 @@ DEFAULT_BROWSER_HEADERS: dict[str, str] = {
 class BaseTransport(BaseModel):
     name: str = Field(default="base")
     timeout_seconds: float = Field(default=15.0)
-    default_headers: dict[str, str] = Field(
-        default_factory=lambda: dict(DEFAULT_BROWSER_HEADERS)
-    )
+    default_headers: dict[str, str] = Field(default_factory=lambda: dict(DEFAULT_BROWSER_HEADERS))
 
     def supports(self, url: str) -> bool:
         """Whether this transport can fetch `url` (checked by `CompositeTransport`)."""
@@ -55,10 +51,6 @@ class BaseTransport(BaseModel):
             return PayloadFormat.XML
         if "csv" in ct:
             return PayloadFormat.CSV
-        if (
-            "html" in ct
-            or "<html" in stripped[:500].lower()
-            or "<table" in stripped.lower()
-        ):
+        if "html" in ct or "<html" in stripped[:500].lower() or "<table" in stripped.lower():
             return PayloadFormat.HTML
         return PayloadFormat.TEXT

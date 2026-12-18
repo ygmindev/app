@@ -33,7 +33,11 @@ export class _StorageClient implements _StorageClientModel {
   async remove(params: string): Promise<void> {
     const { bucketId, endpoint } = storageConfig.params();
     const uri = new URL(`${endpoint}/${bucketId}/${params}`);
-    const response = await this._client.fetch(uri, { method: HTTP_METHOD.DELETE });
+    const response = await this._client.fetch(uri, { method: HTTP_METHOD.DELETE }).catch((err) => {
+      throw new Error(`Failed to delete "${params}" at ${uri.origin}${uri.pathname}`, {
+        cause: err,
+      });
+    });
     if (!response.ok) {
       throw new Error(`Failed to delete "${params}": ${response.status} ${response.statusText}`);
     }

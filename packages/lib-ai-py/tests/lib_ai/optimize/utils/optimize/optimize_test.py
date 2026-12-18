@@ -10,7 +10,7 @@ def a(xx: Any):
 
 
 def test_works() -> None:
-    x = optimize(
+    optimize(
         n_trials=10,
         objective=a,
         spaces=(
@@ -22,4 +22,3 @@ def test_works() -> None:
             },
         ),
     )
-    assert 1 == 1

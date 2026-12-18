@@ -45,3 +45,7 @@ mitra = [
 [tool.uv.sources]
 lib-model = { workspace = true }
 lib-shared = { workspace = true }
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+src = ["src", "tests"]

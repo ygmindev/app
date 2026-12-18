@@ -1,6 +1,4 @@
-from lib_ai.data.matrix_data import MatrixData
 from lib_ai.data.text_data import TextData
-from lib_ai.dataset.xy_dataset.xy_dataset import XYDataset
 from lib_ai.model.language.base_language import (
     BaseLanguageEvalParamsModel,
     BaseLanguageFitParamsModel,
@@ -10,6 +8,9 @@ from lib_ai.model.language.base_language import (
 )
 from sentence_transformers import SentenceTransformer
 from torch import Tensor
+
+from lib_ai.data.matrix_data import MatrixData
+from lib_ai.dataset.xy_dataset.xy_dataset import XYDataset
 
 
 class _TextEmbeddingParamsModel(BaseLanguageParamsModel): ...

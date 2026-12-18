@@ -1,9 +1,5 @@
 import pandas as pd
 from beanie import PydanticObjectId
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-from pydantic import SerializeAsAny
-
 from lib_quant.market.constants import (
     MarketDomain,
     TransportStatus,
@@ -20,6 +16,9 @@ from lib_quant.market.models.resolution.market_resolver import (
     ResolutionPolicy,
 )
 from lib_quant.market.models.resolution.resolved_market import ResolvedMarket
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
+from pydantic import SerializeAsAny
 
 
 class SourceCollection(BaseModel):
@@ -85,9 +84,9 @@ class MarketCollection(BaseModel):
         return pd.DataFrame([obs.model_dump(mode="json") for obs in self.observations])
 
     def resolve(self, policy: ResolutionPolicy | None = None) -> ResolvedMarket:
-        resolved = MarketResolver(
-            spec=self.spec, policy=policy or ResolutionPolicy()
-        ).resolve(self.observations)
+        resolved = MarketResolver(spec=self.spec, policy=policy or ResolutionPolicy()).resolve(
+            self.observations
+        )
         unavailable = [
             ValidationIssue(
                 field_name=collected.source,

@@ -17,6 +17,7 @@ type ResampleAgg = Literal["mean", "sum", "first", "last", "min", "max"]
 type RollingAgg = Literal["mean", "std", "sum", "min", "max"]
 type FillStrategy = Literal["forward", "backward", "interpolate", "zero"]
 
+
 class _TimeSeriesData(TableData):
     time_column: str
     group_columns: tuple[str, ...] = ()
@@ -26,14 +27,12 @@ class _TimeSeriesData(TableData):
         cols = set(self.data.columns)
         if self.time_column not in cols:
             raise ValueError(
-                f"time_column '{self.time_column}' not found in columns "
-                f"{self.data.columns}."
+                f"time_column '{self.time_column}' not found in columns {self.data.columns}."
             )
         missing_groups = [g for g in self.group_columns if g not in cols]
         if missing_groups:
             raise ValueError(
-                f"group_columns {missing_groups} not found in columns "
-                f"{self.data.columns}."
+                f"group_columns {missing_groups} not found in columns {self.data.columns}."
             )
         if self.time_column in self.group_columns:
             raise ValueError("time_column cannot also be in group_columns.")
@@ -137,8 +136,7 @@ class _TimeSeriesData(TableData):
         overlap = protected.intersection(columns)
         if overlap:
             raise ValueError(
-                f"Cannot drop protected time/group columns {sorted(overlap)} "
-                "from TimeSeriesData."
+                f"Cannot drop protected time/group columns {sorted(overlap)} from TimeSeriesData."
             )
         return self._wrap(self.data.drop(columns))
 
@@ -184,9 +182,7 @@ class _TimeSeriesData(TableData):
             raise ValueError(f"size must be in (0, 1), got {size}.")
 
         if self.group_columns:
-            unique_times = (
-                self.data[self.time_column].unique(maintain_order=False).sort()
-            )
+            unique_times = self.data[self.time_column].unique(maintain_order=False).sort()
             if len(unique_times) == 0:
                 empty = self._wrap(self.data.head(0))
                 return empty, empty
@@ -397,9 +393,7 @@ class _TimeSeriesData(TableData):
         if window_size <= 0 or horizon <= 0 or stride <= 0:
             raise ValueError("window_size, horizon, and stride must all be positive.")
 
-        feat_cols = (
-            list(feature_columns) if feature_columns is not None else self.value_columns
-        )
+        feat_cols = list(feature_columns) if feature_columns is not None else self.value_columns
         tgt_cols = list(target_columns) if target_columns is not None else feat_cols
 
         total_span = window_size + horizon
@@ -407,9 +401,7 @@ class _TimeSeriesData(TableData):
         y_chunks: list[np.ndarray] = []
 
         if self.group_columns:
-            partitions = self.data.partition_by(
-                list(self.group_columns), maintain_order=True
-            )
+            partitions = self.data.partition_by(list(self.group_columns), maintain_order=True)
         else:
             partitions = [self.data]
 
@@ -442,12 +434,9 @@ class _TimeSeriesData(TableData):
 
         to_type = get_tensor_type(dtype)
         return (
-            MatrixData.model_construct(
-                data=torch.as_tensor(x_np, dtype=to_type, device=device)
-            ),
-            MatrixData.model_construct(
-                data=torch.as_tensor(y_np, dtype=to_type, device=device)
-            ),
+            MatrixData.model_construct(data=torch.as_tensor(x_np, dtype=to_type, device=device)),
+            MatrixData.model_construct(data=torch.as_tensor(y_np, dtype=to_type, device=device)),
         )
+
 
 class TimeSeriesData(_TimeSeriesData): ...

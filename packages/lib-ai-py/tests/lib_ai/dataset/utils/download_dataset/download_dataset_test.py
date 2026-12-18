@@ -7,4 +7,4 @@ def test_works() -> None:
         path="regression",
         filename="Student_Performance.csv",
     )
-    assert 1 == 1
+    assert pathname

@@ -5,16 +5,17 @@ from urllib.parse import urlparse
 
 import pandas as pd
 from fredapi import Fred
-from lib_shared.core.utils.field.field import Field
-from lib_shared.core.utils.get_env import get_env
-
 from lib_quant.market.constants import PayloadFormat, TransportStatus
 from lib_quant.market.models.semantic_block.semantic_block import RawPayload
 from lib_quant.market.models.transport.base_transport import BaseTransport
+from lib_shared.core.utils.field.field import Field
+from lib_shared.core.utils.get_env import get_env
 
 FRED_URL_PREFIX = "fred://fred.stlouisfed.org/"
+FRED_URL_TEMPLATE = FRED_URL_PREFIX + "{symbol}"
 FRED_API_KEY_ENV = "SERVER_FRED_API_KEY"
 DEFAULT_VALUE_FIELD = "rate"
+
 
 class FredTransport(BaseTransport):
     """
@@ -29,6 +30,7 @@ class FredTransport(BaseTransport):
     name: str = Field(default="fred")
     api_key: str | None = Field(default=None)
     lookback_days: int = Field(default=30)
+    _clients: dict[str, Fred] = Field(is_private=True, default_factory=dict)
 
     def supports(self, url: str) -> bool:
         return url.startswith(FRED_URL_PREFIX)
@@ -53,9 +55,7 @@ class FredTransport(BaseTransport):
             )
         try:
             series = await asyncio.to_thread(self._load_series, series_id, key)
-        except (
-            Exception
-        ) as exc:
+        except Exception as exc:
             return RawPayload(
                 url=url,
                 transport_name=self.name,
@@ -75,7 +75,7 @@ class FredTransport(BaseTransport):
         body = {
             "series_id": series_id,
             DEFAULT_VALUE_FIELD: float(observed.iloc[-1]),
-            "as_of_date": as_of.isoformat(),
+            "as_of_date": as_of.isoformat() if isinstance(as_of, date) else str(as_of),
         }
         return RawPayload(
             url=url,
@@ -89,4 +89,8 @@ class FredTransport(BaseTransport):
 
     def _load_series(self, series_id: str, key: str) -> pd.Series:
         start = (date.today() - timedelta(days=self.lookback_days)).isoformat()
-        return Fred(api_key=key).get_series(series_id, observation_start=start)
+        client = self._clients.get(key)
+        if client is None:
+            client = Fred(api_key=key)
+            self._clients[key] = client
+        return client.get_series(series_id, observation_start=start)

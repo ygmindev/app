@@ -6,6 +6,7 @@ from lib_shared.core.utils.field.field import Field
 
 from lib_ai.agent.utils.llm_payload.constants import LlmPayloadType
 
+
 class LlmPayload(BaseModel):
     chat_id: str = Field()
     created: datetime = Field(default_factory=datetime.now)

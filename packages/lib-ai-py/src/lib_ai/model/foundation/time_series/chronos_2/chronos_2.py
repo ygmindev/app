@@ -81,9 +81,6 @@ class Chronos2(BaseTimeSeriesFoundation):
         result = pl.from_pandas(predicted).select(
             pl.col(_INTERNAL_ID_COLUMN).alias(SERIES_ID_COLUMN),
             pl.col(time_column),
-            *[
-                pl.col(str(level)).alias(quantile_column(level))
-                for level in self.quantile_levels
-            ],
+            *[pl.col(str(level)).alias(quantile_column(level)) for level in self.quantile_levels],
         )
         return TableData(data=result)

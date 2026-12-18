@@ -2,15 +2,11 @@ from collections import Counter
 from datetime import date
 from typing import Any
 
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-from pydantic import SerializeAsAny
-
 from lib_quant.market.constants import ValidationSeverity
-from lib_quant.market.models.agent.market_data_collection_agent import (
-    MarketDataCollectionAgent,
+from lib_quant.market.models.market_record.base_market_record import (
+    BaseMarketRecord,
+    mixed_as_of_dates_issue,
 )
-from lib_quant.market.models.market_record.base_market_record import BaseMarketRecord
 from lib_quant.market.models.market_spec.base_market_spec import BaseMarketSpec
 from lib_quant.market.models.observation.market_observation import MarketObservation
 from lib_quant.market.models.provenance.provenance import (
@@ -22,11 +18,16 @@ from lib_quant.market.models.resolution.resolved_market import (
     ResolvedMarket,
     ResolvedObservation,
 )
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
+from pydantic import SerializeAsAny
+
 
 class ResolutionPolicy(BaseModel):
     prefer_latest_as_of: bool = Field(default=True)
     as_of_tolerance_days: int | None = Field(default=None)
     tolerances: dict[str, float] = Field(default_factory=dict)
+
 
 class MarketResolver(BaseModel):
     """
@@ -66,7 +67,7 @@ class MarketResolver(BaseModel):
             for k in self.spec.target_keys
             if k in by_key and not self.spec.is_record_complete(by_key[k])
         ]
-        mixed = MarketDataCollectionAgent._mixed_as_of_dates_issue(records)
+        mixed = mixed_as_of_dates_issue(records)
         if mixed is not None:
             issues.append(mixed)
 
@@ -120,8 +121,7 @@ class MarketResolver(BaseModel):
         issue: ValidationIssue | None = None
         if discrepant:
             detail = ", ".join(
-                f"{o.source}={o.typed_value}"
-                + (f" (diff {d:.6f})" if d != float("inf") else "")
+                f"{o.source}={o.typed_value}" + (f" (diff {d:.6f})" if d != float("inf") else "")
                 for o, d in discrepant
             )
             issue = ValidationIssue(
@@ -171,9 +171,7 @@ class MarketResolver(BaseModel):
     def _distance(a: MarketObservation, b: MarketObservation) -> float:
         if a.value is not None and b.value is not None:
             return abs(a.value - b.value)
-        return (
-            0.0 if a.value_text == b.value_text and a.value == b.value else float("inf")
-        )
+        return 0.0 if a.value_text == b.value_text and a.value == b.value else float("inf")
 
     def _ordered(self, rows: list[ResolvedObservation]) -> list[ResolvedObservation]:
         order = {key: idx for idx, key in enumerate(self.spec.target_keys)}
@@ -188,9 +186,7 @@ class MarketResolver(BaseModel):
 
     def _anchor_date(self, key_rows: list[ResolvedObservation]) -> date:
         """The date of the headline quote, else the date most fields share."""
-        headline = next(
-            (r for r in key_rows if r.field_name == self.spec.primary_field), None
-        )
+        headline = next((r for r in key_rows if r.field_name == self.spec.primary_field), None)
         if headline is not None:
             return headline.as_of_date
         counts = Counter(r.as_of_date for r in key_rows)
@@ -219,8 +215,7 @@ class MarketResolver(BaseModel):
                         message=(
                             f"{record_key}: left out of the {anchor} record: "
                             + ", ".join(
-                                f"{r.field_name} ({r.source}@{r.as_of_date})"
-                                for r in left_out
+                                f"{r.field_name} ({r.source}@{r.as_of_date})" for r in left_out
                             )
                         ),
                     )

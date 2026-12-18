@@ -16,12 +16,14 @@ from lib_model.chat.message.message import Message
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 
+
 class ToolCall(BaseModel):
     id: str = Field()
     name: str = Field()
     params: dict = Field()
 
-class _AIMessage(Message):
+
+class AIMessage(Message):
     current_tool_call: ToolCall | None = Field(default=None)
 
     tool_calls: list[ToolCall] = Field(default_factory=list)
@@ -90,9 +92,7 @@ class _AIMessage(Message):
                 match content_type:
                     case "image_url":
                         url = x.get("image_url", {}).get("url", "")
-                        content.append(
-                            Content(content_type=ContentType.IMAGE, value=url)
-                        )
+                        content.append(Content(content_type=ContentType.IMAGE, value=url))
                     case _:
                         content.append(Content(value=x.get("text", str(x))))
         return (None, content)
@@ -167,9 +167,7 @@ class _AIMessage(Message):
                 role=MessageRole.ASSISTANT,
                 content=content,
                 text=text,
-                tool_calls=[
-                    cls._from_langchain_tool_call(x) for x in (message.tool_calls or [])
-                ],
+                tool_calls=[cls._from_langchain_tool_call(x) for x in (message.tool_calls or [])],
             )
         elif isinstance(message, SystemMessage):
             instance = cls(
@@ -191,5 +189,3 @@ class _AIMessage(Message):
         else:
             raise ValueError(f"Unknown message type: {type(message)}")
         return instance
-
-class AIMessage(_AIMessage): ...

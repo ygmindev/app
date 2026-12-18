@@ -1,13 +1,15 @@
+from collections.abc import Sequence
 from datetime import date
 from typing import Any, ClassVar, Self
 
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-
+from lib_quant.market.constants import ValidationSeverity
 from lib_quant.market.models.provenance.provenance import (
     FieldProvenance,
     ValidationIssue,
 )
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
+
 
 class BaseMarketRecord(BaseModel):
     """
@@ -86,3 +88,22 @@ class BaseMarketRecord(BaseModel):
         if not include_provenance:
             exclude.update({"field_provenance", "issues"})
         return self.model_dump(mode="json", exclude=exclude or None)
+
+
+def mixed_as_of_dates_issue(
+    records: Sequence[BaseMarketRecord],
+) -> ValidationIssue | None:
+    """Warn when records in a collection span multiple as-of dates."""
+    keys_by_date: dict[str, list[str]] = {}
+    for rec in records:
+        if rec.as_of_date is not None:
+            keys_by_date.setdefault(rec.as_of_date.isoformat(), []).append(rec.record_key)
+    if len(keys_by_date) <= 1:
+        return None
+    detail = "; ".join(f"{dt}: {', '.join(keys)}" for dt, keys in sorted(keys_by_date.items()))
+    return ValidationIssue(
+        field_name="as_of_date",
+        severity=ValidationSeverity.WARNING,
+        code="MIXED_AS_OF_DATES",
+        message=f"Records span multiple as-of dates ({detail})",
+    )

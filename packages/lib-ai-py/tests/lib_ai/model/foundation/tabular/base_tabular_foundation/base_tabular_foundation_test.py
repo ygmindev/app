@@ -37,9 +37,7 @@ def test_fit_then_predict_uses_training_context() -> None:
     prediction = model.predict(dataset.x)
 
     expected_mean = dataset.y.to_numpy().reshape(-1).mean()
-    assert prediction.to_numpy().reshape(-1) == pytest.approx(
-        np.full(20, expected_mean)
-    )
+    assert prediction.to_numpy().reshape(-1) == pytest.approx(np.full(20, expected_mean))
 
 
 def test_predict_before_fit_raises() -> None:

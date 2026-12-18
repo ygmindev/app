@@ -15,9 +15,7 @@ class ExtraTreesRegressionParams(BaseModel):
 
 
 class ExtraTreesRegression(EstimatorRegression[ExtraTreesRegressionParams]):
-    def _build_estimator(
-        self, params: ExtraTreesRegressionParams
-    ) -> ExtraTreesRegressor:
+    def _build_estimator(self, params: ExtraTreesRegressionParams) -> ExtraTreesRegressor:
         return ExtraTreesRegressor(
             n_estimators=params.n_estimators,
             max_depth=params.max_depth,

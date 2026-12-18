@@ -1,8 +1,6 @@
 import re
 from typing import Any, TypeVar
 
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.market.constants import ExtractionTier, SemanticBlockType
 from lib_quant.market.models.extractor.base_extractor import (
     BaseExtractor,
@@ -16,6 +14,7 @@ from lib_quant.market.models.semantic_block.semantic_block import (
     SemanticBlock,
 )
 from lib_quant.market.utils.financial_parser.financial_parser import FinancialParser
+from lib_shared.core.utils.field.field import Field
 
 TRecord = TypeVar("TRecord", bound=BaseMarketRecord)
 
@@ -26,10 +25,12 @@ _DATE_SUFFIX_RE = re.compile(
     re.IGNORECASE,
 )
 
+
 def normalize_header_token(header: str) -> str:
     stripped = _DATE_SUFFIX_RE.sub("", header)
     cleaned = re.sub(r"[^a-zA-Z0-9]+", "_", stripped).strip("_").lower()
     return cleaned
+
 
 class RuleExtractor(BaseExtractor):
     """Deterministic <1ms extractor driven by layout-fingerprinted `MappingRule`s."""

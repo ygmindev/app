@@ -14,9 +14,7 @@ from lib_ai.core.utils.get_tensor_type import get_tensor_type
 from lib_ai.data.base_data.base_data import BaseData
 from lib_ai.data.matrix_data import MatrixData
 
-type TableDataRowKeyModel = (
-    int | slice | Sequence[int] | Sequence[bool] | np.ndarray | pl.Series
-)
+type TableDataRowKeyModel = int | slice | Sequence[int] | Sequence[bool] | np.ndarray | pl.Series
 
 type TableDataKeyModel = (
     TableDataRowKeyModel | Sequence[str] | tuple[TableDataRowKeyModel, Sequence[str]]
@@ -86,9 +84,7 @@ class _TableData(BaseData[pl.DataFrame]):
             n_rows = len(self)
             idx = key + n_rows if key < 0 else key
             if idx < 0 or idx >= n_rows:
-                raise IndexError(
-                    f"Index {key} is out of bounds for axis 0 with size {n_rows}"
-                )
+                raise IndexError(f"Index {key} is out of bounds for axis 0 with size {n_rows}")
             return self._wrap(self.data.slice(idx, 1))
 
         if isinstance(key, slice):
@@ -187,14 +183,9 @@ class _TableData(BaseData[pl.DataFrame]):
             arr = arr.reshape(-1, 1)
         if arr.ndim != 2:
             raise ValueError(
-                f"TableData.from_matrix requires a 1D or 2D MatrixData, "
-                f"got {arr.ndim}D."
+                f"TableData.from_matrix requires a 1D or 2D MatrixData, got {arr.ndim}D."
             )
-        schema = (
-            list(columns)
-            if columns is not None
-            else [f"col_{i}" for i in range(arr.shape[1])]
-        )
+        schema = list(columns) if columns is not None else [f"col_{i}" for i in range(arr.shape[1])]
         return cls.model_construct(data=pl.DataFrame(arr, schema=schema))
 
     def to_csv(self, pathname: str | Path, **kwargs: Any) -> None:
@@ -210,9 +201,7 @@ class _TableData(BaseData[pl.DataFrame]):
         columns: Sequence[str] | None = None,
         return_dtype: pl.DataType | type[pl.DataType] | None = None,
     ) -> Self:
-        source_expr = (
-            pl.struct(list(columns)) if columns is not None else pl.struct(pl.all())
-        )
+        source_expr = pl.struct(list(columns)) if columns is not None else pl.struct(pl.all())
         return self._wrap(
             self.data.with_columns(
                 source_expr.map_elements(func, return_dtype=return_dtype).alias(column)

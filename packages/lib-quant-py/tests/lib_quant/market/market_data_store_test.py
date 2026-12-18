@@ -13,10 +13,6 @@ from lib_model.market.market_collection_run.market_collection_run import (
 )
 from lib_model.market.market_data_point.constants import MARKET_DATA_POINT_KEYS
 from lib_model.market.market_data_point.market_data_point import MarketDataPoint
-from lib_shared.database.utils.database.database import Database
-from pymongo import AsyncMongoClient
-from pymongo.errors import DuplicateKeyError
-
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market import (
     MarketDataLoader,
@@ -27,6 +23,9 @@ from lib_quant.market import (
 from lib_quant.market.models.collector.treasury_market_collector import (
     OPENBB_TREASURY_URL,
 )
+from lib_shared.database.utils.database.database import Database
+from pymongo import AsyncMongoClient
+from pymongo.errors import DuplicateKeyError
 
 from ._helpers import MockTransport, json_payload
 
@@ -42,9 +41,7 @@ def _with_database(test: Callable[[Database], Awaitable[None]]) -> None:
         except Exception:
             pytest.skip(f"no MongoDB at {MONGO_URL}")
         name = f"market_test_{uuid4().hex}"
-        config = database_config.clone(
-            database=name, host=MONGO_URL, username=None, password=None
-        )
+        config = database_config.clone(database=name, host=MONGO_URL, username=None, password=None)
         try:
             async with Database(config=config) as database:
                 await test(database)
@@ -99,6 +96,34 @@ def test_market_entities_registered() -> None:
     for entity in (MarketDataPoint, MarketCollectionRun):
         assert issubclass(entity, DatabaseEntity)
         assert entity in database_config.resources
+
+
+def test_empty_sources_and_run_source_conversion() -> None:
+    async def _run() -> None:
+        empty = await TreasuryMarketCollector(sources=[]).collect()
+        assert empty.sources == []
+        assert empty.observations == []
+
+        transport = MockTransport(
+            responses={
+                OPENBB_TREASURY_URL: json_payload(
+                    OPENBB_TREASURY_URL, [{"date": "2026-11-19", "year_2": 0.0476}]
+                )
+            }
+        )
+        collection = await TreasuryMarketCollector(tenors=["2Y"], transport=transport).collect()
+        run_sources = [
+            MarketDataStore._to_run_source(
+                source, sum(1 for obs in collection.observations if obs.source == source.source)
+            )
+            for source in collection.sources
+        ]
+        assert [s.source for s in run_sources] == ["openbb", "fred", "derivative_logic"]
+        assert run_sources[0].n_observations == 1
+        assert len(run_sources[0].attempts) == 1
+        assert run_sources[0].attempts[0].transport_status == "SUCCESS"
+
+    asyncio.run(_run())
 
 
 def test_store_upsert_history_and_unique_index() -> None:
@@ -163,9 +188,7 @@ def test_loader_at_history_and_source_priority() -> None:
         ]
         assert _rows(all_fields)[0]["cusip_2Y"] == "91282CKX"
 
-        hist = await loader.history(
-            MarketDomain.TREASURY, ["2Y", "5Y"], fields=["yield_rate"]
-        )
+        hist = await loader.history(MarketDomain.TREASURY, ["2Y", "5Y"], fields=["yield_rate"])
         assert [r["as_of_date"] for r in _rows(hist)] == [_NOV_18, _NOV_19]
 
         for bad in ([], ["rate"], ["as_of_date"]):

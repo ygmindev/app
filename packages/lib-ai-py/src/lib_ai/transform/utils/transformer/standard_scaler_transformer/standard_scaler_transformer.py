@@ -9,9 +9,7 @@ class _StandardScalerTransformer(Transformable[TableData, None]):
         self,
         data: TableData,
     ) -> TableData:
-        data.data = data.to_dataframe().select(
-            (pl.all() - pl.all().mean()) / pl.all().std()
-        )
+        data.data = data.to_dataframe().select((pl.all() - pl.all().mean()) / pl.all().std())
         return data
 
 

@@ -2,15 +2,18 @@ from enum import StrEnum
 
 from lib_quant.datetime.models.period.period import Period
 
+
 class MarketDomain(StrEnum):
     TREASURY = "TREASURY"
     SOFR = "SOFR"
     SWAP = "SWAP"
 
+
 class MarketSourceName(StrEnum):
     OPENBB = "openbb"
     FRED = "fred"
     DERIVATIVE_LOGIC = "derivative_logic"
+
 
 class PayloadFormat(StrEnum):
     AUTO = "AUTO"
@@ -20,12 +23,14 @@ class PayloadFormat(StrEnum):
     CSV = "CSV"
     TEXT = "TEXT"
 
+
 class SemanticBlockType(StrEnum):
     STRUCTURED_FEED = "STRUCTURED_FEED"
     TABLE = "TABLE"
     SCRIPT_JSON = "SCRIPT_JSON"
     KEY_VALUE = "KEY_VALUE"
     TEXT_SNIPPET = "TEXT_SNIPPET"
+
 
 class ExtractionTier(StrEnum):
     CACHED_RULE = "CACHED_RULE"
@@ -35,6 +40,7 @@ class ExtractionTier(StrEnum):
     DETERMINISTIC_KV = "DETERMINISTIC_KV"
     LLM_EXTRACTED = "LLM_EXTRACTED"
 
+
 class TransportStatus(StrEnum):
     SUCCESS = "SUCCESS"
     BLOCKED = "BLOCKED"
@@ -43,10 +49,12 @@ class TransportStatus(StrEnum):
     NETWORK_ERROR = "NETWORK_ERROR"
     EMPTY = "EMPTY"
 
+
 class ValidationSeverity(StrEnum):
     INFO = "INFO"
     WARNING = "WARNING"
     ERROR = "ERROR"
+
 
 class TreasurySecurityType(StrEnum):
     BILL = "BILL"
@@ -54,6 +62,7 @@ class TreasurySecurityType(StrEnum):
     BOND = "BOND"
     TIPS = "TIPS"
     FRN = "FRN"
+
 
 class SofrRateType(StrEnum):
     OVERNIGHT = "OVERNIGHT"
@@ -64,6 +73,7 @@ class SofrRateType(StrEnum):
     TERM_3M = "TERM_3M"
     TERM_6M = "TERM_6M"
     TERM_12M = "TERM_12M"
+
 
 DEFAULT_TREASURY_TENORS: tuple[Period, ...] = (
     Period(months=3),

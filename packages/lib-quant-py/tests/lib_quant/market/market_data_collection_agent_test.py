@@ -5,7 +5,6 @@ from typing import Any
 
 import httpx
 import pytest
-
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.fixed_income.models.credit.usd.us_treasury.us_treasury import USTreasury
 from lib_quant.fixed_income.models.credit.usd.us_treasury_bill.us_treasury_bill import (
@@ -114,9 +113,12 @@ def test_treasury_record_pricing_and_spec_validation() -> None:
     )
 
     col = TreasuryMarketCollector(tenors=[Period(years=10), "3M", "9M"])
-    assert [s.name for s in col.default_sources()] == ["openbb", "fred", "derivative_logic"]
-    fred = next(s for s in col.default_sources() if s.name == "fred")
-    assert fred.symbol_by_key == {"10Y": "DGS10", "3M": "DGS3MO"}
+    assert [s.name for s in col.sources] == ["openbb", "fred", "derivative_logic"]
+    fred = next(s for s in col.sources if s.name == "fred")
+    assert [
+        ep.static_hints["record_key"]
+        for ep in fred.expand_endpoints(needed_keys=set(col.build_spec().target_keys))
+    ] == ["3M", "10Y"]
 
 
 def test_http_transport_and_distiller_fingerprint_and_shell() -> None:
@@ -217,11 +219,14 @@ def test_hybrid_extractor_caching_and_llm_grounding(tmp_path: Path) -> None:
                 "<html><body><table><thead><tr><th>Tenor</th>"
                 "<th>Yield to Maturity as of 11/20/2026</th><th>Price</th></tr></thead>"
                 "<tbody><tr><td>2 Year</td><td>4.63%</td><td>99.99</td></tr>"
-                "<tr><td>10 Year</td><td>4.78%</td><td>97.82</td></tr></tbody></table></body></html>",
+                "<tr><td>10 Year</td><td>4.78%</td><td>97.82</td></tr>"
+                "</tbody></table></body></html>",
             ).clone(detected_format=PayloadFormat.HTML),
             signal_keywords=spec.signal_keywords,
         )
-        assert (await extractor.extract(tbl_doc, spec, source_name="tbl")).tier == ExtractionTier.DETERMINISTIC_TABLE
+        assert (
+            await extractor.extract(tbl_doc, spec, source_name="tbl")
+        ).tier == ExtractionTier.DETERMINISTIC_TABLE
         extractor2 = HybridExtractor(rule_cache=RuleCache(storage_path=cache_file))
         res2 = await extractor2.extract(tbl_doc, spec, source_name="tbl")
         assert res2.tier == ExtractionTier.CACHED_RULE and len(res2.records) == 2
@@ -285,8 +290,16 @@ def test_agent_waterfall_merging_and_circuit_breaker() -> None:
                     symbol_by_key={"3M": "tmubmusd03m", "10Y": "tmubmusd10y"},
                 ),
                 MarketSource(name="wsj", url="https://www.wsj.com/bonds"),
-                MarketSource(name="treasury_xml", url="https://home.treasury.gov/xml", format_hint=PayloadFormat.XML),
-                MarketSource(name="fminvest", url="https://www.fminvest.com/rates", format_hint=PayloadFormat.HTML),
+                MarketSource(
+                    name="treasury_xml",
+                    url="https://home.treasury.gov/xml",
+                    format_hint=PayloadFormat.XML,
+                ),
+                MarketSource(
+                    name="fminvest",
+                    url="https://www.fminvest.com/rates",
+                    format_hint=PayloadFormat.HTML,
+                ),
                 MarketSource(name="unused", url="https://backup.example.com/unused"),
             ],
         )

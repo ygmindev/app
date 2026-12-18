@@ -1,11 +1,6 @@
 import asyncio
-from inspect import isawaitable
-from typing import (
-    Any,
-    AsyncIterable,
-    Generic,
-    TypeVar,
-)
+from collections.abc import AsyncIterator
+from typing import Any, cast
 
 from langgraph.types import interrupt
 from lib_model.chat.message.constants import MessageRole
@@ -13,11 +8,11 @@ from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.private_field.private_field import PrivateField
 from pydantic import ValidationError
 
-from lib_ai.agent.utils.agent_state import AgentState
+from lib_ai.agent.utils.agent_state.agent_state import AgentState
 from lib_ai.agent.utils.ai_message.ai_message import AIMessage, ToolCall
-from lib_ai.agent.utils.skill import Skill
+from lib_ai.agent.utils.skill.skill import Skill
 from lib_ai.agent.utils.streamable.streamable import Streamable
-from lib_ai.agent.utils.tool import Tool
+from lib_ai.agent.utils.tool.tool import Tool
 from lib_ai.graph.constants import GraphNodeType
 from lib_ai.graph.utils.directed_acyclic_graph.directed_acyclic_graph import (
     DirectedAcyclicGraph,
@@ -28,223 +23,175 @@ from lib_ai.graph.utils.stream_event.constants import StreamEventType
 from lib_ai.graph.utils.stream_event.stream_event import StreamEvent
 from lib_ai.model.llm.llm import Llm
 
-TState = TypeVar("TState", bound=AgentState)
+_LLM_NODE = "llm"
+_TOOLS_NODE = "tools"
+_REJECTED_DECISIONS = (False, "reject", "denied")
 
-class _Agent(
-    Streamable[TState],
-    Generic[TState],
-):
+
+class _LlmNode(GraphNode[AgentState]):
+    name: str = _LLM_NODE
+    llm: Llm = Field()
+    system_message: AIMessage = Field()
+
+    def _prompt(self, params: AgentState) -> list[AIMessage]:
+        return [self.system_message, *params.messages]
+
+    async def run(
+        self,
+        params: AgentState,
+    ) -> AgentState:
+        return params.clone(messages=[await self.llm.run(self._prompt(params))])
+
+    async def stream(
+        self,
+        params: AgentState,
+    ) -> AsyncIterator[AgentState | StreamEvent]:
+        final: AIMessage | None = None
+        async for chunk in self.llm.stream(self._prompt(params)):
+            if chunk.delta:
+                yield StreamEvent(
+                    type=StreamEventType.DELTA,
+                    node=self.name,
+                    message=chunk.delta,
+                    data={"delta": chunk.delta},
+                )
+            if chunk.message is not None:
+                final = chunk.message
+        yield params.clone(messages=[] if final is None else [final])
+
+
+class _ToolsNode(GraphNode[AgentState]):
+    name: str = _TOOLS_NODE
+    tools: dict[str, Tool] = Field(default_factory=dict)
+
+    @staticmethod
+    def _reply(
+        tool_call: ToolCall,
+        text: str,
+    ) -> AIMessage:
+        return AIMessage(role=MessageRole.TOOL, text=text, current_tool_call=tool_call)
+
+    async def _call(
+        self,
+        tool_call: ToolCall,
+    ) -> AIMessage:
+        tool = self.tools.get(tool_call.name)
+        if tool is None:
+            return self._reply(tool_call, f"Unknown tool: {tool_call.name}")
+        if tool.requires_approval:
+            decision = interrupt(
+                {
+                    "name": tool_call.name,
+                    "params": tool_call.params,
+                    "type": "tool_approval",
+                }
+            )
+            if decision in _REJECTED_DECISIONS:
+                return self._reply(tool_call, "Tool execution rejected")
+        try:
+            result = await tool.invoke_args(tool_call.params)
+        except (ValidationError, TypeError, ValueError) as exc:
+            return self._reply(tool_call, f"Tool '{tool_call.name}' failed: {exc}")
+        except Exception as exc:
+            return self._reply(tool_call, f"Tool '{tool_call.name}' failed: {type(exc).__name__}")
+        return self._reply(tool_call, str(result))
+
+    async def run(
+        self,
+        params: AgentState,
+    ) -> AgentState:
+        last = params.messages[-1] if params.messages else None
+        if last is None or last.role != MessageRole.ASSISTANT or not last.tool_calls:
+            return params.clone(messages=[])
+        replies = await asyncio.gather(*(self._call(call) for call in last.tool_calls))
+        return params.clone(messages=list(replies), tool_round=params.tool_round + 1)
+
+
+class Agent[TState: AgentState](Streamable[TState]):
     descriptions: list[str] = Field(default_factory=list)
-    name: str = Field(default="Agent")
+    initial_state: AgentState = Field(default_factory=AgentState)
+    interrupt_before_tools: bool = Field(default=False)
     llm: Llm = Field(default_factory=Llm)
-    initial_state: TState = Field(default_factory=AgentState)
+    max_tool_rounds: int = Field(default=10)
+    name: str = Field(default="Agent")
     skills: list[Skill] | None = Field(default=None)
     tools: list[Tool] | None = Field(default=None)
-    max_tool_rounds: int = Field(default=10)
-    interrupt_before_tools: bool = Field(default=False)
 
-    _system_message: AIMessage = PrivateField()
-    _graph: DirectedAcyclicGraph | None = PrivateField(default=None)
+    _graph: DirectedAcyclicGraph[AgentState] = PrivateField()
 
-    def model_post_init(self, __context: Any) -> None:
-        tool_map: dict[str, Tool] = {}
-        nodes: list[GraphNode] = []
-        edges: list[GraphEdge] = []
-        descriptions: list[str] = [x.strip() for x in self.descriptions]
-        max_tool_rounds = self.max_tool_rounds
+    def _tool_map(self) -> dict[str, Tool]:
+        tools = [tool for skill in self.skills or [] for tool in skill.tools]
+        return {tool.name: tool for tool in [*tools, *(self.tools or [])]}
 
+    def _system_prompt(self) -> str:
+        lines = [description.strip() for description in self.descriptions]
         if self.skills:
-            descriptions += [
+            lines += [
                 "### SKILL USAGE RULES",
                 "Identify which Skill is most relevant to the user's request before acting",
             ]
-            for skill in self.skills or []:
-                descriptions += [
-                    "-" * 10,
-                    *skill.descriptions,
-                ]
-                tool_map.update({tool.name: tool for tool in skill.tools})
-
+            for skill in self.skills:
+                lines += ["-" * 10, *skill.descriptions]
         if self.tools:
-            descriptions += [
-                "### TOOL USAGE RULES",
-                "Always prefer using a tool over guessing",
-            ]
-            for tool in self.tools or []:
-                descriptions += [
-                    f"- '{tool.name}': {tool.description}",
-                ]
-                tool_map.update({tool.name: tool})
+            lines += ["### TOOL USAGE RULES", "Always prefer using a tool over guessing"]
+            lines += [f"- '{tool.name}': {tool.description}" for tool in self.tools]
+        return "\n".join(lines)
 
-        if tool_map:
-            self.llm.bind_tools(list(tool_map.values()))
-
-        system_prompt = "\n".join(descriptions)
-        system_message = AIMessage(
-            role=MessageRole.SYSTEM,
-            text=system_prompt,
-        )
-        self._system_message = system_message
-
-        llm = self.llm
-
-        class _LlmNode(GraphNode):
-            name: str = "llm"
-
-            async def run(
-                self,
-                params: TState,
-            ) -> TState:
-                result = await llm.run([system_message] + list(params.messages))
-                if result is None:
-                    return params.clone(messages=[])
-                return params.clone(messages=[result])
-
-            async def stream(
-                self,
-                params: TState,
-            ) -> AsyncIterable[TState | StreamEvent]:
-                stream = llm.stream([system_message] + list(params.messages))
-                stream = await stream if isawaitable(stream) else stream
-                final: AIMessage | None = None
-                async for chunk in stream:
-                    if chunk.delta:
-                        yield StreamEvent(
-                            type=StreamEventType.DELTA,
-                            node=self.name,
-                            message=chunk.delta,
-                            data={"delta": chunk.delta},
-                        )
-                    if chunk.message is not None:
-                        final = chunk.message
-                if final is not None:
-                    yield params.clone(messages=[final])
-                else:
-                    yield params.clone(messages=[])
-
-        edges.append(GraphEdge(start=GraphNodeType.START, end="llm"))
-        nodes.append(_LlmNode())
-
-        class _ToolsNode(GraphNode):
-            name: str = "tools"
-
-            async def run(
-                self,
-                params: TState,
-            ) -> TState:
-                if not params.messages:
-                    return params.clone(messages=[])
-                last_message = params.messages[-1]
-                if (
-                    last_message.role != MessageRole.ASSISTANT
-                    or not last_message.tool_calls
-                ):
-                    return params.clone(messages=[])
-
-                async def _run(tool_call: ToolCall) -> AIMessage:
-                    tool = tool_map.get(tool_call.name)
-                    if tool is None:
-                        return AIMessage(
-                            role=MessageRole.TOOL,
-                            text=f"Unknown tool: {tool_call.name}",
-                            current_tool_call=tool_call,
-                        )
-                    if tool.requires_approval:
-                        decision = interrupt(
-                            {
-                                "type": "tool_approval",
-                                "name": tool_call.name,
-                                "params": tool_call.params,
-                            }
-                        )
-                        if decision in (False, "reject", "denied"):
-                            return AIMessage(
-                                role=MessageRole.TOOL,
-                                text="Tool execution rejected",
-                                current_tool_call=tool_call,
-                            )
-                    try:
-                        result = await tool.invoke_args(tool_call.params)
-                    except (ValidationError, TypeError, ValueError) as exc:
-                        return AIMessage(
-                            role=MessageRole.TOOL,
-                            text=f"Tool '{tool_call.name}' failed: {exc}",
-                            current_tool_call=tool_call,
-                        )
-                    except Exception as exc:
-                        return AIMessage(
-                            role=MessageRole.TOOL,
-                            text=(
-                                f"Tool '{tool_call.name}' failed: {type(exc).__name__}"
-                            ),
-                            current_tool_call=tool_call,
-                        )
-                    return AIMessage(
-                        role=MessageRole.TOOL,
-                        text=str(result),
-                        current_tool_call=tool_call,
-                    )
-
-                updates = await asyncio.gather(
-                    *(_run(tc) for tc in last_message.tool_calls)
-                )
-                return params.clone(
-                    messages=list(updates),
-                    tool_round=params.tool_round + 1,
-                )
-
-        def _llm_route(state: TState) -> str:
-            if state.tool_round >= max_tool_rounds:
-                return GraphNodeType.END
-            messages = state.messages
-            if messages:
-                last = messages[-1]
-                if last.role == MessageRole.ASSISTANT and last.tool_calls:
-                    return "tools"
+    def _route_after_llm(
+        self,
+        state: AgentState,
+    ) -> str:
+        if state.tool_round >= self.max_tool_rounds:
             return GraphNodeType.END
+        last = state.messages[-1] if state.messages else None
+        if last is not None and last.role == MessageRole.ASSISTANT and last.tool_calls:
+            return _TOOLS_NODE
+        return GraphNodeType.END
 
-        if tool_map:
-            nodes.append(_ToolsNode())
-            edges.append(GraphEdge(start="tools", end="llm"))
-            edges.append(
+    def model_post_init(self, __context: Any) -> None:
+        tools = self._tool_map()
+        if tools:
+            self.llm.bind_tools(list(tools.values()))
+
+        system_message = AIMessage(role=MessageRole.SYSTEM, text=self._system_prompt())
+        nodes: list[GraphNode] = [_LlmNode(llm=self.llm, system_message=system_message)]
+        edges = [GraphEdge(start=GraphNodeType.START, end=_LLM_NODE)]
+        if tools:
+            nodes.append(_ToolsNode(tools=tools))
+            edges += [
                 GraphEdge(
-                    start="llm",
-                    end=_llm_route,
-                    mapping={"tools": "tools", GraphNodeType.END: GraphNodeType.END},
-                )
-            )
+                    start=_LLM_NODE,
+                    end=self._route_after_llm,
+                    mapping={_TOOLS_NODE: _TOOLS_NODE, GraphNodeType.END: GraphNodeType.END},
+                ),
+                GraphEdge(start=_TOOLS_NODE, end=_LLM_NODE),
+            ]
         else:
-            edges.append(GraphEdge(start="llm", end=GraphNodeType.END))
+            edges.append(GraphEdge(start=_LLM_NODE, end=GraphNodeType.END))
 
-        self._graph = DirectedAcyclicGraph(
-            initial_state=self.initial_state,
-            nodes=nodes,
+        self._graph = DirectedAcyclicGraph[AgentState](
             edges=edges,
-            recursion_limit=max(25, max_tool_rounds * 2 + 5),
-            interrupt_before=["tools"] if self.interrupt_before_tools else [],
+            interrupt_before=[_TOOLS_NODE] if self.interrupt_before_tools else [],
+            name=self.name,
+            nodes=nodes,
+            recursion_limit=max(25, self.max_tool_rounds * 2 + 5),
+            state_type=type(self.initial_state),
         )
 
     @property
-    def graph(self) -> DirectedAcyclicGraph:
-        if self._graph is None:
-            raise NotImplementedError("Graph is not initialized")
+    def graph(self) -> DirectedAcyclicGraph[AgentState]:
         return self._graph
 
     async def run(
         self,
         params: TState,
     ) -> TState:
-        return await self.graph.run(params)
+        return cast(TState, await self.graph.run(params))
 
     async def stream(
         self,
         params: TState,
-    ) -> AsyncIterable[StreamEvent]:
-        async for updates in self.graph.stream(params):
-            if (
-                isinstance(updates, StreamEvent)
-                and updates.type == StreamEventType.DELTA
-            ):
-                yield updates
-
-class Agent(_Agent[TState]): ...
+    ) -> AsyncIterator[StreamEvent]:
+        async for chunk in self.graph.stream(params):
+            if isinstance(chunk, StreamEvent) and chunk.type == StreamEventType.DELTA:
+                yield chunk

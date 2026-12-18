@@ -9,9 +9,6 @@ from typing import Any
 
 import lxml.html
 import pandas as pd
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.market.constants import PayloadFormat, SemanticBlockType
 from lib_quant.market.models.semantic_block.semantic_block import (
     DistilledDocument,
@@ -19,6 +16,8 @@ from lib_quant.market.models.semantic_block.semantic_block import (
     SemanticBlock,
 )
 from lib_quant.market.utils.financial_parser.financial_parser import FinancialParser
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
 
 _WS_RE = re.compile(r"\s+")
 _NUM_TOKEN_RE = re.compile(r"\d+\.\d+|\d+%")
@@ -62,6 +61,7 @@ _DATE_STRIP_RE = re.compile(
     re.IGNORECASE,
 )
 
+
 def _flatten_table_headers(markup: str) -> str:
     """Make header rows ordinary data rows before `pandas.read_html` sees them.
 
@@ -77,8 +77,10 @@ def _flatten_table_headers(markup: str) -> str:
         section.drop_tag()
     return lxml.html.tostring(root, encoding="unicode")
 
+
 def _clean_text(s: str) -> str:
     return _WS_RE.sub(" ", s).strip()
+
 
 def _decode_js_string(literal: str) -> str:
     def _replace(match: re.Match[str]) -> str:
@@ -88,6 +90,7 @@ def _decode_js_string(literal: str) -> str:
         return _JS_SIMPLE_ESCAPES.get(escape, escape)
 
     return _JS_ESCAPE_RE.sub(_replace, literal)
+
 
 class _UniversalHtmlDOMExtractor(HTMLParser):
     def __init__(self) -> None:
@@ -145,13 +148,10 @@ class _UniversalHtmlDOMExtractor(HTMLParser):
                 }
             return
         if self._grid_cell is None and (
-            role in _ARIA_CELL_ROLES
-            or any(_GRID_CELL_TOKEN_RE.match(tok) for tok in tokens)
+            role in _ARIA_CELL_ROLES or any(_GRID_CELL_TOKEN_RE.match(tok) for tok in tokens)
         ):
             self._grid_cell = {"depth": depth, "buf": []}
-            if role == "columnheader" or (
-                role not in _ARIA_CELL_ROLES and has_header_token
-            ):
+            if role == "columnheader" or (role not in _ARIA_CELL_ROLES and has_header_token):
                 self._grid_row["is_header"] = True
 
     def _close_grid_element(self, depth: int) -> None:
@@ -208,11 +208,7 @@ class _UniversalHtmlDOMExtractor(HTMLParser):
             return
 
         if t == "meta":
-            key = (
-                attr_map.get("name")
-                or attr_map.get("property")
-                or attr_map.get("itemprop")
-            )
+            key = attr_map.get("name") or attr_map.get("property") or attr_map.get("itemprop")
             content = attr_map.get("content")
             if key and content:
                 self.meta_kv[key.strip()] = content.strip()
@@ -404,6 +400,7 @@ class _UniversalHtmlDOMExtractor(HTMLParser):
                 lines.append(cleaned)
         return lines
 
+
 class DocumentDistiller(BaseModel):
     """
     Universal, zero-configuration document distiller.
@@ -509,8 +506,7 @@ class DocumentDistiller(BaseModel):
                         title=self._local_tag(root.tag),
                         context_date=ctx_date,
                         records=records[:60],
-                        signal_score=self._score_records(records[:10], signal_keywords)
-                        + 10.0,
+                        signal_score=self._score_records(records[:10], signal_keywords) + 10.0,
                     )
                 )
         except ET.ParseError:
@@ -543,8 +539,7 @@ class DocumentDistiller(BaseModel):
                     block_type=SemanticBlockType.TABLE,
                     headers=headers,
                     rows=rows,
-                    signal_score=self._score_table(headers, rows, signal_keywords)
-                    + 8.0,
+                    signal_score=self._score_table(headers, rows, signal_keywords) + 8.0,
                 )
             )
         fp = self._compute_fingerprint(PayloadFormat.CSV, blocks)
@@ -600,9 +595,7 @@ class DocumentDistiller(BaseModel):
             sections = self._split_table_sections(
                 body_rows,
                 explicit_sections={
-                    i - row_offset
-                    for i in raw_tbl.get("section_rows", ())
-                    if i >= row_offset
+                    i - row_offset for i in raw_tbl.get("section_rows", ()) if i >= row_offset
                 },
             )
             for sec_idx, (sec_title, sec_rows) in enumerate(sections):
@@ -709,9 +702,7 @@ class DocumentDistiller(BaseModel):
             and b.signal_score >= 4.0
             for b in blocks
         )
-        loading_count = sum(
-            1 for ln in visible_lines if ln.lower().startswith("loading")
-        )
+        loading_count = sum(1 for ln in visible_lines if ln.lower().startswith("loading"))
         is_unhydrated = (not has_data_blocks) and loading_count >= 2
 
         fp = self._compute_fingerprint(PayloadFormat.HTML, blocks)
@@ -819,8 +810,7 @@ class DocumentDistiller(BaseModel):
         if header_rows:
             padded_hdrs = [_pad(r) for r in header_rows]
             headers = [
-                _clean_text(" ".join(r[col] for r in padded_hdrs if r[col]))
-                for col in range(width)
+                _clean_text(" ".join(r[col] for r in padded_hdrs if r[col])) for col in range(width)
             ]
             rows = [_pad(r) for r in body_rows]
         elif len(body_rows) >= 2:
@@ -918,18 +908,14 @@ class DocumentDistiller(BaseModel):
 
         if isinstance(obj, list):
             if obj and all(isinstance(x, dict) for x in obj):
-                flat_rows = [
-                    {**inherited, **cls._flatten_scalar_dict(x)} for x in obj[:80]
-                ]
+                flat_rows = [{**inherited, **cls._flatten_scalar_dict(x)} for x in obj[:80]]
                 flat_rows = [r for r in flat_rows if len(r) >= 2]
                 if flat_rows:
                     found.append((path or "list", flat_rows))
             else:
                 for idx, item in enumerate(obj[:15]):
                     found.extend(
-                        cls._extract_json_record_lists(
-                            item, f"{path}[{idx}]", depth + 1, inherited
-                        )
+                        cls._extract_json_record_lists(item, f"{path}[{idx}]", depth + 1, inherited)
                     )
             return found
 
@@ -946,8 +932,7 @@ class DocumentDistiller(BaseModel):
             own_scalars = {
                 str(k): v
                 for k, v in obj.items()
-                if isinstance(v, str | int | float | bool)
-                and not str(k).startswith("__")
+                if isinstance(v, str | int | float | bool) and not str(k).startswith("__")
             }
             child_inherited = (
                 {**inherited, **own_scalars}
@@ -957,9 +942,7 @@ class DocumentDistiller(BaseModel):
             for k, v in obj.items():
                 sub_path = f"{path}.{k}" if path else str(k)
                 found.extend(
-                    cls._extract_json_record_lists(
-                        v, sub_path, depth + 1, child_inherited
-                    )
+                    cls._extract_json_record_lists(v, sub_path, depth + 1, child_inherited)
                 )
 
         return found
@@ -1017,9 +1000,7 @@ class DocumentDistiller(BaseModel):
         for rec in records:
             for k, v in rec.items():
                 kl = k.lower()
-                if any(
-                    tok in kl for tok in ("date", "time", "as_of", "asof", "updated")
-                ):
+                if any(tok in kl for tok in ("date", "time", "as_of", "asof", "updated")):
                     dt = FinancialParser.parse_date(v)
                     if dt is not None:
                         return dt
@@ -1040,10 +1021,7 @@ class DocumentDistiller(BaseModel):
         sample = " ".join(headers) + " " + " ".join(" ".join(r) for r in rows[:15])
         kw_hits = cls._keyword_hits(sample, keywords)
         num_cells = sum(
-            1
-            for r in rows[:20]
-            for c in r
-            if _NUM_TOKEN_RE.search(c) or c.strip().isdigit()
+            1 for r in rows[:20] for c in r if _NUM_TOKEN_RE.search(c) or c.strip().isdigit()
         )
         return kw_hits * 2.5 + min(10.0, num_cells * 0.5)
 
@@ -1056,9 +1034,7 @@ class DocumentDistiller(BaseModel):
         if not records:
             return 0.0
         sample_keys = " ".join(records[0].keys())
-        sample_vals = " ".join(
-            str(v) for r in records[:8] for v in r.values() if v is not None
-        )
+        sample_vals = " ".join(str(v) for r in records[:8] for v in r.values() if v is not None)
         kw_hits = cls._keyword_hits(f"{sample_keys} {sample_vals}", keywords)
         num_hits = len(_NUM_TOKEN_RE.findall(sample_vals))
         return kw_hits * 2.5 + min(10.0, num_hits * 0.4)

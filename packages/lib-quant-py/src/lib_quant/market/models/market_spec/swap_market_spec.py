@@ -1,10 +1,6 @@
 import re
 from typing import Any
 
-from lib_shared.core.utils.field.field import Field
-from lib_shared.core.utils.is_listlike.is_listlike import is_listlike
-from pydantic import field_validator
-
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.constants import (
     DEFAULT_SWAP_TENORS,
@@ -18,6 +14,9 @@ from lib_quant.market.models.provenance.provenance import (
     ValidationIssue,
 )
 from lib_quant.market.utils.financial_parser.financial_parser import FinancialParser
+from lib_shared.core.utils.field.field import Field
+from lib_shared.core.utils.is_listlike.is_listlike import is_listlike
+from pydantic import field_validator
 
 _NON_OIS_LABEL_RE = re.compile(
     r"term\s*sofr|average"
@@ -26,15 +25,14 @@ _NON_OIS_LABEL_RE = re.compile(
     re.IGNORECASE,
 )
 
+
 class SwapMarketSpec(BaseMarketSpec[SwapRateRecord]):
     """
     Domain specification & validator for SOFR OIS par swap rates keyed by tenor.
     """
 
     domain: MarketDomain = Field(default=MarketDomain.SWAP)
-    target_keys: list[str] = Field(
-        default_factory=lambda: [p.label for p in DEFAULT_SWAP_TENORS]
-    )
+    target_keys: list[str] = Field(default_factory=lambda: [p.label for p in DEFAULT_SWAP_TENORS])
     required_fields: tuple[str, ...] = Field(default=("rate",))
     desired_fields: tuple[str, ...] = Field(default=("rate", "as_of_date"))
     discrepancy_tolerance: float = Field(default=0.0005)

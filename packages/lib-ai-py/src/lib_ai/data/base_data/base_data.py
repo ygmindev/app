@@ -10,6 +10,7 @@ from lib_shared.core.utils.base_model.base_model import BaseModel
 
 from lib_ai.core.utils.split_indices.split_indices import split_indices
 
+
 class BaseData[TType](BaseModel, ABC):
     data: TType
 
@@ -93,9 +94,7 @@ class BaseData[TType](BaseModel, ABC):
         n_rows = len(self)
         k = n if n is not None else int(round(n_rows * frac))
         if k < 0 or (not replace and k > n_rows):
-            raise ValueError(
-                f"Cannot sample {k} rows from {n_rows} rows (replace={replace})."
-            )
+            raise ValueError(f"Cannot sample {k} rows from {n_rows} rows (replace={replace}).")
         rng = np.random.default_rng(random_seed)
         indices = rng.choice(n_rows, size=k, replace=replace)
         return self[indices]

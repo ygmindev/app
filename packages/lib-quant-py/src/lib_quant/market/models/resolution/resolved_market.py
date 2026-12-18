@@ -1,18 +1,16 @@
 from datetime import date
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 import pandas as pd
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-from pydantic import SerializeAsAny
-
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.constants import MarketDomain
 from lib_quant.market.models.market_record.base_market_record import BaseMarketRecord
 from lib_quant.market.models.observation.market_observation import MarketObservation
 from lib_quant.market.models.provenance.provenance import ValidationIssue
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
+from pydantic import SerializeAsAny
 
-TRecord = TypeVar("TRecord", bound=BaseMarketRecord)
 
 class ResolvedAlternative(BaseModel):
     """A value another source reported for the same key and field."""
@@ -26,6 +24,7 @@ class ResolvedAlternative(BaseModel):
     def describe(self) -> str:
         shown = self.value if self.value is not None else self.value_text
         return f"{self.source}={shown}@{self.as_of_date.isoformat()}"
+
 
 class ResolvedObservation(BaseModel):
     """The chosen value for one key and field, with how it was chosen."""
@@ -66,7 +65,8 @@ class ResolvedObservation(BaseModel):
             "alternatives": "; ".join(a.describe() for a in self.alternatives),
         }
 
-class ResolvedMarket(BaseModel, Generic[TRecord]):
+
+class ResolvedMarket[TRecord: BaseMarketRecord](BaseModel):
     """
     The final, decided view of a collection: one chosen value per key and field
     (`rows`), typed records built from them, and every discrepancy flagged.

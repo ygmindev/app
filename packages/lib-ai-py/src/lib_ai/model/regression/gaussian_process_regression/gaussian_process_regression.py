@@ -26,9 +26,7 @@ class GaussianProcessRegression(EstimatorRegression[GaussianProcessRegressionPar
             if params.kernel == "matern"
             else RBF(length_scale=params.length_scale)
         )
-        kernel = ConstantKernel(1.0) * base_kernel + WhiteKernel(
-            noise_level=params.noise_level
-        )
+        kernel = ConstantKernel(1.0) * base_kernel + WhiteKernel(noise_level=params.noise_level)
         return Pipeline(
             [
                 ("scaler", StandardScaler()),

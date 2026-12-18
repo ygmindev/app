@@ -48,9 +48,7 @@ class BaseTimeSeriesForecaster(BaseModel, ABC):
         if self.prediction_length <= 0:
             raise ValueError("prediction_length must be positive")
         if MEDIAN_QUANTILE not in self.quantile_levels:
-            raise ValueError(
-                f"quantile_levels must include {MEDIAN_QUANTILE} (the point forecast)"
-            )
+            raise ValueError(f"quantile_levels must include {MEDIAN_QUANTILE} (the point forecast)")
         return self
 
     @abstractmethod
@@ -80,8 +78,7 @@ class BaseTimeSeriesForecaster(BaseModel, ABC):
         first_cutoff = n_rows - n_splits * horizon
         if first_cutoff < 1:
             raise ValueError(
-                f"series has {n_rows} rows, too short for {n_splits} folds "
-                f"of horizon {horizon}"
+                f"series has {n_rows} rows, too short for {n_splits} folds of horizon {horizon}"
             )
 
         maes: list[float] = []
@@ -90,9 +87,7 @@ class BaseTimeSeriesForecaster(BaseModel, ABC):
             cutoff = first_cutoff + fold * horizon
             context = series.head(cutoff)
             actual = series.data[cutoff : cutoff + horizon][self.target_column]
-            predicted = self.forecast(context, horizon).data[
-                quantile_column(MEDIAN_QUANTILE)
-            ]
+            predicted = self.forecast(context, horizon).data[quantile_column(MEDIAN_QUANTILE)]
             diff = predicted - actual
             maes.append(float(diff.abs().mean()))
             rmses.append(math.sqrt(float((diff**2).mean())))
@@ -154,9 +149,7 @@ class BaseTimeSeriesForecaster(BaseModel, ABC):
             linewidth=1.8,
         )
 
-        other_quantiles = sorted(
-            q for q in self.quantile_levels if q != MEDIAN_QUANTILE
-        )
+        other_quantiles = sorted(q for q in self.quantile_levels if q != MEDIAN_QUANTILE)
         if len(other_quantiles) >= 2:
             lo_q, hi_q = other_quantiles[0], other_quantiles[-1]
             lo_col, hi_col = quantile_column(lo_q), quantile_column(hi_q)

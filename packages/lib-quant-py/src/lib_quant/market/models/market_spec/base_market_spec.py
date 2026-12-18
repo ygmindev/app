@@ -1,8 +1,5 @@
 import re
-from typing import Any, Generic, TypeVar
-
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
+from typing import Any
 
 from lib_quant.market.constants import (
     MarketDomain,
@@ -10,10 +7,11 @@ from lib_quant.market.constants import (
 )
 from lib_quant.market.models.market_record.base_market_record import BaseMarketRecord
 from lib_quant.market.models.provenance.provenance import FieldProvenance
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
 
-TRecord = TypeVar("TRecord", bound=BaseMarketRecord)
 
-class BaseMarketSpec(BaseModel, Generic[TRecord]):
+class BaseMarketSpec[TRecord: BaseMarketRecord](BaseModel):
     """
     Domain contract for a market data family (e.g., US Treasurys, SOFR, Swaps, FX).
 
@@ -31,7 +29,7 @@ class BaseMarketSpec(BaseModel, Generic[TRecord]):
 
     @property
     def record_cls(self) -> type[TRecord]:
-        return BaseMarketRecord
+        raise NotImplementedError
 
     @property
     def primary_field(self) -> str:
@@ -94,9 +92,7 @@ class BaseMarketSpec(BaseModel, Generic[TRecord]):
         """
         if record.as_of_date is None:
             return False
-        has_error = any(
-            issue.severity == ValidationSeverity.ERROR for issue in record.issues
-        )
+        has_error = any(issue.severity == ValidationSeverity.ERROR for issue in record.issues)
         if has_error:
             return False
         return len(record.missing_fields(self.required_fields)) == 0

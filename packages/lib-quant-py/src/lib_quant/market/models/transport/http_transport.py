@@ -1,14 +1,13 @@
 import time
 
 import httpx
+from lib_quant.market.constants import PayloadFormat, TransportStatus
+from lib_quant.market.models.semantic_block.semantic_block import RawPayload
+from lib_quant.market.models.transport.base_transport import BaseTransport
 from lib_shared.core.utils.field.field import Field
 from lib_shared.http.utils.constants import HttpMethod
 from lib_shared.http.utils.http_client.http_client import HttpClient
 from lib_shared.http.utils.http_response.constants import HttpStatusCode
-
-from lib_quant.market.constants import PayloadFormat, TransportStatus
-from lib_quant.market.models.semantic_block.semantic_block import RawPayload
-from lib_quant.market.models.transport.base_transport import BaseTransport
 
 _BLOCKED_STATUSES: frozenset[int] = frozenset(
     {
@@ -39,17 +38,20 @@ class HttpTransport(BaseTransport):
     max_retries: int = Field(default=2)
     backoff_seconds: float = Field(default=0.5)
     http_transport: httpx.AsyncBaseTransport | None = Field(default=None)
+    _client: HttpClient | None = Field(is_private=True, default=None)
 
     @property
     def client(self) -> HttpClient:
-        return HttpClient(
-            headers=self.default_headers,
-            timeout=self.timeout_seconds,
-            follow_redirects=True,
-            max_retries=self.max_retries,
-            backoff_seconds=self.backoff_seconds,
-            transport=self.http_transport,
-        )
+        if self._client is None:
+            self._client = HttpClient(
+                headers=self.default_headers,
+                timeout=self.timeout_seconds,
+                follow_redirects=True,
+                max_retries=self.max_retries,
+                backoff_seconds=self.backoff_seconds,
+                transport=self.http_transport,
+            )
+        return self._client
 
     async def fetch(
         self,

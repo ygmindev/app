@@ -1,20 +1,19 @@
-from typing import AsyncIterable, TypeVar
+from collections.abc import AsyncIterator
 
 from lib_model.chat.message.constants import MessageRole
 from lib_shared.core.utils.field.field import Field
 
 from lib_ai.agent.utils.agent.agent import Agent
-from lib_ai.agent.utils.agent_state import AgentState
+from lib_ai.agent.utils.agent_state.agent_state import AgentState
 from lib_ai.agent.utils.ai_message.ai_message import AIMessage
-from lib_ai.graph.utils.graph_node import GraphNode
+from lib_ai.graph.utils.graph_node.graph_node import GraphNode
 from lib_ai.graph.utils.stream_event.constants import StreamEventType
 from lib_ai.graph.utils.stream_event.stream_event import StreamEvent
 
-TState = TypeVar("TState", bound=AgentState)
 
-class AgentNode(
-    GraphNode,
-):
+class AgentNode[TState: AgentState](GraphNode[TState]):
+    """Runs `agent` as a graph step, returning only the messages it added."""
+
     agent: Agent = Field()
     prompt: str | None = Field(default=None)
 
@@ -24,25 +23,22 @@ class AgentNode(
     ) -> TState:
         if not self.prompt:
             return params
-        extra = AIMessage(role=MessageRole.USER, text=self.prompt)
-        return params.clone(messages=list(params.messages) + [extra])
+        prompt = AIMessage(role=MessageRole.USER, text=self.prompt)
+        return params.clone(messages=[*params.messages, prompt])
 
     async def run(
         self,
         params: TState,
     ) -> TState:
-        inner = self._inner_state(params)
-        result = await self.agent.run(inner)
-        new_messages = list(result.messages[len(params.messages) :])
-        return params.clone(messages=new_messages)
+        result = await self.agent.run(self._inner_state(params))
+        return params.clone(messages=result.messages[len(params.messages) :])
 
     async def stream(
         self,
         params: TState,
-    ) -> AsyncIterable[TState | StreamEvent]:
-        inner = self._inner_state(params)
+    ) -> AsyncIterator[TState | StreamEvent]:
         new_messages: list[AIMessage] = []
-        async for chunk in self.agent.graph.stream(inner):
+        async for chunk in self.agent.graph.stream(self._inner_state(params)):
             if isinstance(chunk, StreamEvent) and chunk.type == StreamEventType.DELTA:
                 yield chunk
             elif isinstance(chunk, AgentState) and chunk.messages:

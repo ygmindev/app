@@ -10,6 +10,14 @@ export const bundleConfig = configBase.extend(() => {
     taskConfig.params();
 
   return {
+    aliases: filterNil([
+      process.env.NODE_ENV !== 'production' && { from: /^graphql$/, to: 'graphql/index.js' },
+      process.env.NODE_ENV !== 'production' && {
+        from: /^graphql-type-json$/,
+        to: 'graphql-type-json/lib/index.js',
+      },
+    ]),
+
     barrelFiles: [
       [
         fromGlobs([fromPackages(`*/src/**/*/*${taskExtension}`)], { isAbsolute: true }),
@@ -34,6 +42,6 @@ export const bundleConfig = configBase.extend(() => {
       })),
     ],
 
-    transpilePatterns: filterNil([process.env.NODE_ENV !== 'production' && /graphql/]),
+    transpilePatterns: [],
   };
 });

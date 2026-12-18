@@ -4,10 +4,6 @@ from typing import Any
 
 from lib_ai.data.table_data import TableData
 from lib_model.market.market_data_point.market_data_point import MarketDataPoint
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-from lib_shared.database.utils.database.database import Database
-
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.constants import MarketDomain, MarketSourceName
 from lib_quant.market.models.market_spec.base_market_spec import BaseMarketSpec
@@ -22,8 +18,11 @@ from lib_quant.market.models.resolution.market_resolver import (
     ResolutionPolicy,
 )
 from lib_quant.market.models.resolution.resolved_market import ResolvedMarket
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
+from lib_shared.database.utils.database.database import Database
 
-SPEC_BY_DOMAIN: dict[MarketDomain, type[BaseMarketSpec]] = {
+SPEC_BY_DOMAIN: dict[MarketDomain, type[TreasuryMarketSpec | SofrMarketSpec | SwapMarketSpec]] = {
     MarketDomain.TREASURY: TreasuryMarketSpec,
     MarketDomain.SOFR: SofrMarketSpec,
     MarketDomain.SWAP: SwapMarketSpec,
@@ -75,11 +74,10 @@ class MarketDataLoader(BaseModel):
             newest = await self.database.find(
                 query, MarketDataPoint, limit=1, sort=[("as_of_date", -1)]
             )
-            if newest.result:
-                oldest_kept = newest.result[0].as_of_date - timedelta(
-                    days=self.max_age_days
-                )
-                query["as_of_date"] = {"$gte": oldest_kept}
+            if not newest.result:
+                return self._resolver(spec).resolve([])
+            oldest_kept = newest.result[0].as_of_date - timedelta(days=self.max_age_days)
+            query["as_of_date"] = {"$gte": oldest_kept}
         points = (await self.database.find(query, MarketDataPoint)).result
         return self._resolver(spec).resolve(self._observations(points, sources))
 
@@ -132,9 +130,7 @@ class MarketDataLoader(BaseModel):
         points = (await self.database.find(query, MarketDataPoint)).result
         return self._table(spec, fields, sources, points)
 
-    def _spec(
-        self, domain: MarketDomain, keys: Sequence[str | Period] | None
-    ) -> BaseMarketSpec:
+    def _spec(self, domain: MarketDomain, keys: Sequence[str | Period] | None) -> BaseMarketSpec:
         spec_cls = SPEC_BY_DOMAIN[MarketDomain(domain)]
         if keys is None:
             return spec_cls()
@@ -156,9 +152,7 @@ class MarketDataLoader(BaseModel):
         stored = MarketDataLoader._stored_fields(spec)
         unknown = [f for f in fields if f not in stored]
         if not fields or unknown:
-            raise ValueError(
-                f"fields must be among {stored} for {spec.domain}; got {list(fields)}"
-            )
+            raise ValueError(f"fields must be among {stored} for {spec.domain}; got {list(fields)}")
         return list(fields)
 
     @staticmethod
@@ -217,9 +211,7 @@ class MarketDataLoader(BaseModel):
         return TableData.from_dict(columns)
 
     @staticmethod
-    def _observations(
-        points: list[MarketDataPoint], sources: list[str]
-    ) -> list[MarketObservation]:
+    def _observations(points: list[MarketDataPoint], sources: list[str]) -> list[MarketObservation]:
         rank = {source: position for position, source in enumerate(sources, 1)}
         return [
             MarketObservation(

@@ -13,9 +13,7 @@ from lib_ai.core.utils.get_tensor_type import get_tensor_type
 from lib_ai.data.base_data.base_data import BaseData
 from lib_ai.data.matrix_data.constants import MatrixDataType
 
-type MatrixDataKeyModel = (
-    int | slice | Sequence[int] | Sequence[bool] | np.ndarray | torch.Tensor
-)
+type MatrixDataKeyModel = int | slice | Sequence[int] | Sequence[bool] | np.ndarray | torch.Tensor
 
 
 class _MatrixData(BaseData[torch.Tensor | np.ndarray]):
@@ -33,9 +31,7 @@ class _MatrixData(BaseData[torch.Tensor | np.ndarray]):
             n_rows = len(self)
             idx = key + n_rows if key < 0 else key
             if idx < 0 or idx >= n_rows:
-                raise IndexError(
-                    f"Index {key} is out of bounds for axis 0 with size {n_rows}"
-                )
+                raise IndexError(f"Index {key} is out of bounds for axis 0 with size {n_rows}")
             return self._wrap(self.data[idx : idx + 1])
 
         if isinstance(key, slice):
@@ -199,8 +195,7 @@ class _MatrixData(BaseData[torch.Tensor | np.ndarray]):
             data = np.load(path)
             return cls.model_construct(data=data)
         raise ValueError(
-            f"Unsupported extension '{suffix}' for MatrixData.load; "
-            "use '.pt', '.pth', or '.npy'."
+            f"Unsupported extension '{suffix}' for MatrixData.load; use '.pt', '.pth', or '.npy'."
         )
 
 

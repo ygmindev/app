@@ -2,11 +2,10 @@ import importlib
 import time
 from typing import Any
 
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.market.constants import PayloadFormat, TransportStatus
 from lib_quant.market.models.semantic_block.semantic_block import RawPayload
 from lib_quant.market.models.transport.base_transport import BaseTransport
+from lib_shared.core.utils.field.field import Field
 
 
 class BrowserTransport(BaseTransport):
@@ -60,9 +59,7 @@ class BrowserTransport(BaseTransport):
                     context = await browser.new_context(
                         user_agent=merged_headers.get("User-Agent"),
                         extra_http_headers={
-                            k: v
-                            for k, v in merged_headers.items()
-                            if k.lower() != "user-agent"
+                            k: v for k, v in merged_headers.items() if k.lower() != "user-agent"
                         },
                     )
                     page = await context.new_page()
@@ -84,9 +81,7 @@ class BrowserTransport(BaseTransport):
                         else TransportStatus.BLOCKED,
                         http_status=http_status,
                         content_type="text/html",
-                        detected_format=self.sniff_format(
-                            html, "text/html", format_hint
-                        ),
+                        detected_format=self.sniff_format(html, "text/html", format_hint),
                         text=html,
                         latency_ms=latency_ms,
                     )
