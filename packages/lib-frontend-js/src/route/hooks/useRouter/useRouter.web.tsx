@@ -1,7 +1,7 @@
 import { useRouter as useRouterBase } from '@lib/frontend/route/hooks/useRouter/useRouter.base';
 import { type UseRouterModel } from '@lib/frontend/route/hooks/useRouter/useRouter.models';
 import { useUrl } from '@lib/frontend/route/hooks/useUrl/useUrl';
-import { type LocationModel, type LocationParamsModel } from '@lib/frontend/route/route.models';
+import { type LocationModel } from '@lib/frontend/route/route.models';
 
 const setHash = (hash?: string): void => {
   const { pathname, search } = window.location;
@@ -20,27 +20,18 @@ export const useRouter = <TType extends unknown>(): UseRouterModel<TType> => {
     ...router,
 
     push: <TTypeNext = undefined,>({ params, pathname }: LocationModel<TTypeNext>) => {
-      pathname.startsWith('#') && setHash(pathname);
+      pathname.startsWith('#') ? setHash(pathname) : push(pathname);
       router.push({ params, pathname });
-      !pathname.startsWith('#') && push(pathname);
     },
 
     replace: <TTypeNext = undefined,>({ params, pathname }: LocationModel<TTypeNext>) => {
-      const isHash = pathname.startsWith('#');
-      const clearHash =
-        !isHash &&
-        params != null &&
-        'hash' in params &&
-        (params as LocationParamsModel).hash == null;
-      if (isHash) {
+      if (pathname.startsWith('#')) {
         setHash(pathname);
-      } else if (clearHash) {
+      } else {
         setHash(undefined);
+        pathname && replace(pathname);
       }
       router.replace({ params, pathname });
-      if (!isHash && !clearHash) {
-        replace(pathname);
-      }
     },
   };
 };

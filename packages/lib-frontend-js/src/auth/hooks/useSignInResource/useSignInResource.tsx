@@ -43,6 +43,7 @@ export const useSignInResource = (): UseSignInResourceModel => {
       const { token, user } = signIn;
       user && currentUserSet(user);
       token && (await signInWithToken(token));
+      user?._id && authStatusSet(AUTH_STATUS.AUTHENTICATED);
       await sleep();
     } else {
       throw new UnauthorizedError();

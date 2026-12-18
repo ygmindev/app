@@ -68,6 +68,15 @@ export const _useRouter = <TType extends unknown>(): _UseRouterModel<TType> => {
     return isExact ? isMatch : isMatch || (current?.startsWith(pathname ?? '') ?? false);
   };
 
+  const navigateHash = (pathname: string, params?: Record<string, unknown>): void => {
+    void waitFor({ condition: () => navigationRef.isReady() }).then(() => {
+      const [rootName, nestedPayload] = getNestedPathname(pathname, params) as [string, object];
+      (
+        navigationRef.current as unknown as { navigate(name: string, params: object): void }
+      )?.navigate(rootName, nestedPayload);
+    });
+  };
+
   return {
     back: () => {
       if (navigation.canGoBack()) {
@@ -93,45 +102,37 @@ export const _useRouter = <TType extends unknown>(): _UseRouterModel<TType> => {
     },
 
     push: <TTypeNext,>({ params, pathname }: LocationModel<TTypeNext>) => {
+      if (pathname.startsWith('#')) {
+        navigateHash(pathname, params as Record<string, unknown>);
+        return;
+      }
       void waitFor({ condition: () => navigationRef.isReady() }).then(() => {
         const [rootName, nestedPayload] = getNestedPathname(pathname, params) as [string, object];
-        if (pathname.startsWith('#')) {
-          (
-            navigationRef.current as unknown as { navigate(name: string, params: object): void }
-          )?.navigate(rootName, nestedPayload);
-          return;
-        }
         navigationRef.current?.dispatch(StackActions.push(rootName, nestedPayload));
       });
     },
 
     replace: <TTypeNext,>({ params, pathname }: LocationModel<TTypeNext>) => {
-      const nextParams = params as LocationParamsModel | undefined;
+      if (pathname.startsWith('#')) {
+        navigateHash(pathname, params as Record<string, unknown>);
+        return;
+      }
 
-      const isClearHash =
-        !pathname.startsWith('#') &&
-        nextParams != null &&
-        'hash' in nextParams &&
-        nextParams.hash == null;
+      const state = navigation.getState();
+      const current = state?.routes[state.index ?? 0];
+      const currentParams = (current?.params ?? {}) as LocationParamsModel;
+      if (current && 'hash' in currentParams) {
+        const { hash: _hash, ...rest } = currentParams;
+        navigation.dispatch(CommonActions.replaceParams(rest));
+      }
 
-      if (isClearHash) {
-        const state = navigation.getState();
-        const current = state?.routes[state.index ?? 0];
-        if (current) {
-          const { hash: _hash, ...rest } = (current.params ?? {}) as LocationParamsModel;
-          navigation.dispatch(CommonActions.replaceParams(rest));
-          return;
-        }
+      if (current && trimPathname(pathname || '/') === trimPathname(current.name || '/')) {
+        return;
       }
 
       void waitFor({ condition: () => navigationRef.isReady() }).then(() => {
-        const [rootName, nestedPayload] = getNestedPathname(pathname, params) as [string, object];
-        if (pathname.startsWith('#')) {
-          (
-            navigationRef.current as unknown as { navigate(name: string, params: object): void }
-          )?.navigate(rootName, nestedPayload);
-          return;
-        }
+        const { hash: _hash, ...rest } = (params ?? {}) as LocationParamsModel;
+        const [rootName, nestedPayload] = getNestedPathname(pathname, rest) as [string, object];
         navigationRef.current?.dispatch(StackActions.replace(rootName, nestedPayload));
       });
     },

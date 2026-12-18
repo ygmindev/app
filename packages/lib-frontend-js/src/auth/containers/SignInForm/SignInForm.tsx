@@ -25,6 +25,8 @@ export const SignInForm: LFCModel<SignInFormPropsModel> = ({
   const { signIn, usernameUpdate } = useSignInResource();
   const { location } = useRouter();
 
+  const redirect = location.params?.redirect ?? { pathname: '' };
+
   const handleSubmit = async (form: SignInInputModel): Promise<void> => {
     await (mode === FORM_MODE.NEW ? signIn(form) : usernameUpdate(form));
   };
@@ -42,14 +44,14 @@ export const SignInForm: LFCModel<SignInFormPropsModel> = ({
           : undefined
       }
       onSubmit={handleSubmit}
-      redirect={location.params?.redirect ?? { pathname: '' }}
+      redirect={redirect}
       steps={[
         {
           element: (
             <UsernameForm
               method={method}
               mode={mode}
-              redirect={location.params?.redirect ?? { pathname: '' }}
+              redirect={redirect}
             />
           ),
           id: 'username',
