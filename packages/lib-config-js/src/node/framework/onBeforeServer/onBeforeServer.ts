@@ -45,6 +45,7 @@ export const onBeforeServer = ({
       const queryClient = new QueryClient();
       const store = new Store<RootStateModel, RootReducersModel>({
         cookies: context?.[STATE]?.cookies,
+        isPersist: false,
         reducers: ROOT_REDUCERS,
       });
       const initialState = await store.getStatePersisted();

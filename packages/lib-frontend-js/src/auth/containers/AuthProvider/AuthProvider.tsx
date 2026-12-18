@@ -2,8 +2,14 @@ import { type AuthProviderPropsModel } from '@lib/frontend/auth/containers/AuthP
 import { useAuth } from '@lib/frontend/auth/hooks/useAuth/useAuth';
 import { useSignInResource } from '@lib/frontend/auth/hooks/useSignInResource/useSignInResource';
 import { AUTH_STATUS } from '@lib/frontend/auth/stores/authStore/authStore.constants';
+import { Loading } from '@lib/frontend/core/components/Loading/Loading';
+import { Wrapper } from '@lib/frontend/core/components/Wrapper/Wrapper';
 import { type FCModel } from '@lib/frontend/core/core.models';
 import { useStore } from '@lib/frontend/state/hooks/useStore/useStore';
+import {
+  FLEX_ALIGN,
+  FLEX_JUSTIFY,
+} from '@lib/frontend/style/utils/styler/flexStyler/flexStyler.constants';
 import { useUserResource } from '@lib/frontend/user/hooks/useUserResource/useUserResource';
 import { type UserModel } from '@lib/model/user/User/User.models';
 
@@ -24,5 +30,16 @@ export const AuthProvider: FCModel<AuthProviderPropsModel> = ({ children }) => {
     onTokenRefresh: async (token) => authTokenSet({ access: token }),
   });
 
-  return <>{authStatus !== AUTH_STATUS.UNKNOWN && children}</>;
+  if (authStatus === AUTH_STATUS.UNKNOWN) {
+    return (
+      <Wrapper
+        align={FLEX_ALIGN.CENTER}
+        flex
+        justify={FLEX_JUSTIFY.CENTER}>
+        <Loading />
+      </Wrapper>
+    );
+  }
+
+  return <>{children}</>;
 };

@@ -13,7 +13,7 @@ export const Protectable: FCModel<ProtectablePropsModel> = ({ children }) => {
   return !isOffline && authStatus === AUTH_STATUS.UNAUTHENTICATED ? (
     <Redirect
       params={{ redirect: location }}
-      pathname={SIGN_IN}
+      pathname={`#${SIGN_IN}`}
     />
   ) : (
     <>{authStatus !== AUTH_STATUS.UNKNOWN && children}</>

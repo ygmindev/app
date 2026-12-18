@@ -137,7 +137,12 @@ export class _Store<
   protected persistor: Persistor;
   protected persistors: { [TKey in StringKeyModel<TType>]?: PersistConfig<TType[TKey]> };
 
-  constructor({ cookies, initialState, reducers }: _StoreParamsModel<TType, TReducers>) {
+  constructor({
+    cookies,
+    initialState,
+    isPersist = true,
+    reducers,
+  }: _StoreParamsModel<TType, TReducers>) {
     const storage = new Storage({ cookies });
     const {
       actions: actionsF,
@@ -289,7 +294,7 @@ export class _Store<
       preloadedState: initialState as TType,
       reducer: reducersF,
     });
-    this.persistor = persistStore(this._store);
+    this.persistor = isPersist ? persistStore(this._store) : (undefined as never);
 
     void this.getStatePersisted().then((persistedState) => {
       this.persistedState = persistedState;

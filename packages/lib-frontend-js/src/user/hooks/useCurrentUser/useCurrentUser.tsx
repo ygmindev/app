@@ -14,7 +14,7 @@ export const useCurrentUser = (
   const { replace } = useRouter();
   useEffect(() => {
     if (isProtected && currentUser === null) {
-      void replace({ pathname: SIGN_IN });
+      void replace({ pathname: `#${SIGN_IN}` });
     }
   }, [isProtected, currentUser]);
 

@@ -15,7 +15,9 @@ export const Redirect = <TType extends unknown>({
   const { replace } = useRouter();
   const context = useContext(RootContext);
 
-  context[ROUTE] && (context[ROUTE].redirectTo = trimPathname(pathname));
+  if (!pathname.startsWith('#')) {
+    context[ROUTE] && (context[ROUTE].redirectTo = trimPathname(pathname));
+  }
 
   useEffect(() => {
     void replace<TType>({ params, pathname });

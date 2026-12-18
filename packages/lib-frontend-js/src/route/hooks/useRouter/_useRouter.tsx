@@ -107,7 +107,14 @@ export const _useRouter = <TType extends unknown>(): _UseRouterModel<TType> => {
 
     replace: <TTypeNext,>({ params, pathname }: LocationModel<TTypeNext>) => {
       const nextParams = params as LocationParamsModel | undefined;
-      if (nextParams?.hash == null) {
+
+      const isClearHash =
+        !pathname.startsWith('#') &&
+        nextParams != null &&
+        'hash' in nextParams &&
+        nextParams.hash == null;
+
+      if (isClearHash) {
         const state = navigation.getState();
         const current = state?.routes[state.index ?? 0];
         if (current) {

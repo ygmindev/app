@@ -18,6 +18,7 @@ export type _StoreParamsModel<
 > = {
   cookies?: CookiesModel;
   initialState?: NestedDefaultStateModel<TType>;
+  isPersist?: boolean;
   reducers?: NestedReducerModel<TType, TReducers>;
 };
 
