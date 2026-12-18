@@ -27,6 +27,7 @@ import { pick } from '@lib/shared/core/utils/pick/pick';
 import { FORM_MODE } from '@lib/shared/data/data.constants';
 import { type HttpError } from '@lib/shared/http/errors/HttpError/HttpError';
 import { HTTP_STATUS_CODE } from '@lib/shared/http/http.constants';
+import { USER } from '@lib/shared/user/user.constants';
 import { useMemo } from 'react';
 
 export const UsernameForm: LFCModel<UsernameFormPropsModel> = ({
@@ -39,7 +40,7 @@ export const UsernameForm: LFCModel<UsernameFormPropsModel> = ({
   redirect,
   ...props
 }) => {
-  const { t } = useTranslation([AUTH]);
+  const { t } = useTranslation([AUTH, USER, 'external']);
   const { wrapperProps } = useLayoutStyles({ props });
   const { create } = useOtpResource();
   const { valueControlled, valueControlledSet } = useValueControlled<SIGN_IN_METHOD>({
@@ -73,7 +74,7 @@ export const UsernameForm: LFCModel<UsernameFormPropsModel> = ({
                 autoComplete="email"
                 icon="email"
                 isAutoFocus
-                label={t('user:email')}
+                label="user:email"
               />
             ),
             icon: 'email',
