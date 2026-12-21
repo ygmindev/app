@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from pydantic import model_validator
@@ -89,8 +89,8 @@ class BaseTimeSeriesForecaster(BaseModel, ABC):
             actual = series.data[cutoff : cutoff + horizon][self.target_column]
             predicted = self.forecast(context, horizon).data[quantile_column(MEDIAN_QUANTILE)]
             diff = predicted - actual
-            maes.append(float(diff.abs().mean()))
-            rmses.append(math.sqrt(float((diff**2).mean())))
+            maes.append(float(cast(float, diff.abs().mean())))
+            rmses.append(math.sqrt(float(cast(float, (diff**2).mean()))))
 
         return BacktestResult(
             mae=maes,

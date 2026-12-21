@@ -15,6 +15,6 @@ class Tranche(Credit):
 
     def accrued_interest(
         self,
-        as_of_date: datetime.date,
-    ) -> None:
+        settlement_date: datetime.date | None = None,
+    ) -> float:
         raise NotImplementedError

@@ -3,10 +3,6 @@ import polars as pl
 from lib_ai.data.table_data.table_data import TableData
 from lib_ai.transform.utils.transformer.transformable.transformable import Transformable
 
-from .min_max_scaler_transformer_models import (
-    MinMaxScalerTransformerModel,
-)
-
 
 class _MinMaxScalerTransformer(Transformable[TableData, None]):
     def transform(
@@ -19,7 +15,4 @@ class _MinMaxScalerTransformer(Transformable[TableData, None]):
         return data
 
 
-class MinMaxScalerTransformer(
-    _MinMaxScalerTransformer,
-    MinMaxScalerTransformerModel,
-): ...
+class MinMaxScalerTransformer(_MinMaxScalerTransformer): ...

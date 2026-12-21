@@ -1,79 +1,48 @@
-from typing import Any, Self, Sequence
+from typing import Sequence
 
 import polars as pl
 from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.private_field.private_field import PrivateField
-from sklearn.base import BaseEstimator, TransformerMixin
-from sklearn.compose import ColumnTransformer
+from pydantic import InstanceOf
 
 from lib_ai.data.table_data.table_data import TableData
 from lib_ai.transform.utils.transformer.transformable.transformable import Transformable
 
+# InstanceOf keeps the transformer object itself; a parametrized annotation would make pydantic
+# copy it into the base class and drop the subclass's transform().
 type TableTransformer = tuple[
     Sequence[str],
-    Transformable[TableData, Any],
+    InstanceOf[Transformable],
 ]
 
 
-class _Transformer(
-    TransformerMixin,
-    BaseEstimator,
-    BaseModel,
-):
-    transformer: Transformable[TableData, Any]
-    _columns: list[str] = PrivateField(default_factory=list)
-
-    def fit(
-        self,
-        x: pl.DataFrame,
-        _y=None,
-    ) -> Self:
-        data = TableData(data=x)
-        if self.transformer.fit:
-            self.transformer.fit(data)
-        return self
-
-    def transform(
-        self,
-        x: pl.DataFrame,
-    ) -> pl.DataFrame:
-        data = TableData(data=x)
-        data = self.transformer.transform(data)
-        self._columns = data.columns
-        return data.to_dataframe()
-
-    def get_feature_names_out(self) -> Sequence[str]:
-        return self._columns
-
-
 class TablePipeline(BaseModel):
+    """
+    Applies each transformer to its own columns. Columns not claimed by any transformer
+    pass through unchanged, after the transformed columns (same layout as sklearn's
+    ColumnTransformer with remainder="passthrough").
+    """
+
     transformers: list[TableTransformer]
-
-    _transformer: ColumnTransformer = PrivateField()
-
-    def post_init(
-        self,
-    ) -> None:
-        self._transformer = ColumnTransformer(
-            list(
-                (" ".join(columns), _Transformer(transformer=transformer), columns)
-                for (columns, transformer) in self.transformers
-            ),
-            remainder="passthrough",
-            verbose_feature_names_out=False,
-        )
-        self._transformer.set_output(transform="polars")
 
     def fit(
         self,
         data: TableData,
         params: None = None,
     ) -> None:
-        self._transformer.fit(data.to_dataframe().to_pandas())
+        df = data.to_dataframe()
+        for columns, transformer in self.transformers:
+            transformer.fit(TableData(data=df.select(list(columns))))
 
     def transform(
         self,
         data: TableData,
         params: None = None,
     ) -> TableData:
-        return TableData(data=self._transformer.transform(data.to_dataframe().to_pandas()))
+        df = data.to_dataframe()
+        parts = [
+            transformer.transform(TableData(data=df.select(list(columns)))).to_dataframe()
+            for columns, transformer in self.transformers
+        ]
+        covered = {column for columns, _ in self.transformers for column in columns}
+        remainder = df.select([column for column in df.columns if column not in covered])
+        return TableData(data=pl.concat([*parts, remainder], how="horizontal"))

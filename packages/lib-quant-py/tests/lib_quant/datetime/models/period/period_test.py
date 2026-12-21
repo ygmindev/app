@@ -1,7 +1,6 @@
 import pytest
-from pydantic import ValidationError
-
 from lib_quant.datetime.models.period.period import Period
+from pydantic import ValidationError
 
 
 def test_equality_hashing_and_immutability() -> None:
@@ -14,7 +13,7 @@ def test_equality_hashing_and_immutability() -> None:
     assert hash(Period(years=1)) == hash(Period(months=12))
 
     with pytest.raises(ValidationError):
-        Period(months=3).months = 6
+        Period(months=3).months = 6  # ty: ignore[invalid-assignment]
 
 
 @pytest.mark.parametrize(

@@ -12,7 +12,7 @@ from lib_ai.data.time_series_data.time_series_data_fixtures import (
 
 
 def test_validation_and_sorting() -> None:
-    unsorted = TimeSeriesData.from_dict(
+    unsorted = TimeSeriesData.from_time_dict(
         {
             "date": [date(2025, 1, 3), date(2025, 1, 1), date(2025, 1, 2)],
             "price": [30.0, 10.0, 20.0],
@@ -25,7 +25,7 @@ def test_validation_and_sorting() -> None:
     assert unsorted.value_columns == ["price"]
 
     with pytest.raises(ValueError, match="time_column"):
-        TimeSeriesData.from_dict({"x": [1, 2]}, time_column="date")
+        TimeSeriesData.from_time_dict({"x": [1, 2]}, time_column="date")
 
 
 def test_inherited_operations_preserve_metadata() -> None:
@@ -86,7 +86,7 @@ def test_between_lag_diff_rolling_fill_resample() -> None:
     rolled = TIME_SERIES_DATA_FIXTURE_1.rolling(window_size=2, agg="mean", columns=["price"])
     assert rolled[1, "price_roll_mean_2"] == 101.0
 
-    with_null = TimeSeriesData.from_dict(
+    with_null = TimeSeriesData.from_time_dict(
         {
             "date": [date(2025, 1, 1), date(2025, 1, 2), date(2025, 1, 3)],
             "price": [10.0, None, 30.0],
@@ -121,7 +121,7 @@ def test_to_matrix_and_to_windows() -> None:
 
 
 def test_panel_time_series() -> None:
-    panel = TimeSeriesData.from_dict(
+    panel = TimeSeriesData.from_time_dict(
         {
             "symbol": ["AAPL", "AAPL", "AAPL", "AAPL", "MSFT", "MSFT", "MSFT", "MSFT"],
             "date": [

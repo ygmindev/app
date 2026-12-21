@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Self, Sequence, overload
+from typing import Any, Self, Sequence
 
 import numpy as np
 import torch
@@ -17,12 +17,6 @@ type MatrixDataKeyModel = int | slice | Sequence[int] | Sequence[bool] | np.ndar
 
 
 class _MatrixData(BaseData[torch.Tensor | np.ndarray]):
-    @overload
-    def __getitem__(
-        self,
-        key: MatrixDataKeyModel,
-    ) -> Self: ...
-
     def __getitem__(
         self,
         key: MatrixDataKeyModel,

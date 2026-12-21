@@ -36,17 +36,13 @@ class Entity(_Entity):
 
     @_id.setter
     def _id(self, value: Any) -> None:
-        self.id = (
-            PydanticObjectId(value)
-            if not isinstance(value, PydanticObjectId)
-            else value
-        )
+        self.id = PydanticObjectId(value) if not isinstance(value, PydanticObjectId) else value
 
     @classmethod
     def _field_target(
         cls,
         name: str,
-    ) -> tuple[type | None, bool]:
+    ) -> tuple[type["Entity"] | None, bool]:
         for c in cls.__mro__:
             fields = getattr(c, "model_fields", None)
             if not fields:
@@ -117,11 +113,13 @@ class Entity(_Entity):
         self,
         mode: ExportMode = ExportMode.JSON,
         exclude: set[str] | None = None,
+        exclude_none: bool = False,
     ) -> dict[str, Any]:
         relations = self._relations()
         data = super().to_dict(
             mode=mode,
             exclude=(exclude or set()) | set(name for name, _, _ in relations),
+            exclude_none=exclude_none,
         )
         for name, target_cls, is_list in relations:
             value = getattr(self, name, None)
@@ -132,13 +130,10 @@ class Entity(_Entity):
             if mode == ExportMode.PYTHON:
                 if is_list:
                     data[name] = [
-                        self._ensure_entity(self._relation_id(v), target_cls)
-                        for v in value
+                        self._ensure_entity(self._relation_id(v), target_cls) for v in value
                     ]
                 else:
-                    data[name] = self._ensure_entity(
-                        self._relation_id(value), target_cls
-                    )
+                    data[name] = self._ensure_entity(self._relation_id(value), target_cls)
             else:
                 if is_list:
                     data[name] = [str(self._relation_id(v)) for v in value]

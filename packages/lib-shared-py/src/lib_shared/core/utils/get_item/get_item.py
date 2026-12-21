@@ -1,4 +1,4 @@
-from typing import Any, TypeVar
+from typing import Any, Sequence, TypeVar
 
 import pydash as _
 
@@ -7,7 +7,7 @@ TType = TypeVar("TType")
 
 def _get_item(
     params: Any,
-    path: str,
+    path: str | Sequence[str],
     default: Any | None = None,
     cast: type[Any] | None = None,
 ) -> Any:

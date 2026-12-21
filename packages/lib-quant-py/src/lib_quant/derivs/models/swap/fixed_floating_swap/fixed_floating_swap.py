@@ -4,5 +4,5 @@ from lib_quant.derivs.models.swap.swap import Swap
 
 
 class FixedFloatingSwap(Swap):
-    pay_leg: FixedLeg
-    receive_leg: FloatingLeg
+    pay_leg: FixedLeg  # ty: ignore[incompatible-mutable-override]
+    receive_leg: FloatingLeg  # ty: ignore[incompatible-mutable-override]

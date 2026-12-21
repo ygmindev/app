@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import abstractmethod
-from typing import Any
+from typing import Any, cast
 
 import pandas as pd
 import polars as pl
@@ -77,7 +77,7 @@ class StatsForecaster(BaseTimeSeriesForecaster):
         levels = _prediction_interval_levels(self.quantile_levels)
         predicted = sf.forecast(df=frame, h=horizon, level=levels or None)
 
-        pl_pred = pl.from_pandas(predicted)
+        pl_pred = pl.from_pandas(cast(pd.DataFrame, predicted))
         select_exprs: list[pl.Expr] = [
             pl.col("unique_id").alias(SERIES_ID_COLUMN),
             pl.col("ds").alias(time_column),

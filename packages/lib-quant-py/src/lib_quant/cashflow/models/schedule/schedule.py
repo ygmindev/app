@@ -1,15 +1,15 @@
 import datetime
 from typing import Any, cast
 
-import QuantLib as ql
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-from lib_shared.core.utils.private_field.private_field import PrivateField
-
+import QuantLib
+import QuantLib as ql  # noqa: N813
 from lib_quant.app.models.quant_settings.quant_settings import QuantSettings
 from lib_quant.datetime.constants import Direction
 from lib_quant.datetime.models.calendar.calendar import Calendar
 from lib_quant.datetime.models.period.period import Period
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
+from lib_shared.core.utils.private_field.private_field import PrivateField
 
 
 class Schedule(BaseModel):
@@ -21,7 +21,7 @@ class Schedule(BaseModel):
     direction: Direction = Direction.BACKWARD
     calendar: Calendar = Field(default_factory=lambda: QuantSettings.get().calendar)
 
-    _schedule: "ql.Schedule" = PrivateField()
+    _schedule: "QuantLib.Schedule" = PrivateField()
 
     def model_post_init(self, __context: Any) -> None:
         bdc = self.calendar.business_day_convention.ql

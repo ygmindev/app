@@ -167,7 +167,7 @@ class _Database(BaseModel):
         result = await result.to_list()
         return FindResultModel(result=result)
 
-    async def update[TType: DatabaseEntity](
+    async def update_entity[TType: DatabaseEntity](
         self,
         data: TType,
         update: dict,
@@ -226,7 +226,7 @@ class _Database(BaseModel):
                 success=True,
             )
         if strategy == UpsertStrategy.UPDATE:
-            result = await self.update(
+            result = await self.update_entity(
                 data=data,
                 update=update,
             )

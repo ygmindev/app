@@ -1,21 +1,21 @@
 from typing import Any
 
-import QuantLib as ql
-from lib_shared.core.utils.private_field.private_field import PrivateField
-
+import QuantLib
+import QuantLib as ql  # noqa: N813
 from lib_quant.curve.models.bootstrappable_curve.bootstrappable_curve import (
     BootstrappableCurve,
 )
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.rates.models.benchmark.benchmark import Benchmark
+from lib_shared.core.utils.private_field.private_field import PrivateField
 
 
 class DailySofr(Benchmark):
-    tenor: Period = Period(days=1)
-    currency: str = "USD"
+    tenor: Period = Period(days=1)  # ty: ignore[incompatible-mutable-override]
+    currency: str = "USD"  # ty: ignore[incompatible-mutable-override]
     curve: BootstrappableCurve | None = None
 
-    _index: "ql.Sofr" = PrivateField()
+    _index: "QuantLib.Sofr" = PrivateField()
 
     def model_post_init(self, __context: Any) -> None:
         super().model_post_init(__context)

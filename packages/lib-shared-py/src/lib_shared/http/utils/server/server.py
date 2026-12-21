@@ -17,10 +17,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from lib_config.http.api.api_config import ApiEndpoint
 from lib_config.http.server.server_config import ServerConfig
-from sse_starlette import EventSourceResponse
-from uvicorn import Config
-from uvicorn import Server as UvicornServer
-
 from lib_shared.auth.errors.auth_token_error.auth_token_error import AuthTokenError
 from lib_shared.auth.errors.unauthenticated_error.unauthenticated_error import (
     UnauthenticatedError,
@@ -33,6 +29,9 @@ from lib_shared.core.utils.private_field.private_field import PrivateField
 from lib_shared.http.utils.http_request.http_request import HttpRequest
 from lib_shared.http.utils.http_response.constants import HttpStatusCode
 from lib_shared.route.utils.trim_pathname.trim_pathname import trim_pathname
+from sse_starlette import EventSourceResponse
+from uvicorn import Config
+from uvicorn import Server as UvicornServer
 
 
 class _Server(BaseModel):
@@ -131,7 +130,7 @@ class _Server(BaseModel):
 
     async def run(self) -> None:
         certificate_dir = self.config.certificate_dir
-        ssl_config = dict()
+        ssl_config: dict[str, Any] = dict()
         if certificate_dir:
             ssl_config["ssl_certfile"] = path.join(
                 certificate_dir,

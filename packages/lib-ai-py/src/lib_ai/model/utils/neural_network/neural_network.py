@@ -18,15 +18,10 @@ from lib_ai.dataset.xy_dataset.xy_dataset import XYDataset
 from lib_ai.model.trainable import Trainable
 from lib_ai.model.trainable.constants import Optimizer
 from lib_ai.model.utils.early_stopping import EarlyStopping
-from lib_ai.model.utils.neural_network.layer.base_layer import BaseLayer
+from lib_ai.model.utils.neural_network.layer.base_layer.base_layer import BaseLayer
 from lib_ai.scoring.constants import ScoringMode
 
 accelerator = Accelerator()
-
-
-class NeuralNetworkParams(BaseModel):
-    layers: Sequence[BaseLayer]
-    is_classification: bool = False
 
 
 class NeuralNetworkFitParams(BaseModel):
@@ -36,9 +31,8 @@ class NeuralNetworkFitParams(BaseModel):
 
 
 class _Module(torch.nn.Module):
-    def __init__(self, params: NeuralNetworkParams) -> None:
+    def __init__(self, layers: Sequence[BaseLayer]) -> None:
         super().__init__()
-        layers = get_item(params, "layers")
         device = get_device()
         self._layers = torch.nn.Sequential(*list(map(lambda x: x.layer, layers))).to(device)
 
@@ -52,7 +46,7 @@ class NeuralNetwork[
     TPred,
 ](
     Trainable[
-        NeuralNetworkParams,
+        BaseModel,
         TFit,
         TEval,
         TPred,
@@ -60,10 +54,15 @@ class NeuralNetwork[
         MatrixData,
     ],
 ):
-    def __init__(self, params: NeuralNetworkParams) -> None:
+    def __init__(
+        self,
+        params: BaseModel,
+        layers: Sequence[BaseLayer],
+        is_classification: bool = False,
+    ) -> None:
         super().__init__(params=params)
-        self._module = accelerator.prepare(_Module(params=params))
-        self._is_classification = get_item(params, "is_classification", False)
+        self._module = accelerator.prepare(_Module(layers=layers))
+        self._is_classification = is_classification
 
     def predict(
         self,

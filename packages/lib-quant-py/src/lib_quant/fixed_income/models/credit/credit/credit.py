@@ -2,10 +2,8 @@ import datetime
 from collections import defaultdict
 from typing import Any, Callable, Generic, TypeVar
 
-import QuantLib as ql
-from lib_shared.core.utils.field.field import Field
-from lib_shared.core.utils.private_field.private_field import PrivateField
-
+import QuantLib
+import QuantLib as ql  # noqa: N813
 from lib_quant.cashflow.models.cashflow_event.cashflow_event import CashflowEvent
 from lib_quant.cashflow.models.cashflow_schedule.cashflow_schedule import (
     CashflowSchedule,
@@ -20,8 +18,11 @@ from lib_quant.derivs.models.option.option import Option
 from lib_quant.fixed_income.models.credit.credit.constants import AmortizationType
 from lib_quant.fixed_income.models.fixed_income.fixed_income import FixedIncome
 from lib_quant.prepayment.models.base_provision.base_provision import BaseProvision
+from lib_shared.core.utils.field.field import Field
+from lib_shared.core.utils.private_field.private_field import PrivateField
 
 TType = TypeVar("TType", bound=ql.Bond)
+
 
 class Credit(
     FixedIncome,
@@ -37,19 +38,19 @@ class Credit(
     pik_rate: float = Field(default=1.0)
 
     prepayment_provision: BaseProvision | None = Field(default=None)
-    prepayment_rate: (
-        float | list[float] | Callable[[int, datetime.date, float], float] | None
-    ) = Field(default=None)
-    default_rate: (
-        float | list[float] | Callable[[int, datetime.date, float], float] | None
-    ) = Field(default=None)
-    severity: (
-        float | list[float] | Callable[[int, datetime.date, float], float] | None
-    ) = Field(default=None)
+    prepayment_rate: float | list[float] | Callable[[int, datetime.date, float], float] | None = (
+        Field(default=None)
+    )
+    default_rate: float | list[float] | Callable[[int, datetime.date, float], float] | None = Field(
+        default=None
+    )
+    severity: float | list[float] | Callable[[int, datetime.date, float], float] | None = Field(
+        default=None
+    )
     recovery_lag_period: Period | None = Field(default=None)
 
     _security: TType = PrivateField()
-    _day_count: "ql.DayCounter | None" = PrivateField()
+    _day_count: "QuantLib.DayCounter | None" = PrivateField()
     _schedule: Schedule = PrivateField()
     _cashflows: CashflowSchedule = PrivateField()
 
@@ -206,29 +207,23 @@ class Credit(
 
     @staticmethod
     def _rate_from_curve(
-        curve: float
-        | list[float]
-        | Callable[[int, datetime.date, float], float]
-        | None,
+        curve: float | list[float] | Callable[[int, datetime.date, float], float] | None,
         period_index: int,
         date: datetime.date,
         balance: float,
     ) -> float:
         if curve is None:
             return 0.0
-        if callable(curve):
-            return curve(period_index, date, balance)
+        if isinstance(curve, (int, float)):
+            return float(curve)
         if isinstance(curve, list):
             idx = min(period_index, len(curve) - 1)
             return curve[idx]
-        return curve
+        return curve(period_index, date, balance)
 
     def _amount_from_curve(
         self,
-        curve: float
-        | list[float]
-        | Callable[[int, datetime.date, float], float]
-        | None,
+        curve: float | list[float] | Callable[[int, datetime.date, float], float] | None,
         period_index: int,
         date: datetime.date,
         balance: float,
@@ -278,18 +273,13 @@ class Credit(
             k = i - n_pik_periods
             match self.amortization_type:
                 case AmortizationType.STRAIGHT_LINE:
-                    balance_scheduled_end = (
-                        straight_line_balance - (k + 1) * straight_line_step
-                    )
+                    balance_scheduled_end = straight_line_balance - (k + 1) * straight_line_step
                 case AmortizationType.LEVEL_PAY:
                     if k < n_io_periods:
                         balance_scheduled_end = balance_scheduled_start
                     else:
                         amort_idx = k - n_io_periods
-                        is_reset = (
-                            n_reset_periods is not None
-                            and amort_idx % n_reset_periods == 0
-                        )
+                        is_reset = n_reset_periods is not None and amort_idx % n_reset_periods == 0
                         if pmt is None or is_reset:
                             pmt = self._level_payment(
                                 balance_scheduled_start,
@@ -349,14 +339,10 @@ class Credit(
         n_amort_periods = len(amort_dates) - 1
         if n_amort_periods < n_periods:
             raise ValueError(
-                "amortization_period must be >= loan term "
-                f"({n_amort_periods} < {n_periods})"
+                f"amortization_period must be >= loan term ({n_amort_periods} < {n_periods})"
             )
 
-        rates = [
-            self.rate.all_in_rate(d) if self.rate is not None else 0.0
-            for d in amort_dates
-        ]
+        rates = [self.rate.all_in_rate(d) if self.rate is not None else 0.0 for d in amort_dates]
         times = [
             self.calendar.year_fraction(amort_dates[i + 1], amort_dates[i])
             for i in range(n_amort_periods)
@@ -377,9 +363,7 @@ class Credit(
         straight_line_step = 0.0
         if self.amortization_type == AmortizationType.STRAIGHT_LINE:
             for i in range(n_pik_periods):
-                straight_line_balance += (
-                    straight_line_balance * rates[i] * times[i] * self.pik_rate
-                )
+                straight_line_balance += straight_line_balance * rates[i] * times[i] * self.pik_rate
             if n_periods > n_pik_periods:
                 straight_line_step = straight_line_balance / (n_periods - n_pik_periods)
 
@@ -427,11 +411,7 @@ class Credit(
             balance = balanace_start + pik_capitalized
 
             paydown = max(0.0, balance_scheduled_start - balance_scheduled_end)
-            paydown_rate = (
-                paydown / balance_scheduled_start
-                if balance_scheduled_start > 0
-                else 0.0
-            )
+            paydown_rate = paydown / balance_scheduled_start if balance_scheduled_start > 0 else 0.0
             principal_scheduled = min(balance, balance * paydown_rate)
             balanace_remaining = balance - principal_scheduled
 

@@ -1,7 +1,7 @@
 from enum import StrEnum
-from typing import Type
+from typing import Any
 
-import QuantLib as ql
+import QuantLib as ql  # noqa: N813
 
 
 class BootstrappingMethod(StrEnum):
@@ -12,7 +12,7 @@ class BootstrappingMethod(StrEnum):
     PIECEWISE_SPLINE_CUBIC = "PIECEWISE_SPLINE_CUBIC"
 
     @property
-    def ql(self) -> Type[ql.YieldTermStructure]:
+    def ql(self) -> Any:
         return {
             BootstrappingMethod.LINEAR: ql.Linear,
             BootstrappingMethod.LOG_LINEAR: ql.LogLinear,

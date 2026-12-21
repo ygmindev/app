@@ -1,10 +1,11 @@
 import numpy as np
 
 from lib_ai.core.utils.kfold import kfold
+from lib_ai.core.utils.kfold.kfold import KfoldParams
 
 
 def test_works() -> None:
-    result = list(kfold(n_rows=10, n_splits=5))
+    result = list(kfold(KfoldParams(n_rows=10, n_splits=5)))
     folds = [
         [np.array([2, 3, 4, 5, 6, 7, 8, 9]), np.array([0, 1])],
         [np.array([0, 1, 4, 5, 6, 7, 8, 9]), np.array([2, 3])],

@@ -1,16 +1,15 @@
-from typing import Callable, TypeVar
-
-from pydantic import Field as PydanticField
-from pydantic import PrivateAttr
+from typing import Any, Callable, TypeVar
 
 from lib_shared.core.utils.field.constants import FieldRelation
+from pydantic import Field as PydanticField
+from pydantic import PrivateAttr
 
 TType = TypeVar("TType")
 
 MISSING = object()
 
 
-def _Field(
+def _Field(  # noqa: N802
     default=MISSING,
     default_factory: Callable[[], TType] | None = None,
     description: str | None = None,
@@ -19,7 +18,7 @@ def _Field(
     root: str | None = None,
     alias: str | None = None,
 ) -> TType:
-    default_params = {}
+    default_params: dict[str, Any] = {}
     if default_factory:
         default_params["default_factory"] = default_factory
     if default is not MISSING:
@@ -27,7 +26,7 @@ def _Field(
     if is_private:
         return PrivateAttr(**default_params)
 
-    extra_metadata = {}
+    extra_metadata: dict[str, Any] = {}
     if relation:
         extra_metadata["relation"] = relation
     if root:

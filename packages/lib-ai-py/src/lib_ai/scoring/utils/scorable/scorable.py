@@ -18,9 +18,10 @@ def _scorable[TType: Scorer](
 ) -> Callable[[TType], DecoratedScorer[TType]]:
 
     def decorator(func: Scorer) -> DecoratedScorer:
-        func.name = name or getattr(func, "__name__", "")
-        func.is_loss = is_loss
-        return cast(DecoratedScorer[TType], func)
+        decorated = cast(DecoratedScorer[TType], func)
+        decorated.name = name or getattr(func, "__name__", "")
+        decorated.is_loss = is_loss
+        return decorated
 
     return decorator
 

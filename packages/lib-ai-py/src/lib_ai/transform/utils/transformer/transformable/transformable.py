@@ -18,7 +18,8 @@ class Transformable[
     def transform(
         self,
         data: TData,
-    ) -> TData: ...
+    ) -> TData:
+        raise NotImplementedError("transform() method not implemented")
 
     def fit_transform(
         self,

@@ -20,6 +20,8 @@ def test_works() -> None:
     train, test = split_indices(
         n_rows=rows,
         stratify=[1, 1, 1, 1, 1, 2, 2, 2, 2, 2],
+        is_shuffle=True,
+        random_seed=42,
     )
     assert len(test) == 2
     assert test[0] in np.arange(5)

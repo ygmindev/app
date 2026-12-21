@@ -78,6 +78,30 @@ class _TimeSeriesData(TableData):
     def from_dict(
         cls,
         data: Mapping[str, Sequence[Any]],
+    ) -> Self:
+        raise TypeError("Use TimeSeriesData.from_time_dict(..., time_column=...) instead.")
+
+    @classmethod
+    def from_csv(
+        cls,
+        pathname: str | Path,
+        null_values: Sequence[str] | None = ("NA",),
+        **kwargs: Any,
+    ) -> Self:
+        raise TypeError("Use TimeSeriesData.from_time_csv(..., time_column=...) instead.")
+
+    @classmethod
+    def from_parquet(
+        cls,
+        pathname: str | Path,
+        **kwargs: Any,
+    ) -> Self:
+        raise TypeError("Use TimeSeriesData.from_time_parquet(..., time_column=...) instead.")
+
+    @classmethod
+    def from_time_dict(
+        cls,
+        data: Mapping[str, Sequence[Any]],
         time_column: str,
         group_columns: Sequence[str] = (),
     ) -> Self:
@@ -88,7 +112,7 @@ class _TimeSeriesData(TableData):
         )
 
     @classmethod
-    def from_csv(
+    def from_time_csv(
         cls,
         pathname: str | Path,
         time_column: str,
@@ -110,7 +134,7 @@ class _TimeSeriesData(TableData):
         )
 
     @classmethod
-    def from_parquet(
+    def from_time_parquet(
         cls,
         pathname: str | Path,
         time_column: str,
@@ -123,7 +147,10 @@ class _TimeSeriesData(TableData):
             group_columns=tuple(group_columns),
         )
 
-    def select(self, columns: Sequence[str]) -> Self | TableData:
+    def select(  # ty: ignore[incompatible-method-override]
+        self,
+        columns: Sequence[str],
+    ) -> Self | TableData:
         selected = list(columns)
         df = self.data.select(selected)
         required = {self.time_column, *self.group_columns}

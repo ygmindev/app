@@ -8,7 +8,7 @@ def _batch[TType](
     data: Indexable[TType],
     batch_size: int,
     is_shuffle: bool = False,
-) -> Generator[TType, TType, TType]:
+) -> Generator[TType, None, None]:
     n_samples = len(data)
     indices = np.arange(n_samples)
     if is_shuffle:

@@ -70,6 +70,7 @@ from lib_ai.optimize.utils.optimize.optimize import (
     OptimizeSpaceQMinMaxParams,
 )
 
+
 def _generate_daily_series(n_days: int = 365, seed: int = 42) -> TimeSeriesData:
     rng = np.random.default_rng(seed)
     start = date(2025, 1, 1)
@@ -85,10 +86,11 @@ def _generate_daily_series(n_days: int = 365, seed: int = 42) -> TimeSeriesData:
         noise[i] = 0.6 * noise[i - 1] + eps[i]
 
     value = 100.0 + trend + weekly + annual + noise
-    return TimeSeriesData.from_dict(
+    return TimeSeriesData.from_time_dict(
         {"date": dates, "value": value.tolist()},
         time_column="date",
     )
+
 
 def main() -> None:
     raw_ts = _generate_daily_series(n_days=365, seed=42)
@@ -99,10 +101,7 @@ def main() -> None:
         .drop_na()
     )
     feature_cols = [c for c in ts.value_columns if c != "value"]
-    print(
-        f"Prepared TimeSeriesData: shape={ts.shape}, "
-        f"range={ts.start_time}..{ts.end_time}"
-    )
+    print(f"Prepared TimeSeriesData: shape={ts.shape}, range={ts.start_time}..{ts.end_time}")
     print(f"Features: {feature_cols}")
 
     train_val_ts, test_ts = ts.split(size=0.8, is_shuffle=False)
@@ -122,6 +121,7 @@ def main() -> None:
         y=test_ts.to_matrix(columns=["value"]),
     )
 
+    assert test.y is not None
     y_test = test.y.to_numpy().reshape(-1)
     y_test_var = float(np.var(y_test))
 
@@ -236,9 +236,7 @@ def main() -> None:
                     {
                         "alpha": (
                             OptimizeSpaceDistribution.OPTIONS,
-                            OptimizeSpaceOptionsParams(
-                                options=[0.01, 0.05, 0.1, 0.5, 1.0, 5.0]
-                            ),
+                            OptimizeSpaceOptionsParams(options=[0.01, 0.05, 0.1, 0.5, 1.0, 5.0]),
                         ),
                         "l1_ratio": (
                             OptimizeSpaceDistribution.UNIFORM,
@@ -250,9 +248,7 @@ def main() -> None:
         ),
         (
             "random_forest",
-            RandomForestRegression(
-                params=RandomForestRegressionParams(random_state=42)
-            ),
+            RandomForestRegression(params=RandomForestRegressionParams(random_state=42)),
             OptimizeParams(
                 n_trials=15,
                 random_seed=42,
@@ -326,9 +322,7 @@ def main() -> None:
                         ),
                         "gamma": (
                             OptimizeSpaceDistribution.OPTIONS,
-                            OptimizeSpaceOptionsParams(
-                                options=["scale", 0.01, 0.03, 0.1]
-                            ),
+                            OptimizeSpaceOptionsParams(options=["scale", 0.01, 0.03, 0.1]),
                         ),
                     }
                 ],
@@ -344,9 +338,7 @@ def main() -> None:
                     {
                         "hidden_layer_sizes": (
                             OptimizeSpaceDistribution.OPTIONS,
-                            OptimizeSpaceOptionsParams(
-                                options=[(32,), (64,), (64, 32)]
-                            ),
+                            OptimizeSpaceOptionsParams(options=[(32,), (64,), (64, 32)]),
                         ),
                         "alpha": (
                             OptimizeSpaceDistribution.OPTIONS,
@@ -362,9 +354,7 @@ def main() -> None:
         ),
         (
             "gaussian_process",
-            GaussianProcessRegression(
-                params=GaussianProcessRegressionParams(random_state=42)
-            ),
+            GaussianProcessRegression(params=GaussianProcessRegressionParams(random_state=42)),
             OptimizeParams(
                 n_trials=10,
                 random_seed=42,
@@ -428,6 +418,7 @@ def main() -> None:
     results_df.index.name = "model"
     print("\nTime series 1-step-ahead comparison (sorted by cv_mse):")
     print(results_df.to_string(float_format=lambda v: f"{v:.3f}"))
+
 
 if __name__ == "__main__":
     main()

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
-from typing import Any, Sequence, overload
+from typing import Any, Protocol, Sequence, overload
 
 from numpy import ndarray
 
@@ -10,20 +9,17 @@ type IndexableSingleKeyModel = int
 type IndexableMultiKeyModel = Sequence[int] | slice | ndarray
 
 
-class Indexable[TType](ABC):
-    @abstractmethod
+class Indexable[TType](Protocol):
     @overload
     def __getitem__(
         self,
         key: IndexableSingleKeyModel,
     ) -> Any: ...
 
-    @abstractmethod
     @overload
     def __getitem__(
         self,
         key: IndexableMultiKeyModel,
     ) -> TType: ...
 
-    @abstractmethod
     def __len__(self) -> int: ...

@@ -2,15 +2,14 @@ import datetime
 from typing import Callable
 
 import pandas as pd
-import QuantLib as ql
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-
+import QuantLib as ql  # noqa: N813
 from lib_quant.app.models.quant_settings.quant_settings import QuantSettings
 from lib_quant.cashflow.models.cashflow_event.cashflow_event import CashflowEvent
 from lib_quant.curve.models.curve.constants import Compounding
 from lib_quant.datetime.constants import Frequency
 from lib_quant.datetime.models.calendar.calendar import Calendar
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
 
 
 class CashflowSchedule(BaseModel):
@@ -44,7 +43,7 @@ class CashflowSchedule(BaseModel):
         return sum(
             cf.present_value(
                 as_of_date=as_of_date,
-                rate=rate(cf.date) if callable(rate) else rate,
+                rate=rate if isinstance(rate, (int, float)) else rate(cf.date),
                 compounding=compounding,
                 frequency=frequency,
             )
@@ -73,4 +72,4 @@ class CashflowSchedule(BaseModel):
                 guess,
             )
         except RuntimeError as e:
-            raise ValueError(f"Failed to calculate XIRR: {e}")
+            raise ValueError(f"Failed to calculate XIRR: {e}") from e

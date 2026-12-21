@@ -34,6 +34,7 @@ from lib_ai.model.time_series.stats_forecaster import (
     SeasonalNaiveForecaster,
 )
 
+
 def _generate_daily_series(n_days: int = 365, seed: int = 42) -> TimeSeriesData:
     rng = np.random.default_rng(seed)
     start = date(2025, 1, 1)
@@ -49,10 +50,11 @@ def _generate_daily_series(n_days: int = 365, seed: int = 42) -> TimeSeriesData:
         noise[i] = 0.6 * noise[i - 1] + eps[i]
 
     value = 100.0 + trend + weekly + annual + noise
-    return TimeSeriesData.from_dict(
+    return TimeSeriesData.from_time_dict(
         {"date": dates, "value": value.tolist()},
         time_column="date",
     )
+
 
 def main() -> None:
     series = _generate_daily_series(n_days=365 * 3, seed=42)
@@ -102,10 +104,7 @@ def main() -> None:
 
     rows: dict[str, dict[str, float]] = {}
     for name, model in forecasters.items():
-        print(
-            f"Evaluating {name} "
-            f"(5-fold rolling-origin backtest, h={backtest_horizon})..."
-        )
+        print(f"Evaluating {name} (5-fold rolling-origin backtest, h={backtest_horizon})...")
         bt = model.backtest(train_val, n_splits=5)
         forecast = model.forecast(train_val, prediction_length=test_horizon).data
         predicted = forecast["q_0.5"].to_numpy()
@@ -123,6 +122,7 @@ def main() -> None:
     results_df.index.name = "model"
     print(f"\nMulti-step forecasting comparison (test horizon={test_horizon} days):")
     print(results_df.to_string(float_format=lambda v: f"{v:.3f}"))
+
 
 if __name__ == "__main__":
     main()

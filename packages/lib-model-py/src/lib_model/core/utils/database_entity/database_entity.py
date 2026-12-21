@@ -17,17 +17,18 @@ from typing import (
 )
 
 from beanie import BackLink, Document, Link, PydanticObjectId
+from lib_model.core.utils.entity.entity import Entity
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.constants import FieldRelation
 from pydantic import BeforeValidator
 from pymongo import ASCENDING, IndexModel
 
-from lib_model.core.utils.entity.entity import Entity
 
 def _extract_id(x: Any) -> Any:
     if isinstance(x, dict):
         return x.get("_id", x.get("id", x))
     return getattr(x, "id", getattr(x, "_id", x))
+
 
 class _DatabaseEntity(Document):
     def __init_subclass__(
@@ -131,11 +132,7 @@ class _DatabaseEntity(Document):
 
                 if origin in (Link, BackLink):
                     continue
-                if (
-                    origin is list
-                    and args
-                    and (get_origin(args[0]) in (Link, BackLink))
-                ):
+                if origin is list and args and (get_origin(args[0]) in (Link, BackLink)):
                     continue
 
                 is_optional = False
@@ -160,7 +157,7 @@ class _DatabaseEntity(Document):
                         if origin is list and args:
                             target = args[0]
                             if root:
-                                annotation_new = list[target]
+                                annotation_new = list[target]  # ty: ignore[invalid-type-form]
                                 field_info.exclude = True
                             else:
                                 annotation_new = list[
@@ -170,9 +167,7 @@ class _DatabaseEntity(Document):
                                     ]
                                 ]
 
-                annotation_new = (
-                    Optional[annotation_new] if is_optional else annotation_new
-                )
+                annotation_new = Optional[annotation_new] if is_optional else annotation_new
                 field_info = copy(field_info)
                 field_info.annotation = annotation_new
                 if root:
@@ -188,7 +183,8 @@ class _DatabaseEntity(Document):
             }
             model.model_rebuild(force=True, _types_namespace=rebuild_ns)
 
-class DatabaseEntity(
+
+class DatabaseEntity(  # ty: ignore[incompatible-mutable-override]
     Entity,
     _DatabaseEntity,
 ):

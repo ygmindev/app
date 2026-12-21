@@ -1,11 +1,9 @@
 import datetime
 
 import numpy as np
-
 from lib_quant.simulation.models.base_simulator.base_simulator import (
     BaseSimulator,
     TCalib,
-    TResult,
     TSim,
 )
 from lib_quant.simulation.models.calibration_result.calibration_result import TParams
@@ -19,7 +17,7 @@ class RatesSimulator(
         TParams,
         TCalib,
         TSim,
-        TResult,
+        SimulationResult,
     ]
 ):
     def _step(
@@ -27,7 +25,7 @@ class RatesSimulator(
         state: np.ndarray,
         t: float,
         dt: float,
-        dW: np.ndarray,
+        dW: np.ndarray,  # noqa: N803
     ) -> np.ndarray:
         raise NotImplementedError("Subclasses must implement this method")
 
@@ -62,11 +60,11 @@ class RatesSimulator(
             step=step,
         )
 
-        T = self.calendar.year_fraction(end=end, start=start)
+        T = self.calendar.year_fraction(end=end, start=start)  # noqa: N806
         n_steps = len(dates) - 1
         dt = T / n_steps
 
-        dW = self._draw(params, n_steps, dt)
+        dW = self._draw(params, n_steps, dt)  # noqa: N806
         values = np.zeros((n_paths, n_steps + 1))
         values[:, 0] = params.initial_value
         times = np.linspace(0.0, T, n_steps + 1)

@@ -68,12 +68,11 @@ from lib_ai.optimize.utils.optimize.optimize import (
     OptimizeSpaceQMinMaxParams,
 )
 
+
 def main() -> None:
     bunch = load_diabetes()
     feature_names = list(bunch.feature_names)
-    columns = {
-        name: bunch.data[:, idx].tolist() for idx, name in enumerate(feature_names)
-    }
+    columns = {name: bunch.data[:, idx].tolist() for idx, name in enumerate(feature_names)}
     columns["target"] = bunch.target.tolist()
     table = TableData.from_dict(columns)
     print(f"Loaded diabetes dataset: shape={table.shape}")
@@ -85,6 +84,7 @@ def main() -> None:
     train_val, test = dataset.split(size=0.8, is_shuffle=True, random_seed=42)
     print(f"Split: train_val={len(train_val)} rows, test={len(test)} rows\n")
 
+    assert test.y is not None
     y_test = test.y.to_numpy().reshape(-1)
     y_test_var = float(np.var(y_test))
 
@@ -191,9 +191,7 @@ def main() -> None:
         ),
         (
             "random_forest",
-            RandomForestRegression(
-                params=RandomForestRegressionParams(random_state=42)
-            ),
+            RandomForestRegression(params=RandomForestRegressionParams(random_state=42)),
             OptimizeParams(
                 n_trials=15,
                 random_seed=42,
@@ -239,9 +237,7 @@ def main() -> None:
                         ),
                         "gamma": (
                             OptimizeSpaceDistribution.OPTIONS,
-                            OptimizeSpaceOptionsParams(
-                                options=["scale", 0.01, 0.03, 0.1]
-                            ),
+                            OptimizeSpaceOptionsParams(options=["scale", 0.01, 0.03, 0.1]),
                         ),
                     }
                 ],
@@ -257,15 +253,11 @@ def main() -> None:
                     {
                         "hidden_layer_sizes": (
                             OptimizeSpaceDistribution.OPTIONS,
-                            OptimizeSpaceOptionsParams(
-                                options=[(32,), (64,), (64, 32), (128, 64)]
-                            ),
+                            OptimizeSpaceOptionsParams(options=[(32,), (64,), (64, 32), (128, 64)]),
                         ),
                         "alpha": (
                             OptimizeSpaceDistribution.OPTIONS,
-                            OptimizeSpaceOptionsParams(
-                                options=[1e-3, 1e-2, 1e-1, 1.0, 10.0]
-                            ),
+                            OptimizeSpaceOptionsParams(options=[1e-3, 1e-2, 1e-1, 1.0, 10.0]),
                         ),
                         "learning_rate_init": (
                             OptimizeSpaceDistribution.OPTIONS,
@@ -285,9 +277,7 @@ def main() -> None:
                     {
                         "alpha": (
                             OptimizeSpaceDistribution.OPTIONS,
-                            OptimizeSpaceOptionsParams(
-                                options=[0.01, 0.05, 0.1, 0.5, 1.0, 5.0]
-                            ),
+                            OptimizeSpaceOptionsParams(options=[0.01, 0.05, 0.1, 0.5, 1.0, 5.0]),
                         ),
                         "l1_ratio": (
                             OptimizeSpaceDistribution.UNIFORM,
@@ -327,9 +317,7 @@ def main() -> None:
         ),
         (
             "gaussian_process",
-            GaussianProcessRegression(
-                params=GaussianProcessRegressionParams(random_state=42)
-            ),
+            GaussianProcessRegression(params=GaussianProcessRegressionParams(random_state=42)),
             OptimizeParams(
                 n_trials=10,
                 random_seed=42,
@@ -377,6 +365,7 @@ def main() -> None:
     results_df.index.name = "model"
     print("\nModel comparison (sorted by cv_mse):")
     print(results_df.to_string(float_format=lambda v: f"{v:.3f}"))
+
 
 if __name__ == "__main__":
     main()

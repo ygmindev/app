@@ -16,7 +16,7 @@ class SimulationResult(BaseModel):
         return pd.DataFrame(
             data,
             index=pd.Index(self.dates, name="date"),
-            columns=[f"#{i + 1}" for i in range(data.shape[1])],
+            columns=pd.Index([f"#{i + 1}" for i in range(data.shape[1])]),
         )
 
     def export(

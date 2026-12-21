@@ -70,7 +70,7 @@ class MitraRegression(BaseTabularFoundation[MitraRegressionParams]):
             num_bag_folds=params.num_bag_folds,
         )
         model.fit(
-            pd.DataFrame(x_train, columns=columns),
+            pd.DataFrame(x_train, columns=pd.Index(columns)),
             pd.Series(y_train, name="target"),
         )
-        return model.predict(pd.DataFrame(x_test, columns=columns))
+        return model.predict(pd.DataFrame(x_test, columns=pd.Index(columns)))

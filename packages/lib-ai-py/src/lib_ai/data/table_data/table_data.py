@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Callable, Mapping, Self, Sequence, overload
+from typing import Any, Callable, Mapping, Self, Sequence, TypeGuard, overload
 
 import numpy as np
 import polars as pl
@@ -33,11 +33,11 @@ _POLARS_TYPE_MAP: dict[DataType, type[pl.DataType]] = {
 }
 
 
-def _is_bool_sequence(seq: Sequence[Any]) -> bool:
+def _is_bool_sequence(seq: Sequence[Any]) -> TypeGuard[Sequence[bool]]:
     return len(seq) > 0 and all(isinstance(v, (bool, np.bool_)) for v in seq)
 
 
-def _is_str_sequence(seq: Sequence[Any]) -> bool:
+def _is_str_sequence(seq: Sequence[Any]) -> TypeGuard[Sequence[str]]:
     return len(seq) > 0 and all(isinstance(v, str) for v in seq)
 
 

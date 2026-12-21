@@ -37,6 +37,7 @@ from lib_ai.model.regression.lightgbm_regression.lightgbm_regression import (
     LightgbmRegressionParams,
 )
 
+
 def main() -> None:
     has_cuda = torch.cuda.is_available()
     if not has_cuda:
@@ -49,9 +50,7 @@ def main() -> None:
 
     bunch = load_diabetes()
     feature_names = list(bunch.feature_names)
-    columns = {
-        name: bunch.data[:, idx].tolist() for idx, name in enumerate(feature_names)
-    }
+    columns = {name: bunch.data[:, idx].tolist() for idx, name in enumerate(feature_names)}
     columns["target"] = bunch.target.tolist()
     table = TableData.from_dict(columns)
     print(f"Loaded diabetes dataset: shape={table.shape}")
@@ -87,10 +86,7 @@ def main() -> None:
         for name, model in candidates.items():
             cv_results[name] = model.cv(dataset=train_val, kfold_params=kfold_params)
             cv_mse = cv_results[name].average
-            print(
-                f"  {name:<9} -> 5-fold CV MSE={cv_mse:.2f} "
-                f"(RMSE={math.sqrt(cv_mse):.2f})"
-            )
+            print(f"  {name:<9} -> 5-fold CV MSE={cv_mse:.2f} (RMSE={math.sqrt(cv_mse):.2f})")
 
         best_name = min(cv_results, key=lambda name: cv_results[name].average)
         print(f"\nBest by CV: {best_name}")
@@ -98,19 +94,16 @@ def main() -> None:
         final_model = candidates[best_name]
         final_model.fit(dataset=train_val)
         test_mse = final_model.evaluate(dataset=test).scores["mse"]
-        print(
-            f"Held-out Test MSE ({best_name}): {test_mse:.2f} "
-            f"(RMSE={math.sqrt(test_mse):.2f})"
-        )
+        print(f"Held-out Test MSE ({best_name}): {test_mse:.2f} (RMSE={math.sqrt(test_mse):.2f})")
     else:
         print("Evaluating on held-out test set...")
         for name, model in candidates.items():
             model.fit(dataset=train_val)
             test_mse = model.evaluate(dataset=test).scores["mse"]
             print(
-                f"  {name:<9} -> Held-out Test MSE={test_mse:.2f} "
-                f"(RMSE={math.sqrt(test_mse):.2f})"
+                f"  {name:<9} -> Held-out Test MSE={test_mse:.2f} (RMSE={math.sqrt(test_mse):.2f})"
             )
+
 
 if __name__ == "__main__":
     main()

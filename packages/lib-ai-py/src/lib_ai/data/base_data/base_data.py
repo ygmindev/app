@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, Self
+from collections.abc import Sized
+from typing import Any, Self, cast
 
 import numpy as np
 import torch
@@ -11,7 +12,7 @@ from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_ai.core.utils.split_indices.split_indices import split_indices
 
 
-class BaseData[TType](BaseModel, ABC):
+class BaseData[TType: Sized](BaseModel, ABC):
     data: TType
 
     def _wrap(self, data: TType) -> Self:
@@ -27,7 +28,7 @@ class BaseData[TType](BaseModel, ABC):
     def __eq__(self, other: object) -> bool:
         if type(self) is not type(other):
             return NotImplemented
-        return self.equals(other)
+        return self.equals(cast(Self, other))
 
     @abstractmethod
     def __getitem__(self, key: Any) -> Any: ...
@@ -92,7 +93,12 @@ class BaseData[TType](BaseModel, ABC):
         if (n is None) == (frac is None):
             raise ValueError("Specify exactly one of `n` or `frac`.")
         n_rows = len(self)
-        k = n if n is not None else int(round(n_rows * frac))
+        if n is not None:
+            k = n
+        elif frac is not None:
+            k = int(round(n_rows * frac))
+        else:
+            raise ValueError("Specify exactly one of `n` or `frac`.")
         if k < 0 or (not replace and k > n_rows):
             raise ValueError(f"Cannot sample {k} rows from {n_rows} rows (replace={replace}).")
         rng = np.random.default_rng(random_seed)

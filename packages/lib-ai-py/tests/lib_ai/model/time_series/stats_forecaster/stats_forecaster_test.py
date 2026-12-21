@@ -16,7 +16,7 @@ def _weekly_series(n_days: int = 84) -> TimeSeriesData:
     dates = [start + timedelta(days=i) for i in range(n_days)]
     t = np.arange(n_days, dtype=np.float64)
     values = 10.0 + 0.1 * t + 2.0 * np.sin(2.0 * np.pi * t / 7.0)
-    return TimeSeriesData.from_dict(
+    return TimeSeriesData.from_time_dict(
         {"date": dates, "value": values.tolist()},
         time_column="date",
     )

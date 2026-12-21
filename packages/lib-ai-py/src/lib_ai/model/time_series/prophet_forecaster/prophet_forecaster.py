@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from typing import Literal
 
 import pandas as pd
 import polars as pl
@@ -33,10 +34,10 @@ class ProphetForecaster(BaseTimeSeriesForecaster):
     """
 
     freq: str = "D"
-    seasonality_mode: str = "additive"
-    yearly_seasonality: bool | str | int = "auto"
-    weekly_seasonality: bool | str | int = "auto"
-    daily_seasonality: bool | str | int = "auto"
+    seasonality_mode: Literal["additive", "multiplicative"] = "additive"
+    yearly_seasonality: bool | Literal["auto"] | int = "auto"
+    weekly_seasonality: bool | Literal["auto"] | int = "auto"
+    daily_seasonality: bool | Literal["auto"] | int = "auto"
     changepoint_prior_scale: float = 0.05
 
     def _forecast_single(

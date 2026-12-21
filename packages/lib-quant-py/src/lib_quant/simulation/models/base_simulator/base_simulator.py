@@ -1,11 +1,6 @@
 from typing import Any, Generic, TypeVar
 
 import numpy as np
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-from lib_shared.core.utils.logger.logger import logger
-from lib_shared.core.utils.private_field.private_field import PrivateField
-
 from lib_quant.app.models.quant_settings.quant_settings import QuantSettings
 from lib_quant.datetime.models.calendar.calendar import Calendar
 from lib_quant.simulation.models.calibration_params.calibration_params import (
@@ -21,6 +16,10 @@ from lib_quant.simulation.models.simulation_params.simulation_params import (
 from lib_quant.simulation.models.simulation_result.simulation_result import (
     SimulationResult,
 )
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
+from lib_shared.core.utils.logger.logger import logger
+from lib_shared.core.utils.private_field.private_field import PrivateField
 
 TCalib = TypeVar("TCalib", bound=CalibrationParams)
 TSim = TypeVar("TSim", bound=SimulationParams)
@@ -57,7 +56,7 @@ class BaseSimulator(
         params: TCalib,
     ) -> CalibrationResult[TParams]:
         if self.is_calibrated:
-            logger.warn("%s is already calibrated" % self.__name__)
+            logger.warn("%s is already calibrated" % type(self).__name__)
         return self._calibrate(params)
 
     def _simulate(

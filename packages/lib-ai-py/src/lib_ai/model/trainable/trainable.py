@@ -14,6 +14,7 @@ from lib_ai.data.matrix_data import MatrixData
 from lib_ai.dataset.xy_dataset.xy_dataset import XYDataset
 from lib_ai.optimize.utils.optimize.optimize import OptimizeParams, optimize
 from lib_ai.scoring.constants import ScoringMode
+from lib_ai.scoring.scorer.mse_scorer.mse_scorer import mse_scorer
 from lib_ai.scoring.utils.scorable.scorable import DecoratedScorer
 
 
@@ -39,7 +40,8 @@ class Trainable[
     TX: BaseData,
     TY: BaseData | None,
 ](BaseModel):
-    scorer: DecoratedScorer | list[DecoratedScorer]
+    # Default matches BaseRegression; subclasses override it (e.g. BaseClassification).
+    scorer: DecoratedScorer | list[DecoratedScorer] = mse_scorer
     params: TParams | None = None
     objective: DecoratedScorer | None = None
 
@@ -128,7 +130,8 @@ class Trainable[
         self,
         data: TX,
         params: TPred | None = None,
-    ) -> MatrixData: ...
+    ) -> MatrixData:
+        raise NotImplementedError("predict() method not implemented")
 
     def evaluate(
         self,

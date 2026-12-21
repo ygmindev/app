@@ -1,6 +1,4 @@
 import numpy as np
-from lib_shared.core.utils.base_model.base_model import BaseModel
-
 from lib_quant.simulation.models.calibration_params.calibration_params import (
     CalibrationParams,
 )
@@ -16,6 +14,7 @@ from lib_quant.simulation.models.simulation_params.simulation_params import (
 from lib_quant.simulation.models.simulation_result.simulation_result import (
     SimulationResult,
 )
+from lib_shared.core.utils.base_model.base_model import BaseModel
 
 
 class HullWhiteParams(BaseModel):
@@ -38,7 +37,6 @@ class HullWhiteSimulator(
         HullWhiteParams,
         HullWhiteCalibParams,
         HullWhiteSimParams,
-        HullWhiteSimResult,
     ]
 ):
     def _calibrate(
@@ -55,7 +53,7 @@ class HullWhiteSimulator(
         state: np.ndarray,
         t: float,
         dt: float,
-        dW: np.ndarray,
+        dW: np.ndarray,  # noqa: N803
     ) -> np.ndarray:
         kappa = self.params.kappa
         sigma = self.params.sigma

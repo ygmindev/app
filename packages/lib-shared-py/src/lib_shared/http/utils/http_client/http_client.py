@@ -2,7 +2,6 @@ import asyncio
 from typing import Any, cast
 
 import httpx
-
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 from lib_shared.http.utils.constants import HttpContentType, HttpMethod
@@ -64,7 +63,7 @@ class HttpClient[TType](BaseModel):
         data: dict[str, Any] | None = None,
         json: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
-        response_type: type[TType] = type[Any],
+        response_type: type[TType] | None = None,
         content_type: HttpContentType | None = HttpContentType.JSON,
     ) -> TType:
         response = await self.send(
@@ -86,7 +85,7 @@ class HttpClient[TType](BaseModel):
         self,
         url: str,
         params: dict[str, Any] | None = None,
-        response_type: type[TType] = type[Any],
+        response_type: type[TType] | None = None,
         **kwargs,
     ) -> TType:
         return await self.request(
@@ -102,7 +101,7 @@ class HttpClient[TType](BaseModel):
         url: str,
         json: dict[str, Any] | None = None,
         data: Any = None,
-        response_type: type[TType] = type[Any],
+        response_type: type[TType] | None = None,
         **kwargs,
     ) -> TType:
         return await self.request(
@@ -119,7 +118,7 @@ class HttpClient[TType](BaseModel):
         url: str,
         json: dict[str, Any] | None = None,
         data: Any = None,
-        response_type: type[TType] = type[Any],
+        response_type: type[TType] | None = None,
         **kwargs,
     ) -> TType:
         return await self.request(
@@ -134,7 +133,7 @@ class HttpClient[TType](BaseModel):
     async def delete(
         self,
         url: str,
-        response_type: type[TType] = type[Any],
+        response_type: type[TType] | None = None,
         **kwargs,
     ) -> TType:
         return await self.request(

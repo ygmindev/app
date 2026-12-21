@@ -1,3 +1,5 @@
+from typing import Sequence
+
 import numpy as np
 from sklearn.model_selection import train_test_split
 
@@ -6,9 +8,9 @@ def _split_indices(
     n_rows: int,
     size: float = 0.8,
     is_shuffle: bool = False,
-    stratify: np.ndarray | None = None,
+    stratify: Sequence[int] | np.ndarray | None = None,
     random_seed: int | None = None,
-) -> tuple[list[int], list[int]]:
+) -> tuple[np.ndarray, np.ndarray]:
     train, test = train_test_split(
         np.arange(n_rows),
         train_size=size,

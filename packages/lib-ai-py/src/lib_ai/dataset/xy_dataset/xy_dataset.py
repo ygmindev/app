@@ -22,7 +22,7 @@ class XYDataset[
     ) -> Self:
         return type(self)(
             x=self.x[key],
-            y=None if self.y is None else self.y[key],
+            y=self.y[key] if isinstance(self.y, BaseData) else None,
         )
 
     def head(
