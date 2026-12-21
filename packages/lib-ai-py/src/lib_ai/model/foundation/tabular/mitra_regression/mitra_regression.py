@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import functools
+import importlib
 from pathlib import Path
 
 import numpy as np
@@ -46,7 +47,7 @@ class MitraRegression(BaseTabularFoundation[MitraRegressionParams]):
         x_test: np.ndarray,
     ) -> np.ndarray:
         try:
-            from mitra_finetune import MitraFinetune
+            mitra_finetune_cls = importlib.import_module("mitra_finetune").MitraFinetune
         except ImportError as error:
             raise ImportError(
                 "Mitra-v2 needs the mitra-finetune package. Install the `mitra` "
@@ -61,7 +62,7 @@ class MitraRegression(BaseTabularFoundation[MitraRegressionParams]):
         device = params.device or ("cuda" if torch.cuda.is_available() else "cpu")
         columns = [f"f{i}" for i in range(x_train.shape[1])]
 
-        model = MitraFinetune(
+        model = mitra_finetune_cls(
             checkpoint_dir=_resolve_checkpoint(params.checkpoint),
             problem_type="regression",
             time_limit=params.time_limit,
