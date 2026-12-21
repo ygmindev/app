@@ -42,7 +42,7 @@ Always use `pnpm run run <task|workflow>` (never `npm`, `yarn`, `poetry`, or raw
 ### Python (`packages/*-py`)
 - **Tooling**: `uv` + `ruff` (`line-length = 100`) + `ty` everywhere (configured centrally in root `pyproject.toml`). Never use `poetry`, `black`, `flake8`, `mypy`, or `pip`.
 - **Style**: Python `3.13` PEP 695 generic syntax (`class Foo[TParams: BaseModel]:`), `lib_shared.core.utils.base_model.base_model.BaseModel`, and mirrored tests under `tests/.../<name>_test.py`.
-- **Layout**: one public symbol per `<name>/<name>.py` with a re-exporting `__init__.py`; types, protocols and models live in that same file (no `<name>_models.py`), constants in `constants.py`. Closely related symbols may share a folder (e.g. `collector/<kind>_market_collector.py`) with the `__init__.py` re-exporting them. Python folders and files are always `snake_case`.
+- **Layout**: one public symbol per `<name>/<name>.py` with a re-exporting `__init__.py`; types, protocols and models live in that same file (no `<name>_models.py`), constants in `constants.py`. Closely related symbols may share a folder (e.g. `market_service/<kind>_market_service.py`) with the `__init__.py` re-exporting them. Python folders and files are always `snake_case`.
 
 ### Scoped conventions (nested `AGENTS.md`)
 - `lib-frontend-js` → also applies to every `app-*-js` package (React Native Web).

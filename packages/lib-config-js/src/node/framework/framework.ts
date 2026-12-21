@@ -10,20 +10,23 @@ import { Config } from '@lib/config/utils/Config/Config';
 export const frameworkConfig = new Config<FrameworkConfigModel, _FrameworkConfigModel>({
   config: _framework,
 
-  params: () => ({
-    assetsUri: {
-      host: process.env.SERVER_APP_STATIC_HOST,
+  params: () => {
+    const isDevMiddleware =
+      (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') &&
+      !process.env.NODE_RUNTIME;
 
-      port:
-        process.env.SERVER_APP_STATIC_PORT ??
-        ((process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') &&
-        !process.env.NODE_RUNTIME
-          ? process.env.APP_PORT
-          : undefined),
-    },
+    return {
+      assetsUri: isDevMiddleware
+        ? undefined
+        : {
+            host: process.env.SERVER_APP_STATIC_HOST,
 
-    faviconDir: `${ASSETS_DIR}/favicon/favicon.svg`,
+            port: process.env.SERVER_APP_STATIC_PORT,
+          },
 
-    ssrContextKeys: SSR_CONTEXT_KEYS,
-  }),
+      faviconDir: `${ASSETS_DIR}/favicon/favicon.svg`,
+
+      ssrContextKeys: SSR_CONTEXT_KEYS,
+    };
+  },
 });

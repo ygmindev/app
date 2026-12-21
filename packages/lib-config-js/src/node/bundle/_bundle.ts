@@ -647,9 +647,7 @@ export const _bundle = ({
         ],
       },
 
-      hmr: {
-        protocol: 'ws',
-      },
+      hmr: true,
 
       host: true,
 

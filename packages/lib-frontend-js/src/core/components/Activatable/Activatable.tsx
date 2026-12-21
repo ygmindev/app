@@ -25,8 +25,9 @@ export const Activatable: RSFCModel<ActivatableRefModel, ActivatablePropsModel> 
 }) => {
   const { styles } = useStyles({ props });
   const isMobile = useIsMobile();
-  const isVisible = isDisabled || (isMobile && trigger == ACTIVATABLE_TRIGGER.HOVER);
-  const [isActive, isActiveSet] = useState<boolean>(isVisible);
+
+  const isInteractionSkipped = !!isDisabled || (isMobile && trigger === ACTIVATABLE_TRIGGER.HOVER);
+  const [isActive, isActiveSet] = useState(false);
   const childrenF: ReactElement | undefined | null = isFunction(children)
     ? children(isActive)
     : children;
@@ -85,7 +86,7 @@ export const Activatable: RSFCModel<ActivatableRefModel, ActivatablePropsModel> 
     }
   })();
 
-  return isVisible
+  return isInteractionSkipped
     ? childrenF
     : childrenF
       ? cloneElement(childrenF as ReactElement<{ style?: ViewStyleModel }>, {

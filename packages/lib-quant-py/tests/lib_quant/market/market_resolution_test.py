@@ -1,20 +1,17 @@
 import asyncio
 from datetime import date
-from typing import Any
 
 from lib_quant.market import (
+    HeuristicExtractor,
     MarketDomain,
     MarketObservation,
     MarketResolver,
     MarketSourceName,
-    ResolutionPolicy,
     SofrMarketSpec,
-    TreasuryMarketCollector,
+    TreasuryMarketService,
     TreasuryMarketSpec,
 )
-from lib_quant.market.models.collector.treasury_market_collector import (
-    OPENBB_TREASURY_URL,
-)
+from lib_quant.market.utils.market_service import OPENBB_TREASURY_URL
 
 from ._helpers import MockTransport, json_payload
 
@@ -43,11 +40,13 @@ def _obs(
 
 
 def _treasury_resolver(
-    keys: list[str] = ["2Y"], **policy: Any
+    keys: list[str] | None = None,
+    *,
+    prefer_latest_as_of: bool = True,
 ) -> MarketResolver:
     return MarketResolver(
-        spec=TreasuryMarketSpec(target_keys=keys),
-        policy=ResolutionPolicy(**policy),
+        spec=TreasuryMarketSpec(target_keys=keys or ["2Y"]),
+        prefer_latest_as_of=prefer_latest_as_of,
     )
 
 
@@ -66,12 +65,14 @@ def test_latest_date_and_rank_resolution() -> None:
     )
     assert row.has_as_of_mismatch and not row.has_discrepancy
     assert [a.source for a in row.alternatives] == ["openbb", "fred"]
-    assert resolved.observations_df.set_index("source")["is_selected"].to_dict() == {
+    obs_rows = resolved.observations_table.to_dataframe().to_dicts()
+    assert {r["source"]: r["is_selected"] for r in obs_rows} == {
         "openbb": False,
         "fred": False,
         "derivative_logic": True,
     }
-    assert resolved.records[0].yield_rate == 0.0463
+    assert resolved.table.to_dataframe().to_dicts()[0]["yield_rate"] == 0.0463
+    assert resolved.records[0]["yield_rate"] == 0.0463
 
     by_rank = _treasury_resolver(prefer_latest_as_of=False).resolve(obs)
     assert by_rank.rows[0].source == "openbb"
@@ -91,7 +92,9 @@ def test_same_day_discrepancy_and_tolerance() -> None:
     assert (row.source, row.has_discrepancy, row.n_agreeing) == ("openbb", True, 2)
     assert any(i.code == "CROSS_SOURCE_DISCREPANCY" for i in resolved.issues)
 
-    lenient = _treasury_resolver(tolerances={"yield_rate": 0.01}).resolve(obs)
+    lenient = MarketResolver(
+        spec=TreasuryMarketSpec(target_keys=["2Y"], discrepancy_tolerance=0.01),
+    ).resolve(obs)
     assert not lenient.has_discrepancies and lenient.rows[0].n_agreeing == 3
 
 
@@ -105,25 +108,24 @@ def test_anchor_date_and_as_of_tolerance_window() -> None:
         ]
     )
     (rec,) = resolved.records
-    assert (rec.yield_rate, rec.as_of_date, rec.price) == (
+    assert (rec["yield_rate"], rec.as_of_date, rec["price"]) == (
         0.0478,
         date(2026, 11, 20),
         None,
     )
     assert "FIELD_DATE_MISMATCH" in [i.code for i in resolved.issues]
-    assert {"yield_rate", "price"} <= set(resolved.resolved_df.field_name)
+    assert {"yield_rate", "price"} <= {
+        r["field_name"] for r in resolved.resolved_table.to_dataframe().to_dicts()
+    }
 
     sofr_obs = [
         _obs(openbb, "OVERNIGHT", "rate", 0.0391, "2026-11-19", domain=MarketDomain.SOFR),
         _obs(dl, "OVERNIGHT", "rate", 0.0391, "2026-11-20", domain=MarketDomain.SOFR),
     ]
-    sofr_res = MarketResolver(spec=SofrMarketSpec(target_keys=["OVERNIGHT"])).resolve(
-        sofr_obs
-    )
+    sofr_res = MarketResolver(spec=SofrMarketSpec(target_keys=["OVERNIGHT"])).resolve(sofr_obs)
     assert sofr_res.records[0].primary_source == "openbb"
     strict = MarketResolver(
-        spec=SofrMarketSpec(target_keys=["OVERNIGHT"]),
-        policy=ResolutionPolicy(as_of_tolerance_days=0),
+        spec=SofrMarketSpec(target_keys=["OVERNIGHT"], as_of_tolerance_days=0),
     ).resolve(sofr_obs)
     assert strict.records[0].primary_source == "derivative_logic"
 
@@ -136,10 +138,12 @@ def test_collection_survives_failures_and_flattens_observations() -> None:
                     OPENBB_TREASURY_URL, [{"date": "2026-11-19", "year_2": 0.0476}]
                 )
             },
-            exploding=["thefinancials.com"],
+            exploding=["derivativelogic.com"],
         )
-        collection = await TreasuryMarketCollector(
-            tenors=["2Y"], transport=transport
+        collection = await TreasuryMarketService(
+            extractor=HeuristicExtractor(),
+            spec=TreasuryMarketSpec(target_keys=["2Y"]),
+            transport=transport,
         ).collect()
         by_source = {c.source: c for c in collection.sources}
         assert list(by_source) == ["openbb", "fred", "derivative_logic"]
@@ -155,9 +159,11 @@ def test_collection_survives_failures_and_flattens_observations() -> None:
             0.0476,
         )
         resolved = collection.resolve()
-        assert resolved.get("2Y").yield_rate == 0.0476
-        assert {
-            i.field_name for i in resolved.issues if i.code == "SOURCE_UNAVAILABLE"
-        } == {"fred", "derivative_logic"}
+        rec_2y = resolved.get("2Y")
+        assert rec_2y is not None and rec_2y["yield_rate"] == 0.0476
+        assert {i.field_name for i in resolved.issues if i.code == "SOURCE_UNAVAILABLE"} == {
+            "fred",
+            "derivative_logic",
+        }
 
     asyncio.run(_run())

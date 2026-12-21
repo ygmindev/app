@@ -1,3 +1,4 @@
+from lib_ai.agent.utils.closeable.closeable import Closeable
 from lib_quant.market.constants import PayloadFormat
 from lib_quant.market.models.semantic_block.semantic_block import RawPayload
 from lib_shared.core.utils.base_model.base_model import BaseModel
@@ -17,7 +18,7 @@ DEFAULT_BROWSER_HEADERS: dict[str, str] = {
 }
 
 
-class BaseTransport(BaseModel):
+class BaseTransport(Closeable, BaseModel):
     name: str = Field(default="base")
     timeout_seconds: float = Field(default=15.0)
     default_headers: dict[str, str] = Field(default_factory=lambda: dict(DEFAULT_BROWSER_HEADERS))
@@ -25,6 +26,10 @@ class BaseTransport(BaseModel):
     def supports(self, url: str) -> bool:
         """Whether this transport can fetch `url` (checked by `CompositeTransport`)."""
         return True
+
+    def record_key_for_url(self, url: str) -> str | None:
+        """Domain key for a single-series URL, if known (lets the collector skip unneeded URLs)."""
+        return None
 
     async def fetch(
         self,

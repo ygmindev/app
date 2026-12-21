@@ -46,9 +46,7 @@ def test_table_blocks_extract_headers_and_context_date() -> None:
         "<tr><td>2 Year</td><td>4.20%</td></tr></table></body></html>"
     )
     doc = DocumentDistiller().distill(
-        html_payload("https://example.com/rates", html).clone(
-            detected_format=PayloadFormat.HTML
-        )
+        html_payload("https://example.com/rates", html).clone(detected_format=PayloadFormat.HTML)
     )
     (block,) = [b for b in doc.blocks if b.block_id == "html_table_0"]
     assert block.headers == ["Term", "Mid Rate"]

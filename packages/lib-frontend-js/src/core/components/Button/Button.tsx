@@ -300,6 +300,7 @@ export const Button = <TType = void,>({
         <Appearable
           defaultState={ELEMENT_STATE.ACTIVE}
           isActive={!isLoading}
+          isCenter
           isFullWidth={!isVertical}
           isLazy={false}>
           {childrenF}

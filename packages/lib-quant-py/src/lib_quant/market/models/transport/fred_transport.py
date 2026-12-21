@@ -5,16 +5,41 @@ from urllib.parse import urlparse
 
 import pandas as pd
 from fredapi import Fred
-from lib_quant.market.constants import PayloadFormat, TransportStatus
+from lib_quant.market.constants import PayloadFormat, SofrRateType, TransportStatus
 from lib_quant.market.models.semantic_block.semantic_block import RawPayload
 from lib_quant.market.models.transport.base_transport import BaseTransport
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.get_env import get_env
 
 FRED_URL_PREFIX = "fred://fred.stlouisfed.org/"
-FRED_URL_TEMPLATE = FRED_URL_PREFIX + "{symbol}"
 FRED_API_KEY_ENV = "SERVER_FRED_API_KEY"
 DEFAULT_VALUE_FIELD = "rate"
+
+FRED_TREASURY_SERIES: dict[str, str] = {
+    "1M": "DGS1MO",
+    "3M": "DGS3MO",
+    "6M": "DGS6MO",
+    "1Y": "DGS1",
+    "2Y": "DGS2",
+    "3Y": "DGS3",
+    "5Y": "DGS5",
+    "7Y": "DGS7",
+    "10Y": "DGS10",
+    "20Y": "DGS20",
+    "30Y": "DGS30",
+}
+
+FRED_SOFR_SERIES: dict[str, str] = {
+    SofrRateType.OVERNIGHT: "SOFR",
+    SofrRateType.AVG_30D: "SOFR30DAYAVG",
+    SofrRateType.AVG_90D: "SOFR90DAYAVG",
+    SofrRateType.AVG_180D: "SOFR180DAYAVG",
+}
+
+FRED_RECORD_KEY_BY_SERIES: dict[str, str] = {
+    **{series: key for key, series in FRED_TREASURY_SERIES.items()},
+    **{series: key for key, series in FRED_SOFR_SERIES.items()},
+}
 
 
 class FredTransport(BaseTransport):
@@ -22,9 +47,9 @@ class FredTransport(BaseTransport):
     Official St. Louis Fed (FRED) observations via `fredapi`.
 
     One URL per series, `fred://fred.stlouisfed.org/<SERIES_ID>` (e.g. `DGS2`). The
-    latest non-missing observation is returned as a JSON object with the same keys
-    the market specs already map: `rate` (percent, as published) and `as_of_date`.
-    Needs a free key in `SERVER_FRED_API_KEY` (or `api_key`).
+    latest non-missing observation is returned as JSON with `rate`, `as_of_date`, and
+    a domain `record_key` looked up from `FRED_RECORD_KEY_BY_SERIES`. Needs a free key
+    in `SERVER_FRED_API_KEY` (or `api_key`).
     """
 
     name: str = Field(default="fred")
@@ -34,6 +59,11 @@ class FredTransport(BaseTransport):
 
     def supports(self, url: str) -> bool:
         return url.startswith(FRED_URL_PREFIX)
+
+    def record_key_for_url(self, url: str) -> str | None:
+        if not self.supports(url):
+            return None
+        return FRED_RECORD_KEY_BY_SERIES.get(urlparse(url).path.strip("/"))
 
     async def fetch(
         self,
@@ -72,11 +102,13 @@ class FredTransport(BaseTransport):
                 error_message=f"No recent observations for {series_id}",
             )
         as_of = pd.Timestamp(observed.index[-1]).date()
-        body = {
+        body: dict[str, object] = {
             "series_id": series_id,
             DEFAULT_VALUE_FIELD: float(observed.iloc[-1]),
             "as_of_date": as_of.isoformat() if isinstance(as_of, date) else str(as_of),
         }
+        if record_key := FRED_RECORD_KEY_BY_SERIES.get(series_id):
+            body["record_key"] = record_key
         return RawPayload(
             url=url,
             transport_name=self.name,

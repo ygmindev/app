@@ -4,7 +4,6 @@ import re
 from typing import Any
 
 from dateutil import parser as date_parser
-
 from lib_quant.datetime.constants import DATE_UNIT_ALIASES, DateUnit
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.constants import (
@@ -33,9 +32,7 @@ _UNIT_WORD_PATTERN = "|".join(
         reverse=True,
     )
 )
-_UNIT_FIRST_RE = re.compile(
-    rf"(?P<unit>{_UNIT_WORD_PATTERN})[\s_\-]*0?(?P<num>\d{{1,3}})"
-)
+_UNIT_FIRST_RE = re.compile(rf"(?P<unit>{_UNIT_WORD_PATTERN})[\s_\-]*0?(?P<num>\d{{1,3}})")
 _SYMBOL_TENOR_RE = re.compile(
     rf"(?:TMUBMUSD|BC_|^US|^UST|^T)0?(?P<num>\d{{1,2}})(?P<unit>{_UNIT_PATTERN})"
     r"T?(?:$|[=_\s])"
@@ -49,9 +46,7 @@ _THIRTY_SECONDS_RE = re.compile(
     r"^\s*(?P<handle>\d{2,3})\s*[-':]\s*(?P<ticks>\d{1,2})"
     r"(?P<frac>\+|\d(?:/\d+)?)?\s*$"
 )
-_MIXED_FRAC_RE = re.compile(
-    r"^\s*(?P<whole>\d{1,3})\s+(?P<num>\d{1,2})\s*/\s*(?P<den>\d{1,3})\s*$"
-)
+_MIXED_FRAC_RE = re.compile(r"^\s*(?P<whole>\d{1,3})\s+(?P<num>\d{1,2})\s*/\s*(?P<den>\d{1,3})\s*$")
 _AS_OF_DATE_RE = re.compile(
     r"(?:as\s+of|updated(?:\s+on)?|effective(?:\s+date)?|price\s+date|date)"
     r"\s*[:\-]?\s*"
@@ -69,6 +64,7 @@ _STRICT_DATE_RE = re.compile(
     r"|\d{1,2}[-\s][A-Za-z]{3,9}\.?[-\s,]+\d{2,4}"
     r"|[A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{2,4})$"
 )
+
 
 class FinancialParser:
     """Deterministic financial string parser for tenors, 32nds prices, rates & dates."""
@@ -103,9 +99,7 @@ class FinancialParser:
         upper = text.upper()
         unit_first = _UNIT_FIRST_RE.fullmatch(upper)
         if unit_first is not None:
-            return cls._period_from_num_unit(
-                int(unit_first.group("num")), unit_first.group("unit")
-            )
+            return cls._period_from_num_unit(int(unit_first.group("num")), unit_first.group("unit"))
 
         match = _SYMBOL_TENOR_RE.search(upper) or _PROSE_TENOR_RE.search(upper)
         if match is None:
@@ -114,10 +108,7 @@ class FinancialParser:
 
     @staticmethod
     def _period_from_num_unit(num: int, unit: str) -> Period:
-        if (
-            DATE_UNIT_ALIASES[unit.upper()] == DateUnit.WEEK
-            and num in _BILL_WEEK_TENORS
-        ):
+        if DATE_UNIT_ALIASES[unit.upper()] == DateUnit.WEEK and num in _BILL_WEEK_TENORS:
             return _BILL_WEEK_TENORS[num]
         return Period.from_label(f"{num}{unit}")
 

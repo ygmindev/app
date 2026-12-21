@@ -1,3 +1,4 @@
+import { SCROLL_TYPE } from '@lib/frontend/core/components/ScrollView/ScrollView.constants';
 import { Text } from '@lib/frontend/core/components/Text/Text';
 import { VirtualizedList } from '@lib/frontend/core/components/VirtualizedList/VirtualizedList';
 import { Wrapper } from '@lib/frontend/core/components/Wrapper/Wrapper';
@@ -30,9 +31,9 @@ import {
 
 export const Library = <TType extends unknown>({
   Component,
-  Renderer,
   defaultProps,
   minWidth,
+  Renderer,
   title,
   variants,
   ...props
@@ -95,7 +96,8 @@ export const Library = <TType extends unknown>({
                 <Wrapper
                   key={id}
                   pBottom
-                  s={THEME_SIZE.SMALL}>
+                  s={THEME_SIZE.SMALL}
+                  shrink={false}>
                   <Wrapper
                     border
                     isHorizontalScrollable
@@ -135,6 +137,7 @@ export const Library = <TType extends unknown>({
               );
             }}
             s
+            scrollType={SCROLL_TYPE.BUTTON}
           />
         </Wrapper>
       ))}

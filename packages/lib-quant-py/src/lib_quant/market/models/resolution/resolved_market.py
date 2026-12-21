@@ -1,15 +1,20 @@
 from datetime import date
 from typing import Any
 
-import pandas as pd
+from lib_ai.data.table_data import TableData
 from lib_quant.datetime.models.period.period import Period
-from lib_quant.market.constants import MarketDomain
-from lib_quant.market.models.market_record.base_market_record import BaseMarketRecord
+from lib_quant.market.models.market_record.market_record import MarketRecord
 from lib_quant.market.models.observation.market_observation import MarketObservation
 from lib_quant.market.models.provenance.provenance import ValidationIssue
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
-from pydantic import SerializeAsAny
+
+
+def _rows_to_table(rows: list[dict[str, Any]]) -> TableData:
+    if not rows:
+        return TableData.from_dict({})
+    keys = list(dict.fromkeys(k for row in rows for k in row))
+    return TableData.from_dict({k: [row.get(k) for row in rows] for k in keys})
 
 
 class ResolvedAlternative(BaseModel):
@@ -29,7 +34,7 @@ class ResolvedAlternative(BaseModel):
 class ResolvedObservation(BaseModel):
     """The chosen value for one key and field, with how it was chosen."""
 
-    domain: MarketDomain
+    domain: str
     record_key: str
     field_name: str
     as_of_date: date
@@ -66,15 +71,15 @@ class ResolvedObservation(BaseModel):
         }
 
 
-class ResolvedMarket[TRecord: BaseMarketRecord](BaseModel):
+class ResolvedMarket(BaseModel):
     """
     The final, decided view of a collection: one chosen value per key and field
-    (`rows`), typed records built from them, and every discrepancy flagged.
+    (`rows`), records built from them, and every discrepancy flagged.
     """
 
-    domain: MarketDomain
+    domain: str
     rows: list[ResolvedObservation] = Field(default_factory=list)
-    records: list[SerializeAsAny[TRecord]] = Field(default_factory=list)
+    records: list[MarketRecord] = Field(default_factory=list)
     observations: list[MarketObservation] = Field(default_factory=list)
     target_keys: list[str] = Field(default_factory=list)
     missing_keys: list[str] = Field(default_factory=list)
@@ -89,27 +94,37 @@ class ResolvedMarket[TRecord: BaseMarketRecord](BaseModel):
     def has_discrepancies(self) -> bool:
         return any(row.has_discrepancy for row in self.rows)
 
-    def get(self, key: str | Period) -> TRecord | None:
+    def get(self, key: str | Period) -> MarketRecord | None:
         label = key.label if isinstance(key, Period) else key
         return next((rec for rec in self.records if rec.record_key == label), None)
 
     @property
-    def df(self) -> pd.DataFrame:
-        """Typed records, one row per instrument."""
-        rows = [rec.to_db_dict(include_provenance=False) for rec in self.records]
-        return pd.DataFrame(rows)
+    def table(self) -> TableData:
+        """Records, one row per instrument."""
+        return _rows_to_table(
+            [
+                {
+                    "record_key": rec.record_key,
+                    "as_of_date": rec.as_of_date,
+                    **rec.values,
+                    "primary_source": rec.primary_source,
+                }
+                for rec in self.records
+            ]
+        )
 
     @property
-    def resolved_df(self) -> pd.DataFrame:
+    def resolved_table(self) -> TableData:
         """The decision table: one row per key and field, with discrepancy flags."""
-        return pd.DataFrame([row.to_row() for row in self.rows])
+        return _rows_to_table([row.to_row() for row in self.rows])
 
     @property
-    def observations_df(self) -> pd.DataFrame:
+    def observations_table(self) -> TableData:
         """Every collected observation, marking the ones that were chosen."""
         chosen = {row.selected.identity for row in self.rows}
-        frame = pd.DataFrame([obs.model_dump(mode="json") for obs in self.observations])
-        if frame.empty:
-            return frame
-        frame["is_selected"] = [obs.identity in chosen for obs in self.observations]
-        return frame
+        return _rows_to_table(
+            [
+                {**obs.model_dump(mode="json"), "is_selected": obs.identity in chosen}
+                for obs in self.observations
+            ]
+        )

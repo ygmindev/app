@@ -1,4 +1,4 @@
-from .market_resolver import MarketResolver, ResolutionPolicy
+from .market_resolver import MarketResolver
 from .resolved_market import (
     ResolvedAlternative,
     ResolvedMarket,
@@ -7,7 +7,6 @@ from .resolved_market import (
 
 __all__ = [
     "MarketResolver",
-    "ResolutionPolicy",
     "ResolvedAlternative",
     "ResolvedMarket",
     "ResolvedObservation",

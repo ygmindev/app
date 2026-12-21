@@ -1,38 +1,45 @@
+from contextvars import ContextVar, Token
 from types import TracebackType
-from typing import Any, Literal, Self, Sequence
+from typing import Any, Literal, Self, Sequence, cast
 
 from beanie import BulkWriter, SortDirection, init_beanie
 from lib_config.database.database import DatabaseConfigModel
 from lib_model.core.utils.database_entity.database_entity import DatabaseEntity
-from pymongo import AsyncMongoClient
-
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.private_field.private_field import PrivateField
 from lib_shared.database.utils.database.constants import UpsertStrategy
+from pymongo import AsyncMongoClient
+
 
 class CreateResultModel[TType: DatabaseEntity](BaseModel):
     result: TType
     success: bool
+
 
 class CreateManyResultModel[TType: DatabaseEntity](BaseModel):
     result: list[TType]
     count: int
     success: bool
 
+
 class FindResultModel[TType: DatabaseEntity](BaseModel):
     result: list[TType]
+
 
 class UpdateResultModel[TType: DatabaseEntity](BaseModel):
     result: TType
     success: bool
 
+
 class DeleteResultModel(BaseModel):
     result: str
     success: bool
 
+
 class UpsertResultModel[TType: DatabaseEntity](BaseModel):
     result: TType
     success: bool
+
 
 class UpsertManyResultModel[TType: DatabaseEntity](BaseModel):
     result: list[TType]
@@ -40,10 +47,22 @@ class UpsertManyResultModel[TType: DatabaseEntity](BaseModel):
     replaced: int
     success: bool
 
+
+_CURRENT_DATABASE: ContextVar["Database | None"] = ContextVar(
+    "current_database",
+    default=None,
+)
+
+
 class _Database(BaseModel):
     config: DatabaseConfigModel
 
     _client: AsyncMongoClient = PrivateField()
+    _context_token: Token["Database | None"] | None = PrivateField(default=None)
+
+    @classmethod
+    def current(cls) -> Self | None:
+        return cast(Self | None, _CURRENT_DATABASE.get())
 
     def model_post_init(self, __context: Any) -> None:
         self._client = AsyncMongoClient(
@@ -71,6 +90,7 @@ class _Database(BaseModel):
         except BaseException:
             await self.close()
             raise
+        self._context_token = _CURRENT_DATABASE.set(cast("Database", self))
         return self
 
     async def __aexit__(
@@ -79,7 +99,12 @@ class _Database(BaseModel):
         exc: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        await self.close()
+        try:
+            await self.close()
+        finally:
+            if self._context_token is not None:
+                _CURRENT_DATABASE.reset(self._context_token)
+                self._context_token = None
 
     async def create[TType: DatabaseEntity](
         self,
@@ -134,9 +159,7 @@ class _Database(BaseModel):
                 *(
                     (
                         s[0],
-                        SortDirection.ASCENDING
-                        if s[1] == 1
-                        else SortDirection.DESCENDING,
+                        SortDirection.ASCENDING if s[1] == 1 else SortDirection.DESCENDING,
                     )
                     for s in sort
                 )
@@ -255,5 +278,6 @@ class _Database(BaseModel):
             replaced=replaced,
             success=True,
         )
+
 
 class Database(_Database): ...

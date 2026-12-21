@@ -17,9 +17,21 @@ export const _webPlugin: _WebPluginModel = async (server, { config, root }) => {
     !environment.variables.NODE_RUNTIME
   ) {
     const { createDevMiddleware } = await import('vike/server');
+    const bundleConfig = _bundle(config);
     const { devMiddleware } = await createDevMiddleware({
       root,
-      viteConfig: { configFile: false, ..._bundle(config), root },
+      viteConfig: {
+        configFile: false,
+        ...bundleConfig,
+        root,
+        server: {
+          ...bundleConfig.server,
+          hmr:
+            bundleConfig.server?.hmr && typeof bundleConfig.server.hmr === 'object'
+              ? { ...bundleConfig.server.hmr, server: server._app.server }
+              : { server: server._app.server },
+        },
+      },
     });
     server._app.use(devMiddleware);
   }

@@ -7,24 +7,25 @@ from typing import Any
 import pandas as pd
 from lib_quant.market import (
     CompositeTransport,
+    ExtractSourceNode,
     FinancialParser,
     HttpTransport,
-    MarketDataCollectionAgent,
     MarketSource,
     OpenBBTransport,
     PayloadFormat,
-    SofrMarketCollector,
-    SwapMarketCollector,
+    SofrMarketSpec,
+    SwapMarketSpec,
     TransportStatus,
-    TreasuryMarketCollector,
+    TreasuryMarketSpec,
 )
 from lib_quant.market.models.transport.openbb_transport import OPENBB_URL_PREFIX
+from lib_quant.market.utils.market_service import (
+    OPENBB_OIS_URL,
+    OPENBB_SOFR_URL,
+    OPENBB_TREASURY_URL,
+)
 
 from ._helpers import MockTransport, json_payload
-
-TREASURY_URL = OPENBB_URL_PREFIX + (
-    "fixedincome.government.treasury_rates?provider=federal_reserve&latest=1"
-)
 
 
 class _Command:
@@ -75,7 +76,7 @@ def test_unit_first_tenor_labels() -> None:
 def test_openbb_transport_fetch_nan_empty_and_errors() -> None:
     cmd = _Command(_treasury_frame())
     transport = _FakeOpenBB(obb=_ns("fixedincome.government.treasury_rates", cmd))
-    payload = asyncio.run(transport.fetch(TREASURY_URL))
+    payload = asyncio.run(transport.fetch(OPENBB_TREASURY_URL))
     assert payload.status == TransportStatus.SUCCESS
     assert cmd.calls == [
         {
@@ -94,7 +95,13 @@ def test_openbb_transport_fetch_nan_empty_and_errors() -> None:
     sofr_url = OPENBB_URL_PREFIX + "fixedincome.rate.sofr?provider=federal_reserve"
     sofr_t = _FakeOpenBB(obb=_ns("fixedincome.rate.sofr", _Command(sofr_frame)))
     assert json.loads(asyncio.run(sofr_t.fetch(sofr_url)).text) == [
-        {"date": "2026-11-19", "rate": 0.0391, "volume": None}
+        {
+            "date": "2026-11-19",
+            "rate": 0.0391,
+            "volume": None,
+            "rate_type": "OVERNIGHT",
+            "record_key": "OVERNIGHT",
+        }
     ]
 
     empty_t = _FakeOpenBB(obb=_ns("fixedincome.rate.sofr", _Command(sofr_frame.iloc[0:0])))
@@ -122,68 +129,59 @@ def test_composite_routes_openbb_past_http() -> None:
         obb=_ns("fixedincome.government.treasury_rates", _Command(_treasury_frame()))
     )
     payload = asyncio.run(
-        CompositeTransport(transports=[_ExplodingHttp(), openbb]).fetch(TREASURY_URL)
+        CompositeTransport(transports=[_ExplodingHttp(), openbb]).fetch(OPENBB_TREASURY_URL)
     )
     assert (payload.status, payload.transport_name) == (TransportStatus.SUCCESS, "openbb")
 
 
 def test_collectors_read_openbb_curves() -> None:
-    async def _run() -> None:
-        t_obb = _FakeOpenBB(
-            obb=_ns("fixedincome.government.treasury_rates", _Command(_treasury_frame()))
-        )
-        t_col = TreasuryMarketCollector(tenors=["3M", "2Y", "10Y"], transport=t_obb)
-        t_res = await MarketDataCollectionAgent(
-            spec=t_col.build_spec(),
-            transport=t_obb,
-            sources=[s for s in t_col.sources if s.name == "openbb"],
-        ).collect()
-        assert {r.record_key: r.yield_rate for r in t_res.records} == {
-            "3M": 0.0434,
-            "2Y": 0.0476,
-            "10Y": 0.0504,
+    sofr_frame = pd.DataFrame({"rate": [0.0391]}, index=pd.Index([date(2026, 11, 19)], name="date"))
+    ois_frame = pd.DataFrame(
+        {
+            "date": [date(2026, 11, 20)] * 2,
+            "as_of_date": [date(2026, 11, 20), date(2026, 11, 19)],
+            "tenor": ["2Y", "10Y"],
+            "rate": [4.545, 4.58],
         }
-
-        s_frame = pd.DataFrame(
-            {"rate": [0.0391]},
-            index=pd.Index([date(2026, 11, 19)], name="date"),
+    )
+    cases = [
+        (
+            TreasuryMarketSpec(target_keys=["3M", "2Y", "10Y"]),
+            OPENBB_TREASURY_URL,
+            "fixedincome.government.treasury_rates",
+            _treasury_frame(),
+            {"3M": 0.0434, "2Y": 0.0476, "10Y": 0.0504},
+        ),
+        (
+            SofrMarketSpec(target_keys=["OVERNIGHT"]),
+            OPENBB_SOFR_URL,
+            "fixedincome.rate.sofr",
+            sofr_frame,
+            {"OVERNIGHT": 0.0391},
+        ),
+        (
+            SwapMarketSpec(target_keys=["2Y", "10Y"]),
+            OPENBB_OIS_URL,
+            "cftc.ois_curve",
+            ois_frame,
+            {"2Y": 0.04545, "10Y": 0.0458},
+        ),
+    ]
+    for spec, url, command, frame, expected in cases:
+        result = asyncio.run(
+            ExtractSourceNode(
+                spec=spec,
+                transport=_FakeOpenBB(obb=_ns(command, _Command(frame))),
+                sources=[MarketSource(name="openbb", url=url, format_hint=PayloadFormat.JSON)],
+            ).collect()
         )
-        s_obb = _FakeOpenBB(obb=_ns("fixedincome.rate.sofr", _Command(s_frame)))
-        s_col = SofrMarketCollector(rate_types=["OVERNIGHT"], transport=s_obb)
-        s_res = await MarketDataCollectionAgent(
-            spec=s_col.build_spec(),
-            transport=s_obb,
-            sources=[s for s in s_col.sources if s.name == "openbb"],
-        ).collect()
-        assert s_res.records[0].rate == 0.0391
-
-        ois_frame = pd.DataFrame(
-            {
-                "date": [date(2026, 11, 20)] * 2,
-                "as_of_date": [date(2026, 11, 20), date(2026, 11, 19)],
-                "tenor": ["2Y", "10Y"],
-                "rate": [4.545, 4.58],
-            }
-        )
-        ois_obb = _FakeOpenBB(obb=_ns("cftc.ois_curve", _Command(ois_frame)))
-        ois_col = SwapMarketCollector(tenors=["2Y", "10Y"], transport=ois_obb)
-        ois_res = await MarketDataCollectionAgent(
-            spec=ois_col.build_spec(),
-            transport=ois_obb,
-            sources=[s for s in ois_col.sources if s.name == "openbb"],
-        ).collect()
-        assert {r.record_key: r.rate for r in ois_res.records} == {
-            "2Y": 0.04545,
-            "10Y": 0.0458,
-        }
-
-    asyncio.run(_run())
+        assert {r.record_key: r[spec.primary_field] for r in result.records} == expected
 
 
 def test_cross_source_freshness_merging_and_fallback() -> None:
     vendor_url = "https://vendor.example/treasuries.json"
     sources = [
-        MarketSource(name="openbb", url=TREASURY_URL, format_hint=PayloadFormat.JSON),
+        MarketSource(name="openbb", url=OPENBB_TREASURY_URL, format_hint=PayloadFormat.JSON),
         MarketSource(name="vendor", url=vendor_url, format_hint=PayloadFormat.JSON),
     ]
 
@@ -203,34 +201,33 @@ def test_cross_source_freshness_merging_and_fallback() -> None:
             )
         }
         if openbb_day is not None:
-            responses[TREASURY_URL] = json_payload(
-                TREASURY_URL, [{"date": openbb_day, "year_2": 0.0476}]
+            responses[OPENBB_TREASURY_URL] = json_payload(
+                OPENBB_TREASURY_URL, [{"date": openbb_day, "year_2": 0.0476}]
             )
-        agent = MarketDataCollectionAgent(
-            spec=TreasuryMarketCollector(tenors=["2Y"]).build_spec(),
+        agent = ExtractSourceNode(
+            spec=TreasuryMarketSpec(target_keys=["2Y"]),
             transport=MockTransport(responses=responses),
             sources=sources,
-            stop_when_complete=False,
         )
         return asyncio.run(agent.collect())
 
     fresher = _run("2026-11-19", "2026-11-20").records[0]
-    assert (fresher.primary_source, fresher.yield_rate, fresher.price) == (
+    assert (fresher.primary_source, fresher["yield_rate"], fresher["price"]) == (
         "vendor",
         0.0463,
         99.99,
     )
 
     older = _run("2026-11-20", "2026-11-19").records[0]
-    assert (older.primary_source, older.yield_rate, older.price, older.coupon) == (
+    assert (older.primary_source, older["yield_rate"], older["price"], older["coupon"]) == (
         "openbb",
         0.0476,
         None,
-        0.04625,
+        None,
     )
 
     same_day = _run("2026-11-20", "2026-11-20").records[0]
-    assert (same_day.primary_source, same_day.yield_rate, same_day.price) == (
+    assert (same_day.primary_source, same_day["yield_rate"], same_day["price"]) == (
         "openbb",
         0.0476,
         99.99,

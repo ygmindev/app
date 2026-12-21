@@ -15,12 +15,16 @@ from lib_model.market.market_data_point.constants import MARKET_DATA_POINT_KEYS
 from lib_model.market.market_data_point.market_data_point import MarketDataPoint
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market import (
+    HeuristicExtractor,
     MarketDataLoader,
     MarketDataStore,
-    MarketDomain,
-    TreasuryMarketCollector,
+    SofrMarketService,
+    SofrMarketSpec,
+    TreasuryMarketService,
+    TreasuryMarketSpec,
 )
-from lib_quant.market.models.collector.treasury_market_collector import (
+from lib_quant.market.utils.market_service import (
+    OPENBB_SOFR_URL,
     OPENBB_TREASURY_URL,
 )
 from lib_shared.database.utils.database.database import Database
@@ -88,8 +92,13 @@ async def _collect_and_save(
             )
         }
     )
-    collector = TreasuryMarketCollector(tenors=["2Y"], transport=transport)
-    return await MarketDataStore(database=database).collect_and_save(collector)
+    collection = await TreasuryMarketService(
+        database=None,
+        extractor=HeuristicExtractor(),
+        spec=TreasuryMarketSpec(target_keys=["2Y"]),
+        transport=transport,
+    ).collect()
+    return await MarketDataStore(database=database).save(collection)
 
 
 def test_market_entities_registered() -> None:
@@ -100,7 +109,7 @@ def test_market_entities_registered() -> None:
 
 def test_empty_sources_and_run_source_conversion() -> None:
     async def _run() -> None:
-        empty = await TreasuryMarketCollector(sources=[]).collect()
+        empty = await TreasuryMarketService(extractor=HeuristicExtractor(), sources=[]).collect()
         assert empty.sources == []
         assert empty.observations == []
 
@@ -111,7 +120,11 @@ def test_empty_sources_and_run_source_conversion() -> None:
                 )
             }
         )
-        collection = await TreasuryMarketCollector(tenors=["2Y"], transport=transport).collect()
+        collection = await TreasuryMarketService(
+            extractor=HeuristicExtractor(),
+            spec=TreasuryMarketSpec(target_keys=["2Y"]),
+            transport=transport,
+        ).collect()
         run_sources = [
             MarketDataStore._to_run_source(
                 source, sum(1 for obs in collection.observations if obs.source == source.source)
@@ -163,37 +176,81 @@ def test_loader_at_history_and_source_priority() -> None:
             MarketDataPoint,
             MARKET_DATA_POINT_KEYS,
         )
-        loader = MarketDataLoader(database=database)
+        loader = MarketDataLoader(spec=TreasuryMarketSpec(), database=database)
 
-        latest = await loader.at(
-            MarketDomain.TREASURY, ["2Y", Period(years=5)], fields=["yield_rate"]
-        )
+        latest = await loader.at(["2Y", Period(years=5)], fields=["yield_rate"])
         assert _rows(latest) == [
-            {"as_of_date": _NOV_19, "yield_rate_2Y": 0.0476, "yield_rate_5Y": 0.0450}
+            {
+                "record_key": "2Y",
+                "as_of_date": _NOV_19,
+                "source": "openbb",
+                "yield_rate": 0.0476,
+            },
+            {
+                "record_key": "5Y",
+                "as_of_date": _NOV_19,
+                "source": "fred",
+                "yield_rate": 0.0450,
+            },
         ]
-        fred_first = await loader.at(
-            MarketDomain.TREASURY,
-            ["2Y"],
-            fields=["yield_rate"],
-            sources=["fred", "openbb"],
-        )
-        assert _rows(fred_first)[0]["yield_rate_2Y"] == 0.0480
+        fred_first = await loader.at(["2Y"], fields=["yield_rate"], sources=["fred", "openbb"])
+        assert _rows(fred_first)[0]["yield_rate"] == 0.0480
+        assert _rows(fred_first)[0]["source"] == "fred"
 
-        all_fields = await loader.at(MarketDomain.TREASURY, ["2Y"])
+        all_fields = await loader.at(["2Y"])
         assert all_fields.columns == [
+            "record_key",
             "as_of_date",
-            "yield_rate_2Y",
-            "price_2Y",
-            "cusip_2Y",
+            "source",
+            "yield_rate",
+            "price",
+            "cusip",
         ]
-        assert _rows(all_fields)[0]["cusip_2Y"] == "91282CKX"
+        assert _rows(all_fields)[0]["cusip"] == "91282CKX"
+        assert _rows(all_fields)[0]["source"] == "openbb"
 
-        hist = await loader.history(MarketDomain.TREASURY, ["2Y", "5Y"], fields=["yield_rate"])
+        hist = await loader.history(["2Y", "5Y"], fields=["yield_rate"])
         assert [r["as_of_date"] for r in _rows(hist)] == [_NOV_18, _NOV_19]
 
         for bad in ([], ["rate"], ["as_of_date"]):
             with pytest.raises(ValueError, match="fields must be among"):
-                await loader.at(MarketDomain.TREASURY, ["2Y"], fields=bad)
+                await loader.at(["2Y"], fields=bad)
+
+        await database.upsert_many(
+            [_point("openbb", "3M", 0.0410, _NOV_18)],
+            MarketDataPoint,
+            MARKET_DATA_POINT_KEYS,
+        )
+        filled = await loader.at(["3M", "2Y"], fields=["yield_rate"])
+        assert _rows(filled) == [
+            {
+                "record_key": "3M",
+                "as_of_date": _NOV_18,
+                "source": "openbb",
+                "yield_rate": 0.0410,
+            },
+            {
+                "record_key": "2Y",
+                "as_of_date": _NOV_19,
+                "source": "openbb",
+                "yield_rate": 0.0476,
+            },
+        ]
+        exact = await loader.at(["3M", "2Y"], fields=["yield_rate"], as_of_date=_NOV_19)
+        assert _rows(exact) == [
+            {
+                "record_key": "3M",
+                "as_of_date": None,
+                "source": None,
+                "yield_rate": None,
+            },
+            {
+                "record_key": "2Y",
+                "as_of_date": _NOV_19,
+                "source": "openbb",
+                "yield_rate": 0.0476,
+            },
+        ]
 
     _with_database(_test)
 
@@ -209,15 +266,64 @@ def test_loader_resolve_and_max_age() -> None:
             MarketDataPoint,
             MARKET_DATA_POINT_KEYS,
         )
-        recent = await MarketDataLoader(database=database).resolve(
-            MarketDomain.TREASURY, ["2Y", "5Y"]
+        recent = await MarketDataLoader(spec=TreasuryMarketSpec(), database=database).resolve(
+            ["2Y", "5Y"]
         )
         assert [r.record_key for r in recent.records] == ["2Y"]
         assert recent.missing_keys == ["5Y"] and recent.has_discrepancies
 
-        wide = await MarketDataLoader(database=database, max_age_days=30).resolve(
-            MarketDomain.TREASURY, ["2Y", "5Y"]
-        )
+        wide = await MarketDataLoader(
+            spec=TreasuryMarketSpec(), database=database, max_age_days=30
+        ).resolve(["2Y", "5Y"])
         assert [r.record_key for r in wide.records] == ["2Y", "5Y"]
+
+    _with_database(_test)
+
+
+def test_service_collect_then_read() -> None:
+    async def _test(database: Database) -> None:
+        transport = MockTransport(
+            responses={
+                OPENBB_TREASURY_URL: json_payload(
+                    OPENBB_TREASURY_URL, [{"date": "2026-11-19", "year_2": 0.0476}]
+                ),
+                OPENBB_SOFR_URL: json_payload(
+                    OPENBB_SOFR_URL,
+                    [{"date": "2026-11-19", "rate": 0.0430, "record_key": "OVERNIGHT"}],
+                ),
+            }
+        )
+        treasury = TreasuryMarketService(
+            database=database,
+            extractor=HeuristicExtractor(),
+            spec=TreasuryMarketSpec(target_keys=["2Y"]),
+            transport=transport,
+        )
+        sofr = SofrMarketService(
+            database=database,
+            extractor=HeuristicExtractor(),
+            spec=SofrMarketSpec(target_keys=["OVERNIGHT"]),
+            transport=transport,
+        )
+        await asyncio.gather(treasury.collect(), sofr.collect())
+
+        latest = await treasury.at(fields=["yield_rate"])
+        assert _rows(latest) == [
+            {
+                "record_key": "2Y",
+                "as_of_date": _NOV_19,
+                "source": "openbb",
+                "yield_rate": 0.0476,
+            }
+        ]
+        hist = await treasury.history(fields=["yield_rate"])
+        assert _rows(hist) == [{"as_of_date": _NOV_19, "yield_rate_2Y": 0.0476}]
+        resolved = await treasury.resolve()
+        assert [r.record_key for r in resolved.records] == ["2Y"]
+
+        read_only = TreasuryMarketService(spec=TreasuryMarketSpec(target_keys=["2Y"]))
+        assert _rows(await read_only.at(fields=["yield_rate"]))[0]["yield_rate"] == 0.0476
+        assert read_only._collector is None
+        assert _rows(await sofr.at(fields=["rate"]))[0]["rate"] == 0.0430
 
     _with_database(_test)

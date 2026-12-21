@@ -6,7 +6,6 @@ from lib_quant.market.models.transport.fred_transport import FredTransport
 from lib_quant.market.models.transport.http_transport import HttpTransport
 from lib_quant.market.models.transport.openbb_transport import OpenBBTransport
 from lib_shared.core.utils.field.field import Field
-from pydantic import SerializeAsAny
 
 
 class CompositeTransport(BaseTransport):
@@ -19,7 +18,7 @@ class CompositeTransport(BaseTransport):
     """
 
     name: str = Field(default="composite")
-    transports: list[SerializeAsAny[BaseTransport]] = Field(
+    transports: list[BaseTransport] = Field(
         default_factory=lambda: [
             HttpTransport(),
             BrowserTransport(),
@@ -27,6 +26,18 @@ class CompositeTransport(BaseTransport):
             OpenBBTransport(),
         ]
     )
+
+    def record_key_for_url(self, url: str) -> str | None:
+        for transport in self.transports:
+            if transport.supports(url):
+                key = transport.record_key_for_url(url)
+                if key is not None:
+                    return key
+        return None
+
+    @property
+    def nodes(self) -> list[BaseTransport]:
+        return self.transports
 
     async def fetch(
         self,

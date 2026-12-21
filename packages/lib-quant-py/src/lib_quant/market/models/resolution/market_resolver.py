@@ -3,11 +3,11 @@ from datetime import date
 from typing import Any
 
 from lib_quant.market.constants import ValidationSeverity
-from lib_quant.market.models.market_record.base_market_record import (
-    BaseMarketRecord,
+from lib_quant.market.models.data_spec.base_data_spec import BaseDataSpec
+from lib_quant.market.models.market_record.market_record import (
+    MarketRecord,
     mixed_as_of_dates_issue,
 )
-from lib_quant.market.models.market_spec.base_market_spec import BaseMarketSpec
 from lib_quant.market.models.observation.market_observation import MarketObservation
 from lib_quant.market.models.provenance.provenance import (
     FieldProvenance,
@@ -20,13 +20,6 @@ from lib_quant.market.models.resolution.resolved_market import (
 )
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
-from pydantic import SerializeAsAny
-
-
-class ResolutionPolicy(BaseModel):
-    prefer_latest_as_of: bool = Field(default=True)
-    as_of_tolerance_days: int | None = Field(default=None)
-    tolerances: dict[str, float] = Field(default_factory=dict)
 
 
 class MarketResolver(BaseModel):
@@ -34,12 +27,11 @@ class MarketResolver(BaseModel):
     Final step of a collection: turns the table of every source's observations into
     one chosen value per key and field, and flags where sources disagree.
 
-    Works from `MarketObservation`s alone, so a saved table can be resolved again
-    later under a different policy.
+    Works from `MarketObservation`s alone, so a saved table can be resolved again later.
     """
 
-    spec: SerializeAsAny[BaseMarketSpec]
-    policy: ResolutionPolicy = Field(default_factory=ResolutionPolicy)
+    spec: BaseDataSpec
+    prefer_latest_as_of: bool = Field(default=True)
 
     def resolve(
         self,
@@ -65,7 +57,7 @@ class MarketResolver(BaseModel):
         incomplete = [
             k
             for k in self.spec.target_keys
-            if k in by_key and not self.spec.is_record_complete(by_key[k])
+            if k in by_key and not self.spec.is_record_valid(by_key[k])
         ]
         mixed = mixed_as_of_dates_issue(records)
         if mixed is not None:
@@ -82,15 +74,6 @@ class MarketResolver(BaseModel):
             issues=issues,
         )
 
-    @property
-    def _date_tolerance_days(self) -> int:
-        if self.policy.as_of_tolerance_days is not None:
-            return self.policy.as_of_tolerance_days
-        return self.spec.as_of_tolerance_days
-
-    def _tolerance(self, field_name: str) -> float:
-        return self.policy.tolerances.get(field_name, self.spec.discrepancy_tolerance)
-
     def _resolve_group(
         self,
         record_key: str,
@@ -99,9 +82,9 @@ class MarketResolver(BaseModel):
     ) -> tuple[ResolvedObservation, ValidationIssue | None]:
         candidates = group
         reason = "best-ranked source"
-        if self.policy.prefer_latest_as_of:
+        if self.prefer_latest_as_of:
             latest = max(o.as_of_date for o in group)
-            window = self._date_tolerance_days
+            window = self.spec.as_of_tolerance_days
             candidates = [o for o in group if (latest - o.as_of_date).days <= window]
             reason = "best-ranked source at the latest as-of date"
         selected = min(
@@ -113,7 +96,7 @@ class MarketResolver(BaseModel):
 
         others = [o for o in group if o is not selected]
         same_date = [o for o in others if self._same_date(o, selected)]
-        tolerance = self._tolerance(field_name)
+        tolerance = self.spec.discrepancy_tolerance
         diffs = [(o, self._distance(selected, o)) for o in same_date]
         discrepant = [(o, d) for o, d in diffs if d > tolerance]
         has_mismatch = any(o.as_of_date != selected.as_of_date for o in others)
@@ -165,7 +148,7 @@ class MarketResolver(BaseModel):
         return row, issue
 
     def _same_date(self, a: MarketObservation, b: MarketObservation) -> bool:
-        return abs((a.as_of_date - b.as_of_date).days) <= self._date_tolerance_days
+        return abs((a.as_of_date - b.as_of_date).days) <= self.spec.as_of_tolerance_days
 
     @staticmethod
     def _distance(a: MarketObservation, b: MarketObservation) -> float:
@@ -194,13 +177,13 @@ class MarketResolver(BaseModel):
 
     def _build_records(
         self, rows: list[ResolvedObservation]
-    ) -> tuple[list[BaseMarketRecord], list[ValidationIssue]]:
-        """Typed records from the chosen values, through the spec's own validation."""
+    ) -> tuple[list[MarketRecord], list[ValidationIssue]]:
+        """Records from the chosen values, through the spec's own validation."""
         by_key: dict[str, list[ResolvedObservation]] = {}
         for row in rows:
             by_key.setdefault(row.record_key, []).append(row)
 
-        records: list[BaseMarketRecord] = []
+        records: list[MarketRecord] = []
         issues: list[ValidationIssue] = []
         for record_key, key_rows in by_key.items():
             anchor = self._anchor_date(key_rows)

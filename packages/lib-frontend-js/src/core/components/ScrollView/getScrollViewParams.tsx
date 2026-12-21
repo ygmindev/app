@@ -21,7 +21,15 @@ import { type ComposeComponentParamsModel } from '@lib/frontend/core/utils/compo
 import { type StylePropsModel, type ViewStyleModel } from '@lib/frontend/style/style.models';
 import { debounce } from '@lib/shared/core/utils/debounce/debounce';
 import { partionObject } from '@lib/shared/core/utils/partionObject/partionObject';
-import { Fragment, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  type ReactElement,
+  type RefObject,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -30,6 +38,61 @@ import {
   type ScrollViewProps,
   StyleSheet,
 } from 'react-native';
+
+type ScrollOverlayRefModel = {
+  setPosition(position: PositionModel): void;
+};
+
+type ScrollOverlayPropsModel = {
+  isHorizontalVisible?: boolean;
+  isVerticalVisible?: boolean;
+  measure?: MeasureModel;
+  measureContent?: MeasureModel;
+  ref: RefObject<ScrollOverlayRefModel | null>;
+  scrollType?: SCROLL_TYPE;
+  onScrollTo(position: PositionModel): void;
+};
+
+const ScrollOverlay = ({
+  isHorizontalVisible,
+  isVerticalVisible,
+  measure,
+  measureContent,
+  onScrollTo,
+  ref,
+  scrollType,
+}: ScrollOverlayPropsModel): ReactElement | null => {
+  const [value, valueSet] = useState<PositionModel>();
+  useImperativeHandle(ref, () => ({ setPosition: valueSet }));
+
+  if (!isHorizontalVisible && !isVerticalVisible) return null;
+
+  const ScrollComponent =
+    (scrollType ?? SCROLL_TYPE.BAR) === SCROLL_TYPE.BAR ? ScrollBar : ScrollButton;
+
+  return (
+    <>
+      {isHorizontalVisible && (
+        <ScrollComponent
+          contentSize={measureContent?.width}
+          isHorizontal
+          onScrollTo={onScrollTo}
+          size={measure?.width}
+          value={value?.x}
+        />
+      )}
+
+      {isVerticalVisible && (
+        <ScrollComponent
+          contentSize={measureContent?.height}
+          onScrollTo={onScrollTo}
+          size={measure?.height}
+          value={value?.y}
+        />
+      )}
+    </>
+  );
+};
 
 const viewParamsBase = getViewParamsBase();
 
@@ -62,8 +125,8 @@ export const getScrollViewParams = <
 
     const [measure, measureSet] = useState<MeasureModel>();
     const [measureContent, measureContentSet] = useState<MeasureModel>();
-    const [value, valueSet] = useState<PositionModel>();
 
+    const overlayRef = useRef<ScrollOverlayRefModel>(null);
     const viewRef = useRef<ScrollViewInstance>(null);
     useImperativeHandle(
       props.ref,
@@ -85,21 +148,25 @@ export const getScrollViewParams = <
     const handleScroll = debounce(
       ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
         const { x, y } = nativeEvent.contentOffset;
-        valueSet({ x, y });
+        overlayRef.current?.setPosition({ x, y });
         props.onScroll?.({ x, y });
       },
       { duration: SCROLL_EVENT_THROTTLE, isLeading: true },
     );
 
     const customProps = getProps?.(props, theme);
+    const isHorizontal = !!(customProps?.horizontal ?? props.isHorizontalScrollable);
 
     const propsF = {
       ...viewParamsBase.getProps?.(props, theme),
       ...customProps,
       alwaysBounceHorizontal: false,
       alwaysBounceVertical: false,
-      contentContainerStyle: { ...stylesContainer, flexGrow: 1 },
-      horizontal: customProps?.horizontal ?? props.isHorizontalScrollable ?? false,
+      contentContainerStyle: {
+        ...stylesContainer,
+        ...(isHorizontal ? undefined : { flexGrow: 1 }),
+      },
+      horizontal: isHorizontal,
       onContentSizeChange: (width, height) => measureContentSet({ height, width }),
       onLayout: ({
         nativeEvent: {
@@ -120,11 +187,8 @@ export const getScrollViewParams = <
       showsVerticalScrollIndicator: false,
     } as TResult & RefPropsModel<TRef> & StylePropsModel;
 
-    const ScrollComponent =
-      (props.scrollType ?? SCROLL_TYPE.BAR) === SCROLL_TYPE.BAR ? ScrollBar : ScrollButton;
-
     const handleScrollTo = (position: PositionModel): void => {
-      props.ref?.current?.scrollTo({ ...position, isAnimated: true });
+      viewRef.current?.scrollTo({ animated: true, x: position.x, y: position.y });
     };
 
     return {
@@ -138,30 +202,23 @@ export const getScrollViewParams = <
                 : props.isVerticalScrollable
                   ? 1
                   : undefined,
+            overflow: isHorizontal || props.isVerticalScrollable ? 'hidden' : undefined,
             position: 'relative',
+            width: isHorizontal ? '100%' : undefined,
             ...stylesView,
           }}
           testID={process.env.NODE_ENV === 'production' ? undefined : props.testID}>
           <Component {...propsF} />
 
-          {isHorizontalScrollableVisibleF && (
-            <ScrollComponent
-              contentSize={measureContent?.width}
-              isHorizontal
-              onScrollTo={handleScrollTo}
-              size={measure?.width}
-              value={value?.x}
-            />
-          )}
-
-          {isVerticalScrollableVisibleF && (
-            <ScrollComponent
-              contentSize={measureContent?.height}
-              onScrollTo={handleScrollTo}
-              size={measure?.height}
-              value={value?.y}
-            />
-          )}
+          <ScrollOverlay
+            isHorizontalVisible={isHorizontalScrollableVisibleF}
+            isVerticalVisible={isVerticalScrollableVisibleF}
+            measure={measure}
+            measureContent={measureContent}
+            onScrollTo={handleScrollTo}
+            ref={overlayRef}
+            scrollType={props.scrollType}
+          />
         </View>
       ),
     };

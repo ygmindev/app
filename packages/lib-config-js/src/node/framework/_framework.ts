@@ -16,7 +16,7 @@ export const _framework = ({
 
     extends: ['import:vike-react/config:default'],
 
-    favicon: `${baseAssets}/${faviconDir}`,
+    favicon: `${baseAssets ?? ''}/${faviconDir}`,
 
     hydrationCanBeAborted: true,
 

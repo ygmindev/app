@@ -22,7 +22,6 @@ from lib_shared.core.utils.private_field.private_field import PrivateField
 from pydantic import ValidationError
 
 from lib_ai.agent.utils.chargeable.chargeable import Chargeable
-from lib_ai.agent.utils.closeable.closeable import Closeable
 from lib_ai.agent.utils.streamable.streamable import Streamable
 from lib_ai.graph.constants import GraphNodeType
 from lib_ai.graph.utils.compile_children_subgraph.compile_children_subgraph import (
@@ -47,14 +46,13 @@ def _router[TState: BaseModel](route: Callable[[TState], str]) -> Callable[[TSta
     return lambda state: _graph_node_name(route(state))
 
 
-class DirectedAcyclicGraph[TState: BaseModel](Chargeable, Closeable, Streamable[TState]):
+class DirectedAcyclicGraph[TState: BaseModel](Chargeable, GraphNode[TState]):
     """LangGraph state graph over `nodes`; without `edges` the nodes run in order."""
 
     checkpointer: BaseCheckpointSaver | None = Field(default=None)
     edges: list[GraphEdge] = Field(default_factory=list)
     interrupt_before: list[str] = Field(default_factory=list)
-    name: str = Field(default="")
-    nodes: list[GraphNode] = Field(default_factory=list)
+    name: str = Field(default="dag")
     recursion_limit: int = Field(default=25)
     state_type: type[TState] = Field()
 
@@ -75,8 +73,14 @@ class DirectedAcyclicGraph[TState: BaseModel](Chargeable, Closeable, Streamable[
             self._structure_graph = self._compile_structure_graph()
         return self._structure_graph
 
+    def compile_subgraph(
+        self,
+        state_type: type[BaseModel],
+    ) -> CompiledStateGraph | None:
+        return self.structure_graph if self.nodes else None
+
     def _normalized_edges(self) -> list[GraphEdge]:
-        names = [node.name for node in self.nodes]
+        names = [getattr(node, "name", type(node).__name__) for node in self.nodes]
         if not self.edges:
             return [
                 GraphEdge(start=start, end=end)
@@ -114,7 +118,7 @@ class DirectedAcyclicGraph[TState: BaseModel](Chargeable, Closeable, Streamable[
 
     @staticmethod
     def _wrap_node(
-        node: GraphNode,
+        node: Streamable,
     ) -> Callable[[TState, RunnableConfig], Awaitable[TState]]:
         async def _wrapped(
             state: TState,
@@ -135,7 +139,8 @@ class DirectedAcyclicGraph[TState: BaseModel](Chargeable, Closeable, Streamable[
     def _compile_execution_graph(self) -> CompiledStateGraph:
         graph = StateGraph(self.state_type)
         for node in self.nodes:
-            graph.add_node(node.name, cast(StateNode, self._wrap_node(node)))
+            node_name = getattr(node, "name", type(node).__name__)
+            graph.add_node(node_name, cast(StateNode, self._wrap_node(node)))
         self._wire_edges(graph)
         return graph.compile(
             checkpointer=self.checkpointer or InMemorySaver(),
@@ -145,7 +150,8 @@ class DirectedAcyclicGraph[TState: BaseModel](Chargeable, Closeable, Streamable[
     def _compile_structure_graph(self) -> CompiledStateGraph:
         graph = StateGraph(self.state_type)
         for node in self.nodes:
-            graph.add_node(node.name, structure_node(node, self.state_type))
+            node_name = getattr(node, "name", type(node).__name__)
+            graph.add_node(node_name, structure_node(node, self.state_type))
         self._wire_edges(graph)
         return graph.compile()
 

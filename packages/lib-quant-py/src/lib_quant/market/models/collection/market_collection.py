@@ -1,35 +1,49 @@
-import pandas as pd
+from datetime import UTC, datetime
+
 from beanie import PydanticObjectId
+from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.constants import (
-    MarketDomain,
     TransportStatus,
     ValidationSeverity,
 )
-from lib_quant.market.models.collection_result.market_data_collection_result import (
-    MarketDataCollectionResult,
-)
-from lib_quant.market.models.market_spec.base_market_spec import BaseMarketSpec
+from lib_quant.market.models.data_spec.base_data_spec import BaseDataSpec
+from lib_quant.market.models.market_record.market_record import MarketRecord
 from lib_quant.market.models.observation.market_observation import MarketObservation
-from lib_quant.market.models.provenance.provenance import ValidationIssue
-from lib_quant.market.models.resolution.market_resolver import (
-    MarketResolver,
-    ResolutionPolicy,
+from lib_quant.market.models.provenance.provenance import (
+    SourceAttemptTrace,
+    ValidationIssue,
 )
+from lib_quant.market.models.resolution.market_resolver import MarketResolver
 from lib_quant.market.models.resolution.resolved_market import ResolvedMarket
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
-from pydantic import SerializeAsAny
 
 
 class SourceCollection(BaseModel):
-    source: str
-    rank: int
-    result: MarketDataCollectionResult
+    """
+    Output of one `ExtractSourceNode` run over a group of `MarketSource`s,
+    carrying canonical records, completeness diagnostics, and audit traces.
+    """
+
+    domain: str
+    source: str = Field(default="")
+    rank: int = Field(default=1)
+    records: list[MarketRecord] = Field(default_factory=list)
+    target_keys: list[str] = Field(default_factory=list)
+    missing_keys: list[str] = Field(default_factory=list)
+    incomplete_keys: list[str] = Field(default_factory=list)
+    attempts: list[SourceAttemptTrace] = Field(default_factory=list)
+    cross_source_issues: list[ValidationIssue] = Field(default_factory=list)
     error: str | None = Field(default=None)
+    completed_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     @property
     def n_records(self) -> int:
-        return len(self.result.records)
+        return len(self.records)
+
+    def get(self, key: str | Period) -> MarketRecord | None:
+        label = key.label if isinstance(key, Period) else key
+        return next((rec for rec in self.records if rec.record_key == label), None)
 
     @property
     def failure_summary(self) -> str:
@@ -38,7 +52,7 @@ class SourceCollection(BaseModel):
         reasons = [
             f"{a.source_name}: {a.transport_status}"
             + (f" ({a.error_message})" if a.error_message else "")
-            for a in self.result.attempts
+            for a in self.attempts
             if a.transport_status != TransportStatus.SUCCESS or not a.records_accepted
         ]
         return "; ".join(reasons) or "no usable records"
@@ -46,19 +60,24 @@ class SourceCollection(BaseModel):
 
 class MarketCollection(BaseModel):
     run_id: str = Field(default_factory=lambda: str(PydanticObjectId()))
-    domain: MarketDomain
-    spec: SerializeAsAny[BaseMarketSpec]
+    spec: BaseDataSpec
     sources: list[SourceCollection] = Field(default_factory=list)
+
+    @property
+    def domain(self) -> str:
+        return self.spec.domain
 
     @property
     def observations(self) -> list[MarketObservation]:
         rows: list[MarketObservation] = []
         for collected in self.sources:
-            for record in collected.result.records:
+            for record in collected.records:
+                if record.as_of_date is None:
+                    continue
                 for field_name, prov in record.field_provenance.items():
                     if field_name == "as_of_date":
                         continue
-                    raw = getattr(record, field_name, None)
+                    raw = record.get(field_name)
                     if raw is None:
                         continue
                     numeric = isinstance(raw, int | float) and not isinstance(raw, bool)
@@ -79,14 +98,11 @@ class MarketCollection(BaseModel):
                     )
         return rows
 
-    @property
-    def observations_df(self) -> pd.DataFrame:
-        return pd.DataFrame([obs.model_dump(mode="json") for obs in self.observations])
-
-    def resolve(self, policy: ResolutionPolicy | None = None) -> ResolvedMarket:
-        resolved = MarketResolver(spec=self.spec, policy=policy or ResolutionPolicy()).resolve(
-            self.observations
-        )
+    def resolve(self, *, prefer_latest_as_of: bool = True) -> ResolvedMarket:
+        resolved = MarketResolver(
+            spec=self.spec,
+            prefer_latest_as_of=prefer_latest_as_of,
+        ).resolve(self.observations)
         unavailable = [
             ValidationIssue(
                 field_name=collected.source,

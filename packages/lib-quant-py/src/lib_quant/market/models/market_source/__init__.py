@@ -1,3 +1,3 @@
-from .market_source import MarketSource, SourceEndpoint
+from .market_source import MarketSource
 
-__all__ = ["MarketSource", "SourceEndpoint"]
+__all__ = ["MarketSource"]

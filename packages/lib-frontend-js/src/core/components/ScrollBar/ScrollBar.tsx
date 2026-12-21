@@ -1,5 +1,3 @@
-import { Button } from '@lib/frontend/core/components/Button/Button';
-import { BUTTON_TYPE } from '@lib/frontend/core/components/Button/Button.constants';
 import { type ScrollBarPropsModel } from '@lib/frontend/core/components/ScrollBar/ScrollBar.models';
 import { Wrapper } from '@lib/frontend/core/components/Wrapper/Wrapper';
 import { type LFCModel } from '@lib/frontend/core/core.models';
@@ -49,18 +47,6 @@ export const ScrollBar: LFCModel<ScrollBarPropsModel> = ({
           round
           top={isHorizontal ? undefined : valueF}
           width={isHorizontal ? sizeF : thickness}
-        />
-      </Wrapper>
-
-      <Wrapper
-        bottom={0}
-        mRight={THEME_SIZE.SMALL}
-        position={SHAPE_POSITION.ABSOLUTE}
-        right={thickness}>
-        <Button
-          icon="arrowUp"
-          size={THEME_SIZE.SMALL}
-          type={BUTTON_TYPE.FILLED}
         />
       </Wrapper>
     </Wrapper>

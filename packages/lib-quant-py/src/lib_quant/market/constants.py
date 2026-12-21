@@ -33,7 +33,6 @@ class SemanticBlockType(StrEnum):
 
 
 class ExtractionTier(StrEnum):
-    CACHED_RULE = "CACHED_RULE"
     DETERMINISTIC_FEED = "DETERMINISTIC_FEED"
     DETERMINISTIC_TABLE = "DETERMINISTIC_TABLE"
     DETERMINISTIC_SCRIPT_JSON = "DETERMINISTIC_SCRIPT_JSON"
@@ -103,10 +102,4 @@ DEFAULT_SWAP_TENORS: tuple[Period, ...] = (
     Period(years=30),
 )
 
-DERIVATIVE_LOGIC_RATES_URL = (
-    "https://www.thefinancials.com/Widget.aspx"
-    "?pid=DEVLOGIC&wid=0366307954&width=100%&chartlocation=r&mode=js"
-)
-DERIVATIVE_LOGIC_HEADERS: dict[str, str] = {
-    "Referer": "https://derivativelogic.com/interest-rate-dashboard",
-}
+DERIVATIVE_LOGIC_DASHBOARD_URL = "https://derivativelogic.com/interest-rate-dashboard"

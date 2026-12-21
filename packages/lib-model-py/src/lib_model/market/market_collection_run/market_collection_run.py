@@ -1,11 +1,11 @@
 from datetime import datetime
 
+from lib_model.core.utils.database_entity.database_entity import DatabaseEntity
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 
-from lib_model.core.utils.database_entity.database_entity import DatabaseEntity
-
 from .constants import MARKET_COLLECTION_RUN_RESOURCE_NAME
+
 
 class MarketRunIssue(BaseModel):
     field_name: str | None = Field(default=None)
@@ -15,6 +15,7 @@ class MarketRunIssue(BaseModel):
     code: str = Field()
 
     message: str = Field()
+
 
 class MarketRunAttempt(BaseModel):
     """One fetch of one endpoint, and what came of it."""
@@ -45,6 +46,7 @@ class MarketRunAttempt(BaseModel):
 
     started_at: datetime | None = Field(default=None)
 
+
 class MarketRunSource(BaseModel):
     """
     What one source returned in a run, whatever resolution later chose. A run lists
@@ -68,6 +70,7 @@ class MarketRunSource(BaseModel):
     attempts: list[MarketRunAttempt] = Field(default_factory=list)
 
     completed_at: datetime | None = Field(default=None)
+
 
 class MarketCollectionRun(
     DatabaseEntity,

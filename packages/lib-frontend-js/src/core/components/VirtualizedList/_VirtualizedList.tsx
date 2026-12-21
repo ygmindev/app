@@ -11,6 +11,7 @@ import { useImperativeHandle, useRef } from 'react';
 import { FlatList, type FlatListProps, type ScrollViewInstance } from 'react-native';
 
 const _FlatList = <TType extends WithIdModel>({
+  horizontal,
   maxHeight,
   ref,
   ...props
@@ -21,19 +22,24 @@ const _FlatList = <TType extends WithIdModel>({
   RSFCPropsModel<_VirtualizedListRefModel, FlatListProps<TType> & { maxHeight?: number }>
 > => {
   const flatListRef = useRef<FlatList>(null);
+
   useImperativeHandle(ref, () => ({
-    scrollTo: ({ isAnimated, x, y }) =>
-      (flatListRef.current?.getScrollableNode() as ScrollViewInstance).scrollTo({
-        animated: isAnimated,
-        x,
-        y,
-      }),
+    scrollTo: (params: { animated?: boolean; x?: number; y?: number }) =>
+      (flatListRef.current?.getScrollableNode() as ScrollViewInstance)?.scrollTo(params),
   }));
   return (
     <FlatList
       {...props}
+      horizontal={horizontal}
+      initialNumToRender={props.initialNumToRender ?? 10}
+      maxToRenderPerBatch={props.maxToRenderPerBatch ?? 10}
       ref={flatListRef}
-      style={{ maxHeight, overflow: 'visible' }}
+      style={{
+        maxHeight,
+        overflow: horizontal ? undefined : 'visible',
+        width: horizontal ? '100%' : undefined,
+      }}
+      windowSize={props.windowSize ?? 3}
     />
   );
 };
@@ -62,6 +68,7 @@ export const _VirtualizedList = <TType extends WithIdModel>({
           itemSize,
           maxHeight,
           renderItem,
+          scrollType: _scrollType,
           ...props
         }) => ({
           ...props,
@@ -86,5 +93,16 @@ export const _VirtualizedList = <TType extends WithIdModel>({
     ({ index, item }: { index: number; item: WithIdModel }) => render(item as TType, index),
     [render],
   );
-  return <Component {...getProps?.({ ...props, renderItem }, theme)} />;
+  return (
+    <Component
+      {...getProps?.(
+        {
+          ...props,
+          isHorizontalScrollable: !!props.isHorizontal,
+          renderItem,
+        },
+        theme,
+      )}
+    />
+  );
 };

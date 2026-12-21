@@ -6,32 +6,29 @@ from typing import Any
 import pandas as pd
 from lib_quant.market import (
     CompositeTransport,
+    ExtractSourceNode,
     FredTransport,
+    HeuristicExtractor,
     HttpTransport,
-    MarketDataCollectionAgent,
     PayloadFormat,
-    SofrMarketCollector,
+    SofrMarketService,
+    SofrMarketSpec,
     SofrRateType,
     TransportStatus,
-    TreasuryMarketCollector,
+    TreasuryMarketService,
+    TreasuryMarketSpec,
 )
 from lib_quant.market.models.transport.fred_transport import FRED_URL_PREFIX
-
-from ._helpers import MockTransport, json_payload
+from lib_shared.core.utils.field.field import Field
 
 
 class _FakeFredTransport(FredTransport):
     series: dict[str, Any]
+    call_log: list[str] = Field(default_factory=list)
 
     def _load_series(self, series_id: str, key: str) -> pd.Series:
+        self.call_log.append(series_id)
         return self.series[series_id]
-
-
-def _fred_payload(series_id: str, day: str, value: float) -> Any:
-    return json_payload(
-        FRED_URL_PREFIX + series_id,
-        {"series_id": series_id, "rate": value, "as_of_date": day},
-    )
 
 
 def test_fred_transport_fetch_and_errors(monkeypatch: Any) -> None:
@@ -48,6 +45,7 @@ def test_fred_transport_fetch_and_errors(monkeypatch: Any) -> None:
         "series_id": "DGS2",
         "rate": 4.61,
         "as_of_date": "2026-11-18",
+        "record_key": "2Y",
     }
 
     monkeypatch.delenv("SERVER_FRED_API_KEY", raising=False)
@@ -77,42 +75,33 @@ def test_composite_routes_fred_past_http() -> None:
 
 
 def test_collectors_map_fred_series() -> None:
-    async def _run() -> None:
-        t_urls = {
-            FRED_URL_PREFIX + "DGS2": _fred_payload("DGS2", "2026-11-19", 4.61),
-            FRED_URL_PREFIX + "DGS10": _fred_payload("DGS10", "2026-11-19", 4.93),
-        }
-        t_transport = MockTransport(responses=t_urls)
-        t_col = TreasuryMarketCollector(tenors=["2Y", "10Y"], transport=t_transport)
-        t_res = await MarketDataCollectionAgent(
-            spec=t_col.build_spec(),
-            transport=t_transport,
-            sources=[s for s in t_col.sources if s.name == "fred"],
-        ).collect()
-        assert sorted(t_transport.call_log) == sorted(t_urls)
-        assert {r.record_key: r.yield_rate for r in t_res.records} == {
-            "2Y": 0.0461,
-            "10Y": 0.0493,
-        }
-        assert all(r.as_of_date == date(2026, 11, 19) for r in t_res.records)
-
-        s_urls = {
-            FRED_URL_PREFIX + "SOFR": _fred_payload("SOFR", "2026-11-19", 3.91),
-            FRED_URL_PREFIX + "SOFR30DAYAVG": _fred_payload("SOFR30DAYAVG", "2026-11-19", 3.92),
-        }
-        s_transport = MockTransport(responses=s_urls)
-        s_col = SofrMarketCollector(
-            rate_types=[SofrRateType.OVERNIGHT, SofrRateType.AVG_30D],
-            transport=s_transport,
+    idx = pd.DatetimeIndex(["2026-11-19"])
+    cases = [
+        (
+            TreasuryMarketService,
+            TreasuryMarketSpec(target_keys=["2Y", "10Y"]),
+            {"DGS2": 4.61, "DGS10": 4.93},
+            {"2Y": 0.0461, "10Y": 0.0493},
+        ),
+        (
+            SofrMarketService,
+            SofrMarketSpec(target_keys=[SofrRateType.OVERNIGHT, SofrRateType.AVG_30D]),
+            {"SOFR": 3.91, "SOFR30DAYAVG": 3.92},
+            {"OVERNIGHT": 0.0391, "AVG_30D": 0.0392},
+        ),
+    ]
+    for service_cls, spec, values, expected in cases:
+        transport = _FakeFredTransport(
+            api_key="k", series={sid: pd.Series([v], index=idx) for sid, v in values.items()}
         )
-        s_res = await MarketDataCollectionAgent(
-            spec=s_col.build_spec(),
-            transport=s_transport,
-            sources=[s for s in s_col.sources if s.name == "fred"],
-        ).collect()
-        assert {r.record_key: r.rate for r in s_res.records} == {
-            "OVERNIGHT": 0.0391,
-            "AVG_30D": 0.0392,
-        }
-
-    asyncio.run(_run())
+        service = service_cls(extractor=HeuristicExtractor(), spec=spec, transport=transport)
+        result = asyncio.run(
+            ExtractSourceNode(
+                spec=spec,
+                transport=transport,
+                sources=[s for s in service.sources if s.name == "fred"],
+            ).collect()
+        )
+        assert sorted(transport.call_log) == sorted(values)
+        assert {r.record_key: r[spec.primary_field] for r in result.records} == expected
+        assert all(r.as_of_date == date(2026, 11, 19) for r in result.records)

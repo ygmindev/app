@@ -67,6 +67,10 @@ class OpenBBTransport(BaseTransport):
                 error_message=f"openbb {command} returned no rows",
             )
         rows = frame.astype(object).where(frame.notna(), None).to_dict("records")
+        if command == "fixedincome.rate.sofr":
+            for row in rows:
+                row.setdefault("rate_type", "OVERNIGHT")
+                row.setdefault("record_key", "OVERNIGHT")
         return RawPayload(
             url=url,
             transport_name=self.name,

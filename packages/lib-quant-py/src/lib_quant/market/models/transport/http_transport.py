@@ -1,3 +1,5 @@
+import asyncio
+import re
 import time
 
 import httpx
@@ -5,8 +7,7 @@ from lib_quant.market.constants import PayloadFormat, TransportStatus
 from lib_quant.market.models.semantic_block.semantic_block import RawPayload
 from lib_quant.market.models.transport.base_transport import BaseTransport
 from lib_shared.core.utils.field.field import Field
-from lib_shared.http.utils.constants import HttpMethod
-from lib_shared.http.utils.http_client.http_client import HttpClient
+from lib_shared.core.utils.private_field.private_field import PrivateField
 from lib_shared.http.utils.http_response.constants import HttpStatusCode
 
 _BLOCKED_STATUSES: frozenset[int] = frozenset(
@@ -25,33 +26,74 @@ _ANTI_BOT_MARKERS: tuple[str, ...] = (
     "please enable js and disable any ad blocker",
     "perimeterx",
 )
+_HYDRATED_HTML_MARKERS: tuple[str, ...] = (
+    "<table",
+    "__next_data__",
+    "__initial_state__",
+    "application/ld+json",
+    "widgettablecell",
+    "innerhtml",
+)
+_EMPTY_SPA_ROOT_RE = re.compile(
+    r'<div[^>]+id=["\'](?:root|app|__next)["\'][^>]*>\s*</div>',
+    re.IGNORECASE,
+)
+
+
+def _is_unhydrated_html(body: str) -> bool:
+    lower = body.lower()
+    if any(marker in lower for marker in _HYDRATED_HTML_MARKERS):
+        return False
+    return (
+        lower.count("loading") >= 2
+        or "<iframe" in lower
+        or "widget.aspx" in lower
+        or _EMPTY_SPA_ROOT_RE.search(body) is not None
+    )
 
 
 class HttpTransport(BaseTransport):
-    """`HttpClient`-backed transport with anti-bot/status classification."""
+    """Pooled `httpx.AsyncClient` transport with anti-bot and unhydrated-shell classification."""
 
     name: str = Field(default="http")
+    max_retries: int = Field(default=2)
+    backoff_seconds: float = Field(default=0.5)
+    http_transport: httpx.AsyncBaseTransport | None = Field(default=None)
+
+    _client: httpx.AsyncClient | None = PrivateField(default=None)
+    _loop: asyncio.AbstractEventLoop | None = PrivateField(default=None)
 
     def supports(self, url: str) -> bool:
         return url.startswith(("http://", "https://"))
 
-    max_retries: int = Field(default=2)
-    backoff_seconds: float = Field(default=0.5)
-    http_transport: httpx.AsyncBaseTransport | None = Field(default=None)
-    _client: HttpClient | None = Field(is_private=True, default=None)
-
-    @property
-    def client(self) -> HttpClient:
-        if self._client is None:
-            self._client = HttpClient(
+    def _ensure_client(self) -> httpx.AsyncClient:
+        loop = asyncio.get_running_loop()
+        if self._client is None or self._client.is_closed or self._loop is not loop:
+            self._client = httpx.AsyncClient(
                 headers=self.default_headers,
                 timeout=self.timeout_seconds,
                 follow_redirects=True,
-                max_retries=self.max_retries,
-                backoff_seconds=self.backoff_seconds,
                 transport=self.http_transport,
             )
+            self._loop = loop
         return self._client
+
+    async def _send_get(self, url: str, headers: dict[str, str] | None) -> httpx.Response:
+        client = self._ensure_client()
+        merged = {**self.default_headers, **(headers or {})}
+        for attempt in range(self.max_retries + 1):
+            is_last = attempt >= self.max_retries
+            try:
+                resp = await client.get(url, headers=merged)
+            except httpx.TransportError:
+                if is_last:
+                    raise
+            else:
+                if resp.status_code < 500 or is_last:
+                    return resp
+            if self.backoff_seconds > 0:
+                await asyncio.sleep(self.backoff_seconds * (2**attempt))
+        raise RuntimeError("unreachable")
 
     async def fetch(
         self,
@@ -62,7 +104,7 @@ class HttpTransport(BaseTransport):
     ) -> RawPayload:
         start = time.perf_counter()
         try:
-            resp = await self.client.send(HttpMethod.GET, url, headers=headers)
+            resp = await self._send_get(url, headers)
         except httpx.TransportError as exc:
             return RawPayload(
                 url=url,
@@ -105,8 +147,26 @@ class HttpTransport(BaseTransport):
                 text=body[:2000],
                 error_message="Anti-bot challenge detected in HTML body",
             )
+        detected_format = self.sniff_format(body, payload.content_type, format_hint)
+        if detected_format == PayloadFormat.HTML and _is_unhydrated_html(body):
+            return payload.clone(
+                status=TransportStatus.UNHYDRATED_SHELL,
+                detected_format=detected_format,
+                text=body,
+                error_message="Client-rendered HTML shell without hydrated data",
+            )
         return payload.clone(
             status=TransportStatus.SUCCESS,
-            detected_format=self.sniff_format(body, payload.content_type, format_hint),
+            detected_format=detected_format,
             text=body,
         )
+
+    async def aclose(self) -> None:
+        if self._client is not None and not self._client.is_closed:
+            try:
+                if self._loop is asyncio.get_running_loop():
+                    await self._client.aclose()
+            except Exception:
+                pass
+        self._client = None
+        self._loop = None

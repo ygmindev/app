@@ -1,11 +1,6 @@
-from .base_market_record import BaseMarketRecord
-from .sofr_rate_record import SofrRateRecord
-from .swap_rate_record import SwapRateRecord
-from .treasury_rate_record import TreasuryRateRecord
+from .market_record import MarketRecord, mixed_as_of_dates_issue
 
 __all__ = [
-    "BaseMarketRecord",
-    "SofrRateRecord",
-    "SwapRateRecord",
-    "TreasuryRateRecord",
+    "MarketRecord",
+    "mixed_as_of_dates_issue",
 ]

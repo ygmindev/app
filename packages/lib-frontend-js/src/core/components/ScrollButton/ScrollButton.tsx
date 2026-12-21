@@ -70,10 +70,9 @@ export const ScrollButton: LFCModel<ScrollButtonPropsModel> = ({
         isActive={isScrollUpVisible}
         isCenter
         isLazy={false}
-        left={isHorizontal ? 0 : undefined}
         pRight
         position={SHAPE_POSITION.ABSOLUTE}
-        right={isHorizontal ? undefined : 0}
+        right={0}
         top={isHorizontal ? 0 : undefined}
         zIndex>
         <ButtonGroup
