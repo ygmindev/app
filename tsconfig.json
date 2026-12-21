@@ -47,7 +47,7 @@
     "types": ["react-native", "react", "jest", "vite/client", "@types/jest-image-snapshot"],
     "useDefineForClassFields": false
   },
-  "include": ["**/*", ".claude/hooks/*.mjs"],
+  "include": ["**/*", ".claude/**/*.mjs", ".github/**/*.mjs"],
   "exclude": [
     "node_modules",
     "**/node_modules",

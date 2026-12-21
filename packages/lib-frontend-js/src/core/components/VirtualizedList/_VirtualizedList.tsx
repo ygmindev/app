@@ -98,7 +98,6 @@ export const _VirtualizedList = <TType extends WithIdModel>({
       {...getProps?.(
         {
           ...props,
-          isHorizontalScrollable: !!props.isHorizontal,
           renderItem,
         },
         theme,

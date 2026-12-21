@@ -7,6 +7,7 @@ import { type RequestContextModel } from '@lib/config/api/api.models';
 import { _graphql } from '@lib/config/graphql/_graphql';
 import { NotFoundError } from '@lib/shared/core/errors/NotFoundError/NotFoundError';
 import { HTTP_METHOD, HTTP_STATUS_CODE } from '@lib/shared/http/http.constants';
+import { type LogArgsModel } from '@lib/shared/logging/utils/Logger/Logger.models';
 import { type FastifyReply, type FastifyRequest } from 'fastify';
 import { type GraphQLError } from 'graphql';
 import { createYoga } from 'graphql-yoga';
@@ -31,9 +32,15 @@ export const _graphqlPlugin: _GraphqlPluginModel = async (server, { config, logg
       logging: logger
         ? {
             debug: () => undefined,
-            error: (...args: Array<unknown>) => logger.error(...args),
-            info: (...args: Array<unknown>) => logger.info(...args),
-            warn: (...args: Array<unknown>) => logger.warn(...args),
+            error: (...args: Array<unknown>) =>
+              args.length > 0 &&
+              logger.error(args[0] as LogArgsModel, ...(args.slice(1) as Array<LogArgsModel>)),
+            info: (...args: Array<unknown>) =>
+              args.length > 0 &&
+              logger.info(args[0] as LogArgsModel, ...(args.slice(1) as Array<LogArgsModel>)),
+            warn: (...args: Array<unknown>) =>
+              args.length > 0 &&
+              logger.warn(args[0] as LogArgsModel, ...(args.slice(1) as Array<LogArgsModel>)),
           }
         : undefined,
       maskedErrors: {
