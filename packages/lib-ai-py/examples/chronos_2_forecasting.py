@@ -50,7 +50,7 @@ def _generate_daily_series(n_days: int = 365, seed: int = 42) -> TimeSeriesData:
         noise[i] = 0.6 * noise[i - 1] + eps[i]
 
     value = 100.0 + trend + weekly + annual + noise
-    return TimeSeriesData.from_time_dict(
+    return TimeSeriesData.from_dict(
         {"date": dates, "value": value.tolist()},
         time_column="date",
     )

@@ -29,7 +29,7 @@ class _LastValueForecaster(BaseTimeSeriesFoundation):
 
 
 def _ramp(n_rows: int) -> TimeSeriesData:
-    return TimeSeriesData.from_time_dict(
+    return TimeSeriesData.from_dict(
         {"t": list(range(n_rows)), "value": [float(i) for i in range(n_rows)]},
         time_column="t",
     )

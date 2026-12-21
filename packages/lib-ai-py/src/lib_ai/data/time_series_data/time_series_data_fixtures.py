@@ -2,7 +2,7 @@ from datetime import date
 
 from lib_ai.data.time_series_data import TimeSeriesData
 
-TIME_SERIES_DATA_FIXTURE_1 = TimeSeriesData.from_time_dict(
+TIME_SERIES_DATA_FIXTURE_1 = TimeSeriesData.from_dict(
     {
         "date": [
             date(2025, 1, 1),
@@ -17,7 +17,7 @@ TIME_SERIES_DATA_FIXTURE_1 = TimeSeriesData.from_time_dict(
     time_column="date",
 )
 
-TIME_SERIES_DATA_FIXTURE_2 = TimeSeriesData.from_time_dict(
+TIME_SERIES_DATA_FIXTURE_2 = TimeSeriesData.from_dict(
     {
         "date": [
             date(2025, 1, 6),
