@@ -1,14 +1,13 @@
 import datetime
 from typing import Callable
 
-from lib_shared.core.utils.private_field.private_field import PrivateField
-
 from lib_quant.cashflow.models.cashflow_schedule.cashflow_schedule import (
     CashflowSchedule,
 )
 from lib_quant.curve.models.curve.constants import Compounding
 from lib_quant.datetime.constants import Frequency
 from lib_quant.prepayment.models.base_provision.base_provision import BaseProvision
+from lib_shared.core.utils.private_field.private_field import PrivateField
 
 
 class YieldMaintenanceProvision(BaseProvision):

@@ -2,7 +2,6 @@ from functools import reduce
 from typing import Any, Sequence, cast
 
 import pydash as _
-
 from lib_shared.core.utils.merge.constants import MergeStrategy
 
 
@@ -19,14 +18,10 @@ def _merge[TType: dict](
         return None
 
     if merge_strategy is None:
-        return cast(
-            TType, reduce(lambda result, x: _.assign({}, result, x), params, {})
-        )
+        return cast(TType, reduce(lambda result, x: _.assign({}, result, x), params, {}))
     if merge_strategy == MergeStrategy.DEEP:
         return cast(TType, reduce(lambda result, x: _.merge({}, result, x), params, {}))
-    return cast(
-        TType, reduce(lambda result, x: _.merge_with({}, result, x, merger), params, {})
-    )
+    return cast(TType, reduce(lambda result, x: _.merge_with({}, result, x, merger), params, {}))
 
 
 merge = _merge

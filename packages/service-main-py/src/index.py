@@ -7,6 +7,7 @@ from lib_model.chat.message.constants import MessageRole
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.database.utils.database.database import Database
 
+
 async def run_agent() -> None:
     try:
         database = Database(config=database_config)
@@ -28,9 +29,10 @@ async def run_agent() -> None:
     finally:
         await database.close()
 
+
 def main():
     asyncio.run(run_agent())
 
+
 if __name__ == "__main__":
     main()
-

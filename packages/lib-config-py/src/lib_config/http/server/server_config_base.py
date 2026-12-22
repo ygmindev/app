@@ -1,8 +1,7 @@
-from lib_shared.core.utils.get_env import get_env
-
 # from lib_shared.path.utils.from_static import from_static
 from lib_config.http.api.api_config_base import api_config_base
 from lib_config.http.server.server_config import ServerConfig
+from lib_shared.core.utils.get_env import get_env
 
 server_config_base = ServerConfig(
     api=api_config_base,

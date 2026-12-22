@@ -1,5 +1,4 @@
 import QuantLib as ql
-
 from lib_quant.curve.models.bootstrappable_curve.bootstrappable_curve import (
     BootstrappableCurve,
 )
@@ -13,6 +12,7 @@ from lib_quant.pricing.models.quote.credit_quote.constants import CreditQuoteTyp
 from lib_quant.pricing.models.quote.credit_quote.credit_quote import (
     CreditQuote,
 )
+
 
 class TreasuryCurve(BootstrappableCurve[CreditQuote]):
     def _get_helper(
@@ -29,9 +29,7 @@ class TreasuryCurve(BootstrappableCurve[CreditQuote]):
                 case CreditQuoteType.YIELD:
                     price = asset.price_from_yield(value=value)
                 case _:
-                    raise ValueError(
-                        f"Unsupported quote type {quote.quote_type} for USTreasury"
-                    )
+                    raise ValueError(f"Unsupported quote type {quote.quote_type} for USTreasury")
             dates = list(
                 map(
                     lambda cf: ql.Date(cf.date.year, cf.date.month, cf.date.day),

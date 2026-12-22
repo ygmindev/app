@@ -71,7 +71,10 @@ if __name__ == "__main__":
 #     descriptions: Sequence[str] = (
 #         "You are a weather assistant. You ONLY answer weather-related questions",
 #         "NEVER invent weather data. ALWAYS call the 'weather_fetch' tool",
-#         "If the requested unit is different from the unit returned by the 'weather_fetch' tool, convert the temperature using 'temperature_conversion' tool",
+#         (
+#             "If the requested unit is different from the unit returned by the"
+#             " 'weather_fetch' tool, convert the temperature using 'temperature_conversion' tool"
+#         ),
 #     )
 
 #     @property
@@ -183,7 +186,10 @@ if __name__ == "__main__":
 #     agent = Agent(
 #         name="Weather agent",
 #         descriptions=[
-#             "When asked about the weather of a location, return ONLY JSON (without any other text) with the following fields:",
+#             (
+#                 "When asked about the weather of a location, return ONLY JSON"
+#                 " (without any other text) with the following fields:"
+#             ),
 #             "- 'weather': string (one of 'sunny', 'cloudy', 'snowy', or 'rainy')",
 #             "- 'temperature': {'value': number, 'unit': string}",
 #             "ALWAYS return temperature in celcius",

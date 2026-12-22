@@ -1,4 +1,4 @@
-class NotFoundException(Exception):
+class NotFoundException(Exception):  # noqa: N818
     def __init__(
         self,
         key: str | None = None,

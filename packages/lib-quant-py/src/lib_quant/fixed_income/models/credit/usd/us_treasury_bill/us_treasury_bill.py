@@ -8,6 +8,7 @@ from lib_quant.fixed_income.models.credit.bond.zero_coupon_bond.zero_coupon_bond
 _HALF_YEAR_DAYS = 182
 _YEAR_DAYS = 365.0
 
+
 class USTreasuryBill(ZeroCouponBond):
     """T-bill quoted on a bond-equivalent yield (actual/365).
 

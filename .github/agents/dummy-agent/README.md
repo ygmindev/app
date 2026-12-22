@@ -5,11 +5,22 @@ End-to-end guardrail test suite that opens scripted PRs using the same GitHub Ap
 ## Usage
 
 ```sh
+# Preferred: task mints an installation token when GH_TOKEN is unset.
+APP_ID="<app id>" \
+INSTALLATION_ID="<installation id>" \
+GITHUB_APP_PEM="$HOME/.secrets/<app>.private-key.pem" \
+GITHUB_REPOSITORY="owner/repo" \
+EXPECTED_CODE_OWNER="ygmindev" \
+pnpm run run runAgentHarness --mode=smoke --no-interactive
+
+# Or call the harness directly with a token you already have:
 GH_TOKEN="<github-app-installation-token>" \
 GITHUB_REPOSITORY="owner/repo" \
 EXPECTED_CODE_OWNER="ygmindev" \
 node .github/agents/dummy-agent/run.mjs
 ```
+
+`runAgentHarness` modes: `smoke` (default, `baseline-full`, leaves the PR open), `suite` (every non-sandbox scenario), `sandbox` (`direct-push-main`), `all` (smoke, then suite, then sandbox). Flags and the env vars below are equivalent (`--githubRepository`, `--appId`, `--installationId`, `--githubAppPem`, `--keepPrs`, `--expectedCodeOwner`, `--baseBranch`, `--timeoutMinutes`).
 
 ### Environment Variables
 

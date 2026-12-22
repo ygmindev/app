@@ -2,9 +2,6 @@ import datetime
 from typing import Any
 
 import QuantLib as ql
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.datetime.constants import (
     BusinessDayConvention,
     DayCount,
@@ -12,6 +9,8 @@ from lib_quant.datetime.constants import (
     Region,
 )
 from lib_quant.datetime.models.period.period import Period
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.field.field import Field
 
 
 class Calendar(BaseModel):
@@ -24,9 +23,7 @@ class Calendar(BaseModel):
     as_of_date: datetime.date = Field(default_factory=datetime.date.today)
 
     def model_post_init(self, __context: Any) -> None:
-        self.business_day_convention = BusinessDayConvention(
-            self.business_day_convention
-        )
+        self.business_day_convention = BusinessDayConvention(self.business_day_convention)
         self.day_count = DayCount(self.day_count)
         self.region = Region(self.region)
         ql.Settings.instance().evaluationDate = ql.Date(
@@ -94,18 +91,14 @@ class Calendar(BaseModel):
         dates = []
         for date in schedule.ql:
             if region.ql.isBusinessDay(date):
-                dates.append(
-                    datetime.date(date.year(), date.month(), date.dayOfMonth())
-                )
+                dates.append(datetime.date(date.year(), date.month(), date.dayOfMonth()))
             else:
                 date = region.ql.adjust(
                     date,
                     bdc,
                 )
                 if date not in dates:
-                    dates.append(
-                        datetime.date(date.year(), date.month(), date.dayOfMonth())
-                    )
+                    dates.append(datetime.date(date.year(), date.month(), date.dayOfMonth()))
         return dates
 
     def ratio(

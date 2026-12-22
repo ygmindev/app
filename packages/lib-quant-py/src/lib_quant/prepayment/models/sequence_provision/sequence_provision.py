@@ -1,8 +1,6 @@
 import datetime
 from typing import Self
 
-from lib_shared.core.utils.private_field.private_field import PrivateField
-
 from lib_quant.cashflow.models.cashflow_schedule.cashflow_schedule import (
     CashflowSchedule,
 )
@@ -10,6 +8,7 @@ from lib_quant.datetime.constants import Frequency
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.prepayment.models.base_provision.base_provision import BaseProvision
 from lib_quant.prepayment.models.open_provision.open_provision import OpenProvision
+from lib_shared.core.utils.private_field.private_field import PrivateField
 
 
 class SequenceProvision(BaseProvision):

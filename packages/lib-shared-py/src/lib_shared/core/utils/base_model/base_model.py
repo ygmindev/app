@@ -1,12 +1,12 @@
 from typing import Any, Self
 
+from lib_shared.core.utils.base_model.constants import ExportMode
+from lib_shared.core.utils.merge.constants import MergeStrategy
 from pydantic import BaseModel as PydanticBaseClass
 from pydantic import ConfigDict
 
-from lib_shared.core.utils.base_model.constants import ExportMode
-from lib_shared.core.utils.merge.constants import MergeStrategy
-
 _MODEL_REGISTRY: dict[str, type["_BaseModel"]] = {}
+
 
 class _BaseModel(PydanticBaseClass):
     model_config = ConfigDict(
@@ -90,5 +90,6 @@ class _BaseModel(PydanticBaseClass):
             exclude=exclude,
             exclude_none=exclude_none,
         )
+
 
 class BaseModel(_BaseModel): ...

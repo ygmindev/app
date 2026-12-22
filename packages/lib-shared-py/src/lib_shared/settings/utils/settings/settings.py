@@ -7,9 +7,7 @@ TType = TypeVar("TType", bound="_Settings")
 
 
 class _Settings(BaseSettings):
-    _context: ClassVar[ContextVar[Optional["_Settings"]]] = ContextVar(
-        "base_context", default=None
-    )
+    _context: ClassVar[ContextVar[Optional["_Settings"]]] = ContextVar("base_context", default=None)
 
     def __init_subclass__(cls, **kwargs) -> None:
         super().__init_subclass__(**kwargs)

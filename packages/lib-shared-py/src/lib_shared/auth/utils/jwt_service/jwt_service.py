@@ -7,7 +7,6 @@ from firebase_admin import (
     initialize_app,
 )
 from lib_model.user.user.user import User
-
 from lib_shared.auth.errors.auth_token_error.auth_token_error import (
     AuthTokenError,
 )

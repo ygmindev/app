@@ -1,12 +1,11 @@
 from typing import Any, AsyncIterable
 
+from lib_config.http.api.api_config import ApiConfig, ApiEndpoint
+from lib_config.http.api.api_config_base import api_config_base
 from lib_shared.chat.utils.chat_service.chat_service import chat_service
 from lib_shared.core.utils.get_item import get_item
 from lib_shared.http.utils.constants import HttpMethod
 from lib_shared.http.utils.http_request.http_request import HttpRequest
-
-from lib_config.http.api.api_config import ApiConfig, ApiEndpoint
-from lib_config.http.api.api_config_base import api_config_base
 
 
 async def ai_handler(req: HttpRequest) -> AsyncIterable[Any]:

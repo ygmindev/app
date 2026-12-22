@@ -1,6 +1,5 @@
-from lib_shared.core.utils.base_model.base_model import BaseModel
-
 from lib_config.http.api.api_config import ApiConfig
+from lib_shared.core.utils.base_model.base_model import BaseModel
 
 
 class ServerConfig(BaseModel):

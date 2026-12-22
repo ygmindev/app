@@ -2,18 +2,16 @@ import datetime
 from typing import Callable, Self, Sequence
 
 import numpy as np
+from lib_quant.curve.models.curve.curve import Curve
+from lib_quant.curve.models.interpolatable_curve.constants import InterpolationMethod
+from lib_quant.datetime.models.period.period import Period
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.private_field.private_field import PrivateField
 from scipy.interpolate import CubicSpline, interp1d
 
-from lib_quant.curve.models.curve.curve import Curve
-from lib_quant.curve.models.interpolatable_curve.constants import InterpolationMethod
-from lib_quant.datetime.models.period.period import Period
 
 class InterpolatableCurve(Curve):
-    interpolation: InterpolationMethod = Field(
-        default=InterpolationMethod.PIECEWISE_LINEAR
-    )
+    interpolation: InterpolationMethod = Field(default=InterpolationMethod.PIECEWISE_LINEAR)
     _curve: Callable[[float], float] = PrivateField()
     _tenors: Sequence[float] = PrivateField()
     _rates: Sequence[float] = PrivateField()
@@ -75,9 +73,7 @@ class InterpolatableCurve(Curve):
                 )
                 self._curve = spline
             case _:
-                raise ValueError(
-                    f"Unsupported interpolation method: {self.interpolation}"
-                )
+                raise ValueError(f"Unsupported interpolation method: {self.interpolation}")
 
         self.is_initialized = True
 

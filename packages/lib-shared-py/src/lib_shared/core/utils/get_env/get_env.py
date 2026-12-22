@@ -2,7 +2,6 @@ import os
 from typing import Any, Type
 
 from dotenv import load_dotenv
-
 from lib_shared.path.utils.from_working import from_working
 
 NODE_ENV = os.environ.get("NODE_ENV", "development")

@@ -1,8 +1,7 @@
 from os.path import join
 
-from lib_shared.core.utils.base_model import BaseModel
-
 from lib_config.file import file_config
+from lib_shared.core.utils.base_model import BaseModel
 
 
 class DatasetsConfigModel(BaseModel):

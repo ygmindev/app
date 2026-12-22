@@ -1,5 +1,4 @@
 import QuantLib as ql
-
 from lib_quant.curve.models.bootstrappable_curve.bootstrappable_curve import (
     BootstrappableCurve,
 )

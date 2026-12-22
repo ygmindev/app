@@ -4,7 +4,7 @@ from lib_shared.core.utils.field.constants import FieldRelation
 from lib_shared.core.utils.field.field import MISSING, TType, _Field
 
 
-def _PrivateField(
+def _PrivateField(  # noqa: N802
     default=MISSING,
     default_factory: Callable[[], TType] | None = None,
     description: str | None = None,

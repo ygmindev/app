@@ -1,9 +1,8 @@
 import datetime
 
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.asset.models.base_asset.base_asset import BaseAsset
 from lib_quant.asset.models.real_estate_asset.constants import RealEstatePropertyType
+from lib_shared.core.utils.field.field import Field
 
 
 class RealEstateAsset(BaseAsset):

@@ -1,12 +1,11 @@
 from typing import Any
 
 import QuantLib as ql
-from lib_shared.core.utils.field.field import Field
-from lib_shared.core.utils.private_field.private_field import PrivateField
-
 from lib_quant.datetime.constants import Frequency
 from lib_quant.fixed_income.models.credit.credit.credit import Credit
 from lib_quant.rates.models.rate.rate import Rate
+from lib_shared.core.utils.field.field import Field
+from lib_shared.core.utils.private_field.private_field import PrivateField
 
 
 class FixedRateCredit(Credit[ql.FixedRateBond | ql.AmortizingFixedRateBond]):

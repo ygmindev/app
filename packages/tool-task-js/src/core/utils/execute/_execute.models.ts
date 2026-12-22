@@ -1,5 +1,6 @@
 export type _ExecuteParamsModel = {
   command: string;
+  env?: Record<string, string | undefined>;
   isInteractive?: boolean;
   isSilent?: boolean;
   root?: string;

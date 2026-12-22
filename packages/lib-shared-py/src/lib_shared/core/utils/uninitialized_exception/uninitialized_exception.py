@@ -1,4 +1,4 @@
-class UninitializedException(Exception):
+class UninitializedException(Exception):  # noqa: N818
     def __init__(
         self,
         key: str | None = None,

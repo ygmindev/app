@@ -7,6 +7,7 @@ import { execa } from 'execa';
 
 export const _execute = async ({
   command,
+  env,
   isInteractive,
   isSilent,
   onFinish,
@@ -16,7 +17,7 @@ export const _execute = async ({
   const stdio = filterNil([!isSilent && 'inherit', 'pipe']);
   const cp = execa({
     cwd: root,
-    env: process.env,
+    env: env ? { ...process.env, ...env } : process.env,
     shell: true,
     ...(isInteractive ? { stdio: 'inherit' } : { stderr: stdio, stdout: stdio }),
   })`${command}`;

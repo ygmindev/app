@@ -1,10 +1,9 @@
 # template version: 1.0.0
 from __future__ import annotations
 
+from lib_model.chat.content.constants import ContentType
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
-
-from lib_model.chat.content.constants import ContentType
 
 
 class Content(BaseModel):

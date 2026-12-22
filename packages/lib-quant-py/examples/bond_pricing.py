@@ -1,8 +1,6 @@
 import asyncio
 import datetime
 
-from lib_shared.core.utils.base_model.base_model import BaseModel
-
 from lib_quant.curve.models.benchmark_yield_curve.benchmark_yield_curve import (
     BenchmarkYieldCurve,
 )
@@ -19,6 +17,7 @@ from lib_quant.pricing.models.quote.credit_quote.constants import CreditQuoteTyp
 from lib_quant.pricing.models.quote.credit_quote.credit_quote import CreditQuote
 from lib_quant.pricing.models.quote.swap_quote.constants import SwapQuoteType
 from lib_quant.pricing.models.quote.swap_quote.swap_quote import SwapQuote
+from lib_shared.core.utils.base_model.base_model import BaseModel
 
 # as of 9/4/2026
 OIS_QUOTES = [

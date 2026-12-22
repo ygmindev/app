@@ -1,11 +1,12 @@
 from typing import Sequence
 
 from lib_config.redis.redis import RedisConfigModel
-
-import redis.asyncio as aioredis
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.private_field.private_field import PrivateField
+
+import redis.asyncio as aioredis
+
 
 class _Redis(BaseModel):
     config: RedisConfigModel = Field()
@@ -42,5 +43,6 @@ class _Redis(BaseModel):
             await self._client.setex(key, expiration, value)
         else:
             await self._client.set(key, value)
+
 
 Redis = _Redis

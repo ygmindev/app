@@ -128,9 +128,7 @@ class CreditPricingEngine(PricingEngine):
                         value = None
 
         if value is None:
-            raise ValueError(
-                f"Cannot convert from {from_quote.quote_type} to {target_type}"
-            )
+            raise ValueError(f"Cannot convert from {from_quote.quote_type} to {target_type}")
 
         return from_quote.clone(
             value=value,

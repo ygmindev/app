@@ -1,5 +1,4 @@
 from lib_model.user.user.user import User
-
 from lib_shared.core.utils.base_model.base_model import BaseModel
 
 

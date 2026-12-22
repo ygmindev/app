@@ -1,8 +1,5 @@
 import asyncio
 
-from lib_shared.core.utils.base_model.base_model import BaseModel
-from lib_shared.core.utils.logger.logger import logger
-
 from lib_quant.curve.models.ois_curve.ois_curve import OisCurve
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.derivs.models.swap.ois import Ois
@@ -16,6 +13,8 @@ from lib_quant.simulation.models.hullwhite_simulator.hullwhite_simulator import 
     HullWhiteParams,
     HullWhiteSimParams,
 )
+from lib_shared.core.utils.base_model.base_model import BaseModel
+from lib_shared.core.utils.logger.logger import logger
 
 
 async def main() -> None:
@@ -36,7 +35,7 @@ async def main() -> None:
             ),
         ]
     )
-    bond = FixedRateBond(
+    FixedRateBond(
         tenor=Period(years=10),
         coupon=0.05,
     )

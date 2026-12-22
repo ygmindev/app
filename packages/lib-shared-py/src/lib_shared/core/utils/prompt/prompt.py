@@ -13,9 +13,7 @@ async def _prompt(
     if options:
         if is_multiple:
             default_choices = [] if default_value is None else default_value.split(",")
-            choices = [
-                questionary.Choice(x, checked=x in default_choices) for x in options
-            ]
+            choices = [questionary.Choice(x, checked=x in default_choices) for x in options]
             return await questionary.checkbox(
                 message,
                 choices=choices,

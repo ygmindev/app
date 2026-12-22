@@ -1,12 +1,11 @@
 import datetime
 
 import QuantLib as ql
-from lib_shared.core.utils.field.field import Field
-from pydantic import field_validator
-
 from lib_quant.fixed_income.models.credit.bond.fixed_rate_bond.fixed_rate_bond import (
     FixedRateBond,
 )
+from lib_shared.core.utils.field.field import Field
+from pydantic import field_validator
 
 _PAR = 100.0
 

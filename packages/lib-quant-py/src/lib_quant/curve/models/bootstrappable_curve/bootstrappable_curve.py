@@ -2,14 +2,13 @@ import datetime
 from typing import Generic, Self, TypeVar
 
 import QuantLib as ql
-from lib_shared.core.utils.field.field import Field
-from lib_shared.core.utils.private_field.private_field import PrivateField
-
 from lib_quant.curve.models.bootstrappable_curve.constants import BootstrappingMethod
 from lib_quant.curve.models.curve.constants import Compounding
 from lib_quant.curve.models.curve.curve import Curve
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.pricing.models.quote.quote.quote import Quote
+from lib_shared.core.utils.field.field import Field
+from lib_shared.core.utils.private_field.private_field import PrivateField
 
 TType = TypeVar("TType", bound=Quote)
 
@@ -18,9 +17,7 @@ class BootstrappableCurve(
     Curve,
     Generic[TType],
 ):
-    interpolation: BootstrappingMethod = Field(
-        default=BootstrappingMethod.PIECEWISE_LOG_CUBIC
-    )
+    interpolation: BootstrappingMethod = Field(default=BootstrappingMethod.PIECEWISE_LOG_CUBIC)
 
     _curve: ql.YieldTermStructure | None = PrivateField(default=None)
     _handle: ql.RelinkableYieldTermStructureHandle = PrivateField(

@@ -1,5 +1,3 @@
-from lib_shared.core.utils.field.field import Field
-
 from lib_quant.datetime.constants import DayCount, Frequency
 from lib_quant.datetime.models.calendar.calendar import Calendar
 from lib_quant.derivs.models.swap.fixed_floating_swap.fixed_floating_swap import (
@@ -8,6 +6,7 @@ from lib_quant.derivs.models.swap.fixed_floating_swap.fixed_floating_swap import
 from lib_quant.derivs.models.swap.fixed_leg.fixed_leg import FixedLeg
 from lib_quant.derivs.models.swap.floating_leg.floating_leg import FloatingLeg
 from lib_quant.rates.models.daily_sofr.daily_sofr import DailySofr
+from lib_shared.core.utils.field.field import Field
 
 
 class Ois(FixedFloatingSwap):

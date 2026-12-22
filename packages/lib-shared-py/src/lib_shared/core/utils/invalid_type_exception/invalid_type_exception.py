@@ -1,2 +1,2 @@
-class InvalidTypeException(Exception):
+class InvalidTypeException(Exception):  # noqa: N818
     pass

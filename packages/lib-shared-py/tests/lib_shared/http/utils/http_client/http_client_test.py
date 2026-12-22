@@ -2,15 +2,12 @@ import asyncio
 
 import httpx
 import pytest
-
 from lib_shared.http.utils.constants import HttpMethod
 from lib_shared.http.utils.http_client.http_client import HttpClient
 
 
 def _client(handler, **kwargs) -> HttpClient:
-    return HttpClient(
-        transport=httpx.MockTransport(handler), backoff_seconds=0.0, **kwargs
-    )
+    return HttpClient(transport=httpx.MockTransport(handler), backoff_seconds=0.0, **kwargs)
 
 
 def test_get_send_and_header_merging() -> None:
@@ -41,9 +38,7 @@ def test_send_retries_server_and_transport_errors() -> None:
         calls += 1
         return httpx.Response(503 if calls < 3 else 200, text="ok")
 
-    resp = asyncio.run(
-        _client(flaky, max_retries=2).send(HttpMethod.GET, "https://example.com/x")
-    )
+    resp = asyncio.run(_client(flaky, max_retries=2).send(HttpMethod.GET, "https://example.com/x"))
     assert (resp.status_code, calls) == (200, 3)
 
     exhausted = _client(lambda r: httpx.Response(500), max_retries=1)
@@ -57,7 +52,5 @@ def test_send_retries_server_and_transport_errors() -> None:
         raise httpx.ConnectError("boom", request=request)
 
     with pytest.raises(httpx.ConnectError):
-        asyncio.run(
-            _client(boom, max_retries=2).send(HttpMethod.GET, "https://example.com/x")
-        )
+        asyncio.run(_client(boom, max_retries=2).send(HttpMethod.GET, "https://example.com/x"))
     assert err_calls == 3

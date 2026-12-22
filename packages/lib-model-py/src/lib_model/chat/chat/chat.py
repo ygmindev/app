@@ -3,11 +3,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from lib_shared.core.utils.field.constants import FieldRelation
-from lib_shared.core.utils.field.field import Field
-
 from lib_model.chat.chat.constants import CHAT_RESOURCE_NAME
 from lib_model.core.utils.protected_resource.protected_resource import ProtectedResource
+from lib_shared.core.utils.field.constants import FieldRelation
+from lib_shared.core.utils.field.field import Field
 
 if TYPE_CHECKING:
     from lib_model.chat.message.message import Message

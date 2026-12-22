@@ -1,23 +1,20 @@
 import datetime
 from typing import Self
 
-from lib_shared.core.utils.field.field import Field
-from lib_shared.core.utils.private_field.private_field import PrivateField
-
 from lib_quant.cashflow.models.cashflow_schedule.cashflow_schedule import (
     CashflowSchedule,
 )
 from lib_quant.datetime.constants import Frequency
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.prepayment.models.base_provision.base_provision import BaseProvision
+from lib_shared.core.utils.field.field import Field
+from lib_shared.core.utils.private_field.private_field import PrivateField
 
 
 class StepdownProvision(BaseProvision):
     steps: list[tuple[Period, float]] = Field(default_factory=list)
 
-    _steps_by_date: list[tuple[datetime.date, float]] = PrivateField(
-        default_factory=list
-    )
+    _steps_by_date: list[tuple[datetime.date, float]] = PrivateField(default_factory=list)
 
     def bind(
         self,

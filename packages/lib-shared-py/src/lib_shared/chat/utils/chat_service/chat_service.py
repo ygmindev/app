@@ -12,7 +12,6 @@ from lib_config.redis.redis import redis_config
 from lib_model.chat.chat.chat import Chat
 from lib_model.chat.message.constants import MessageRole
 from lib_model.user.user.user import User
-
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.private_field.private_field import PrivateField
 from lib_shared.database.utils.database.database import Database
@@ -22,6 +21,7 @@ _HISTORY_LIMIT = 20
 _CHAT_MAX_LENGTH = 25
 
 _MAX_HISTORY_TOKENS = 6000
+
 
 class ChatService(BaseModel):
     _database: Database = PrivateField()
@@ -40,7 +40,10 @@ class ChatService(BaseModel):
             name="test_agent",
             descriptions=[
                 "You are a chatbot developed in South Korea.",
-                "Always provide direct, concise answers in 1 to 3 sentences maximum. Do not ramble.",
+                (
+                    "Always provide direct, concise answers in 1 to 3 sentences maximum."
+                    " Do not ramble."
+                ),
             ],
             initial_state=state,
         )
@@ -60,9 +63,7 @@ class ChatService(BaseModel):
             resource=Chat,
         )
         if not chat.result:
-            title = text[:_CHAT_MAX_LENGTH] + (
-                "..." if len(text) > _CHAT_MAX_LENGTH else ""
-            )
+            title = text[:_CHAT_MAX_LENGTH] + ("..." if len(text) > _CHAT_MAX_LENGTH else "")
             chat = Chat(
                 name=title,
                 id=PydanticObjectId(id),
@@ -181,5 +182,6 @@ class ChatService(BaseModel):
             chat_id,
             history,
         )
+
 
 chat_service = ChatService()

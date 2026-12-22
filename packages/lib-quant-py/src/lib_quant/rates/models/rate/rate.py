@@ -1,10 +1,10 @@
 import datetime
 
+from lib_quant.rates.models.benchmark.benchmark import Benchmark
+from lib_quant.rates.models.rate.constants import RateType
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 
-from lib_quant.rates.models.benchmark.benchmark import Benchmark
-from lib_quant.rates.models.rate.constants import RateType
 
 class Rate(BaseModel):
     benchmark: Benchmark | None = None

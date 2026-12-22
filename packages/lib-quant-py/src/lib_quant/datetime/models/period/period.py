@@ -3,10 +3,9 @@ import re
 
 import QuantLib as ql
 from dateutil.relativedelta import relativedelta
+from lib_quant.datetime.constants import DATE_UNIT_ALIASES, DateUnit
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from pydantic import ConfigDict
-
-from lib_quant.datetime.constants import DATE_UNIT_ALIASES, DateUnit
 
 _CANONICAL_DECIMALS = 9
 _LABEL_RE = re.compile(r"^\s*(?P<num>\d+(?:\.\d+)?)\s*[-_]?\s*(?P<unit>[A-Za-z]+)\s*$")
@@ -37,9 +36,7 @@ class Period(BaseModel):
     @property
     def canonical(self) -> tuple[float, float]:
         """Return ``(total_months, total_days)`` with all units folded together."""
-        total_months = (
-            (self.years or 0) * 12 + (self.quarters or 0) * 3 + (self.months or 0)
-        )
+        total_months = (self.years or 0) * 12 + (self.quarters or 0) * 3 + (self.months or 0)
         total_days = (self.weeks or 0) * 7 + (self.days or 0)
         return (
             round(float(total_months), _CANONICAL_DECIMALS),
@@ -150,9 +147,7 @@ class Period(BaseModel):
         month_mark = start + relativedelta(months=n_months)
         remaining = (end - month_mark).days
         if remaining:
-            n_days_next_month = (
-                (month_mark + relativedelta(months=1)) - month_mark
-            ).days
+            n_days_next_month = ((month_mark + relativedelta(months=1)) - month_mark).days
             n_months += remaining / n_days_next_month
 
         match unit:

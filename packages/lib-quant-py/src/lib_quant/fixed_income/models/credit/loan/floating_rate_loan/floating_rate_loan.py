@@ -2,4 +2,5 @@ from lib_quant.fixed_income.models.credit.bond.floating_rate_bond.floating_rate_
     FloatingRateBond,
 )
 
+
 class FloatingRateLoan(FloatingRateBond): ...

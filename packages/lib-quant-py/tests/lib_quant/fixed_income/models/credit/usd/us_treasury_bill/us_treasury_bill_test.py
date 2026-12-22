@@ -1,7 +1,6 @@
 import datetime
 
 import pytest
-
 from lib_quant.datetime.models.calendar.calendar import Calendar
 from lib_quant.fixed_income.models.credit.bond.zero_coupon_bond.zero_coupon_bond import (
     ZeroCouponBond,
