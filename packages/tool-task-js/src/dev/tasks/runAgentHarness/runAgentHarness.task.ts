@@ -14,7 +14,6 @@ import {
   type RunAgentHarnessPassModel,
 } from '@tool/task/dev/tasks/runAgentHarness/runAgentHarness.models';
 import { createSign } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
 
 const HARNESS = 'node .github/agents/dummy-agent/run.mjs';
 
@@ -51,14 +50,37 @@ const passesFor = (
   }
 };
 
+const toPrivateKey = (value: string): string => {
+  if (!value.includes('-----BEGIN')) {
+    throw new InvalidArgumentError(
+      'AGENT_APP_PRIVATE_KEY must be the contents of the .pem file, not a path',
+    );
+  }
+  return value.replaceAll('\\n', '\n');
+};
+
+const resolveInstallationId = async (repository: string, jwt: string): Promise<string> => {
+  const response = await fetch(`https://api.github.com/repos/${repository}/installation`, {
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${jwt}`,
+    },
+  });
+  const body = (await response.json()) as { id?: number; message?: string };
+  if (!response.ok || !body.id) {
+    throw new Error(
+      `GitHub installation lookup failed for ${repository} (${response.status}): ${body.message ?? 'no installation'}`,
+    );
+  }
+  return String(body.id);
+};
+
 const mintToken = async (
   appId: string,
-  installationId: string,
-  pemPath: string,
+  privateKey: string,
+  repository: string,
+  installationId?: string,
 ): Promise<string> => {
-  if (!existsSync(pemPath)) {
-    throw new InvalidArgumentError(`GITHUB_APP_PEM is not a file: ${pemPath}`);
-  }
   const now = Math.floor(Date.now() / 1000);
   const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
   const payload = Buffer.from(
@@ -67,10 +89,11 @@ const mintToken = async (
   const sign = createSign('RSA-SHA256');
   sign.update(`${header}.${payload}`);
   sign.end();
-  const jwt = `${header}.${payload}.${sign.sign(readFileSync(pemPath)).toString('base64url')}`;
+  const jwt = `${header}.${payload}.${sign.sign(toPrivateKey(privateKey)).toString('base64url')}`;
 
+  const installationIdF = installationId ?? (await resolveInstallationId(repository, jwt));
   const response = await fetch(
-    `https://api.github.com/app/installations/${installationId}/access_tokens`,
+    `https://api.github.com/app/installations/${installationIdF}/access_tokens`,
     {
       headers: {
         Accept: 'application/vnd.github+json',
@@ -92,7 +115,7 @@ const mintToken = async (
 export const runAgentHarness = buildTask<RunAgentHarnessParamsModel, RunAgentHarnessModel>({
   description:
     'Open scripted dummy-agent PRs and assert CI, CODEOWNERS, and rulesets. ' +
-    'Uses GITHUB_REPO, GITHUB_USERNAME, and GITHUB_TOKEN (or APP_ID, INSTALLATION_ID, GITHUB_APP_PEM).',
+    'Uses GITHUB_REPO, GITHUB_USERNAME, and GH_TOKEN (or AGENT_APP_ID and AGENT_APP_PRIVATE_KEY).',
 
   name: RUN_AGENT_HARNESS,
 
@@ -123,17 +146,21 @@ export const runAgentHarness = buildTask<RunAgentHarnessParamsModel, RunAgentHar
       throw new InvalidArgumentError('GITHUB_REPO (or GITHUB_REPOSITORY) is required (owner/repo)');
     }
 
-    let token = text(undefined, 'GITHUB_TOKEN', 'GH_TOKEN');
+    let token = text(undefined, 'GH_TOKEN', 'GITHUB_TOKEN');
     if (!token) {
-      const id = text(undefined, 'APP_ID');
-      const installation = text(undefined, 'INSTALLATION_ID');
-      const pem = text(undefined, 'GITHUB_APP_PEM');
-      if (!id || !installation || !pem) {
+      const id = text(undefined, 'AGENT_APP_ID');
+      const privateKey = text(undefined, 'AGENT_APP_PRIVATE_KEY');
+      if (!id || !privateKey) {
         throw new InvalidArgumentError(
-          'GITHUB_TOKEN (or GH_TOKEN) is required, or APP_ID, INSTALLATION_ID, and GITHUB_APP_PEM to mint one',
+          'GH_TOKEN (or GITHUB_TOKEN) is required, or AGENT_APP_ID and AGENT_APP_PRIVATE_KEY to mint one',
         );
       }
-      token = await mintToken(id, installation, pem);
+      token = await mintToken(
+        id,
+        privateKey,
+        repository,
+        text(undefined, 'AGENT_APP_INSTALLATION_ID'),
+      );
     }
 
     const root = context?.root;

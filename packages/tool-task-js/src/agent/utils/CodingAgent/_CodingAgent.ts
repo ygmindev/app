@@ -1,4 +1,5 @@
 import { codingAgentConfig } from '@lib/config/agent/codingAgent/codingAgent';
+import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentError/InvalidArgumentError';
 import { UninitializedError } from '@lib/shared/core/errors/UninitializedError/UninitializedError';
 import {
   type _CodingAgentModel,
@@ -37,6 +38,24 @@ const CONFIG = {
   ],
 };
 
+const providerEnv = (model: string): Record<string, string> => {
+  const { providers } = codingAgentConfig.params();
+  const provider = providers[model.split('/')[0]];
+  if (!provider) {
+    const supported = Object.keys(providers).join(', ');
+    throw new InvalidArgumentError(
+      `model must be <provider>/<model> with a provider of: ${supported}; got ${model}`,
+    );
+  }
+  return Object.fromEntries(
+    Object.entries(provider.env).map(([key, source]) => {
+      const value = process.env[source];
+      if (!value) throw new UninitializedError(source);
+      return [key, value];
+    }),
+  );
+};
+
 export class _CodingAgent implements _CodingAgentModel {
   defaultModel = codingAgentConfig.params().defaultModel;
 
@@ -47,16 +66,14 @@ export class _CodingAgent implements _CodingAgentModel {
     root,
     timeout,
   }: _CodingAgentRunParamsModel): Promise<_CodingAgentRunModel> => {
-    const apiKey = process.env.OPENROUTER_API_KEY;
-    if (!apiKey) throw new UninitializedError('OPENROUTER_API_KEY');
     const { args, command } = codingAgentConfig.params().command({ model });
     const { isSuccess, output } = await runCommand({
       args,
       command,
       env: {
         ...env,
+        ...providerEnv(model),
         OPENCODE_CONFIG_CONTENT: JSON.stringify(CONFIG),
-        OPENROUTER_API_KEY: apiKey,
       },
       input: prompt,
       isEnvIsolated: true,

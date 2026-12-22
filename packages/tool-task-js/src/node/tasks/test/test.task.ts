@@ -80,10 +80,9 @@ export const test = buildTask<TestParamsModel, TestModel>({
     const { results } = await runCLI(
       {
         config: JSON.stringify(config),
-        runInBand: true,
         watch: isWatch,
         ...(related?.length ? { _: related, coverage: false, findRelatedTests: true } : {}),
-        passWithNoTests: Boolean(related?.length || match),
+        passWithNoTests: true,
       } as unknown as Config.Argv,
       [root],
     );

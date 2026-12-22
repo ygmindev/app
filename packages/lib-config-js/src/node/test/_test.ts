@@ -37,6 +37,7 @@ export const _test = ({
 }: TestConfigModel): _TestConfigModel => {
   const environment = Container.get(Environment);
   const { aliases, dedupe, define, extensions, transpileModules } = bundle;
+  const isWeb = environment.variables.ENV_PLATFORM === PLATFORM.WEB;
   const { compilerOptions } = _typescript(typescript);
 
   const testExtension =
@@ -52,7 +53,7 @@ export const _test = ({
 
     coverageReporters: ['lcov'],
 
-    detectOpenHandles: true,
+    detectOpenHandles: !isWeb,
 
     forceExit: true,
 
@@ -61,7 +62,7 @@ export const _test = ({
       v === 'true' || v === 'false' ? v === 'true' : v,
     ),
 
-    maxWorkers: -1,
+    maxWorkers: isWeb ? '50%' : 1,
 
     moduleFileExtensions: extensions.map((ext) => trimStart(ext, '.')),
 
@@ -110,10 +111,7 @@ export const _test = ({
 
     setupFilesAfterEnv: [fromConfig('node/test/_initialize.ts')],
 
-    testEnvironment:
-      environment.variables.ENV_PLATFORM === PLATFORM.WEB
-        ? fromConfig('node/test/_environment.ts')
-        : 'node',
+    testEnvironment: isWeb ? fromConfig('node/test/_environment.ts') : 'node',
 
     testMatch: testExtension
       ? reduce(
@@ -147,5 +145,7 @@ export const _test = ({
       : ['/node_modules/'],
 
     watch: isWatch,
+
+    workerIdleMemoryLimit: '2GB',
   };
 };

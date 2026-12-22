@@ -22,7 +22,7 @@ on:
         required: true
         type: number
       model:
-        description: Model override (default is set in _CodingAgent.ts)
+        description: Model override (default is set in codingAgent.ts)
         required: false
         type: string
 
@@ -72,6 +72,8 @@ jobs:
 
       - name: Solve issue
         env:
+          LITELLM_PROXY_URL: ${{ secrets.LITELLM_PROXY_URL }}
+          LITELLM_SECRET: ${{ secrets.LITELLM_SECRET }}
           MODEL: ${{ inputs.model }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |

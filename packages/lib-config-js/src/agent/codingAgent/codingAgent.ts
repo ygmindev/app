@@ -22,6 +22,13 @@ export const codingAgentConfig = new Config<CodingAgentConfigModel>({
 
     defaultModel: 'openrouter/z-ai/glm-5.3:free',
 
+    providers: {
+      litellm: {
+        env: { LITELLM_API_KEY: 'LITELLM_SECRET', LITELLM_BASE_URL: 'LITELLM_PROXY_URL' },
+      },
+      openrouter: { env: { OPENROUTER_API_KEY: 'OPENROUTER_API_KEY' } },
+    },
+
     timeout: 20 * 60 * 1000,
   }),
 });

@@ -34,6 +34,8 @@ export type EnvironmentConfigModel = {
   GITHUB_TOKEN: string;
   GITHUB_USERNAME: string;
   JEST_WORKER_ID?: string;
+  LITELLM_PROXY_URL?: string;
+  LITELLM_SECRET?: string;
   NODE_ENV: string;
   NODE_RUNTIME?: `${RUNTIME}`;
   OPENROUTER_API_KEY?: string;
