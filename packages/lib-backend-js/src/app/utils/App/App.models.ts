@@ -2,4 +2,4 @@ export type AppParamsModel = {
   name: string;
 };
 
-export type AppModel = {};
+export type AppModel = object;

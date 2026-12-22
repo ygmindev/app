@@ -21,7 +21,6 @@ import toNumber from 'lodash/toNumber';
 @withContainer()
 export class OtpImplementation
   extends createEntityResourceImplementation<OtpModel>({
-    Resource: Otp,
     afterCreate: async ({ output }) => {
       if (output.result?.otp) {
         const environment = Container.get(Environment);
@@ -50,7 +49,6 @@ export class OtpImplementation
       }
       return output;
     },
-
     beforeCreate: async ({ input }) => {
       const environment = Container.get(Environment);
 
@@ -75,6 +73,8 @@ export class OtpImplementation
     },
 
     name: OTP_RESOURCE_NAME,
+
+    Resource: Otp,
   })
   implements OtpImplementationModel
 {

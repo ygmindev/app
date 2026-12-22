@@ -11,8 +11,5 @@ export type BorderStylerParamsModel = {
   borderWidth?: number | boolean;
   isShadow?: boolean;
   round?:
-    | PartialModel<Record<CORNER, THEME_SIZE | boolean | number>>
-    | THEME_SIZE
-    | boolean
-    | number;
+    PartialModel<Record<CORNER, THEME_SIZE | boolean | number>> | THEME_SIZE | boolean | number;
 };

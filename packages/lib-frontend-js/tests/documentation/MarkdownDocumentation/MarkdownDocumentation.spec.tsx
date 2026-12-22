@@ -3,7 +3,9 @@ import { type MarkdownDocumentationPropsModel } from '@lib/frontend/documentatio
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<MarkdownDocumentationPropsModel>({ target: MarkdownDocumentation });
+const { Component, displayName, testID } = withTestComponent<MarkdownDocumentationPropsModel>({
+  target: MarkdownDocumentation,
+});
 
 describe(displayName, () => {
   test('works', async () => {

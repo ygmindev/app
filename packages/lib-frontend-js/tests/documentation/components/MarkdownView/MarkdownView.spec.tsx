@@ -1,5 +1,5 @@
-import { type MarkdownViewPropsModel } from '@lib/frontend/documentation/components/MarkdownView/MarkdownView.models';
 import { MarkdownView } from '@lib/frontend/documentation/components/MarkdownView/MarkdownView';
+import { type MarkdownViewPropsModel } from '@lib/frontend/documentation/components/MarkdownView/MarkdownView.models';
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 

@@ -1,5 +1,4 @@
 import { withContainer } from '@lib/backend/core/utils/withContainer/withContainer';
-import { ObjectId } from '@lib/shared/data/utils/ObjectId/ObjectId';
 import { createEntityResourceImplementation } from '@lib/backend/resource/utils/createEntityResourceImplementation/createEntityResourceImplementation';
 import { withAccess } from '@lib/backend/resource/utils/withAccess/withAccess';
 import { type RequestContextModel } from '@lib/config/api/api.models';
@@ -11,13 +10,14 @@ import { type ResourceInputModel } from '@lib/model/resource/ResourceInput/Resou
 import { type ResourceOutputModel } from '@lib/model/resource/ResourceOutput/ResourceOutput.models';
 import { USER_RESOURCE_NAME } from '@lib/model/user/User/User.constants';
 import { UnauthenticatedError } from '@lib/shared/auth/errors/UnauthenticatedError/UnauthenticatedError';
+import { ObjectId } from '@lib/shared/data/utils/ObjectId/ObjectId';
 import { type RESOURCE_METHOD_TYPE } from '@lib/shared/resource/resource.models';
 
 @withContainer()
 export class AccessImplementation
   extends createEntityResourceImplementation<AccessModel>({
-    Resource: Access,
     name: ACCESS_RESOURCE_NAME,
+    Resource: Access,
   })
   implements AccessImplementationModel
 {

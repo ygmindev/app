@@ -3,7 +3,9 @@ import { type NavigationHeaderPropsModel } from '@lib/frontend/app/components/Na
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<NavigationHeaderPropsModel>({ target: NavigationHeader });
+const { Component, displayName, testID } = withTestComponent<NavigationHeaderPropsModel>({
+  target: NavigationHeader,
+});
 
 describe(displayName, () => {
   test('works', async () => {

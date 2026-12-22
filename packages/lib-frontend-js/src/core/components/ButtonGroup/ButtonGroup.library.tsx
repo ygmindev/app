@@ -9,7 +9,6 @@ import { cartesianObject } from '@lib/shared/core/utils/cartesianObject/cartesia
 
 export const props: LibraryPropsModel<ButtonGroupPropsModel> = {
   Component: ButtonGroup,
-  Renderer: ({ element }) => <Wrapper isRow>{element}</Wrapper>,
   defaultProps: {
     children: [
       <Button
@@ -24,6 +23,7 @@ export const props: LibraryPropsModel<ButtonGroupPropsModel> = {
       </Button>,
     ],
   },
+  Renderer: ({ element }) => <Wrapper isRow>{element}</Wrapper>,
   variants: [
     {
       props: {

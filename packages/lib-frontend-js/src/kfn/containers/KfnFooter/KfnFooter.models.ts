@@ -1,1 +1,1 @@
-export type KfnFooterPropsModel = {};
+export type KfnFooterPropsModel = object;

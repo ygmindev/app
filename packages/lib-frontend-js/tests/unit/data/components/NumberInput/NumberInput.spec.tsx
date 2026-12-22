@@ -3,7 +3,9 @@ import { type NumberInputPropsModel } from '@lib/frontend/data/components/Number
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<NumberInputPropsModel>({ target: NumberInput });
+const { Component, displayName, testID } = withTestComponent<NumberInputPropsModel>({
+  target: NumberInput,
+});
 
 describe(displayName, () => {
   test('works', async () => {

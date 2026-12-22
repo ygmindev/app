@@ -31,9 +31,6 @@ const text = (
   return undefined;
 };
 
-const isMode = (value: string): value is RunAgentHarnessModeModel =>
-  (RUN_AGENT_HARNESS_MODES as ReadonlyArray<string>).includes(value);
-
 const passesFor = (
   mode: RunAgentHarnessModeModel,
   keepPrs: boolean,
@@ -116,7 +113,7 @@ export const runAgentHarness = buildTask<RunAgentHarnessParamsModel, RunAgentHar
     context,
   ) => {
     const modeF = text(mode, 'MODE') ?? RUN_AGENT_HARNESS_MODE.SMOKE;
-    if (!isMode(modeF)) {
+    if (!(RUN_AGENT_HARNESS_MODES as ReadonlyArray<string>).includes(modeF)) {
       throw new InvalidArgumentError(
         `mode must be ${RUN_AGENT_HARNESS_MODES.join(', ')} (got: ${modeF})`,
       );
@@ -140,7 +137,7 @@ export const runAgentHarness = buildTask<RunAgentHarnessParamsModel, RunAgentHar
     }
 
     const root = context?.root;
-    for (const pass of passesFor(modeF, keepPrs)) {
+    for (const pass of passesFor(modeF as RunAgentHarnessModeModel, keepPrs)) {
       logger.info(
         `dummy-agent: SCENARIOS=${pass.scenarios} SANDBOX=${pass.sandbox} KEEP_PRS=${pass.keepPrs}`,
       );

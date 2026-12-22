@@ -46,11 +46,11 @@ export const STRIPE_ELEMENTS_STYLE: (theme: UseThemeModel) => BaseStripeElements
         backgroundColor: theme.color.palette[THEME_COLOR.PRIMARY][THEME_ROLE.MUTED],
         color: theme.color.palette[THEME_COLOR.PRIMARY][THEME_ROLE.MAIN],
       },
-      '.TabIcon, .TabIcon:hover': {
-        fill: theme.color.palette[THEME_COLOR.PRIMARY][THEME_ROLE.MAIN],
-      },
       '.TabIcon--selected, .TabIcon--selected:hover': {
         fill: theme.color.palette[THEME_COLOR_MORE.SURFACE][THEME_ROLE.MAIN],
+      },
+      '.TabIcon, .TabIcon:hover': {
+        fill: theme.color.palette[THEME_COLOR.PRIMARY][THEME_ROLE.MAIN],
       },
     },
     theme: 'flat',

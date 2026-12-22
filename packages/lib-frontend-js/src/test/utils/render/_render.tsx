@@ -5,7 +5,7 @@ import {
 import { render, screen } from '@testing-library/react';
 import { type JSXElementConstructor, type ReactElement, type ReactNode } from 'react';
 
-export const _render = ({ Wrapper, element }: _RenderParamsModel): _RenderModel => {
+export const _render = ({ element, Wrapper }: _RenderParamsModel): _RenderModel => {
   const { unmount } = render(element, {
     wrapper: Wrapper as JSXElementConstructor<{ children: ReactNode }>,
   });

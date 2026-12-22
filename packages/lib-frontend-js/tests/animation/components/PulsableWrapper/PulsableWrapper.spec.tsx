@@ -3,7 +3,9 @@ import { type PulsableWrapperPropsModel } from '@lib/frontend/animation/componen
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<PulsableWrapperPropsModel>({ target: PulsableWrapper });
+const { Component, displayName, testID } = withTestComponent<PulsableWrapperPropsModel>({
+  target: PulsableWrapper,
+});
 
 describe(displayName, () => {
   test('works', async () => {

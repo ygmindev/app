@@ -16,7 +16,7 @@ export type UseValueScaledModel<
   TUnit extends NumberUnitModel,
 > = Omit<UseValueControlledModel<TType>, 'valueControlledSet'> & {
   unit?: TUnit;
+  valueScaled?: TType;
   unitSet(value?: TUnit): void;
   valueControlledSet(value?: TType, unit?: TUnit): void;
-  valueScaled?: TType;
 };

@@ -3,7 +3,9 @@ import { type ProductItemInputPropsModel } from '@lib/frontend/commerce/containe
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<ProductItemInputPropsModel>({ target: ProductItemInput });
+const { Component, displayName, testID } = withTestComponent<ProductItemInputPropsModel>({
+  target: ProductItemInput,
+});
 
 describe(displayName, () => {
   test('works', async () => {

@@ -14,10 +14,10 @@ import { type UserModel } from '@lib/model/user/User/User.models';
 @withResolver({ Resource: () => Bank })
 export class BankResolver
   extends createEmbeddedResourceResolver<BankModel, UserModel>({
+    // authorizer: { default: selfAuthorizer },
+    name: BANK_RESOURCE_NAME,
     Resource: () => Bank,
     ResourceImplementation: BankImplementation,
     RootResource: () => User,
-    // authorizer: { default: selfAuthorizer },
-    name: BANK_RESOURCE_NAME,
   })
   implements BankResolverModel {}

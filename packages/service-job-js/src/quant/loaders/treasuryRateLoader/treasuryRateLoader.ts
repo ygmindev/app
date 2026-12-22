@@ -15,8 +15,6 @@ import isNil from 'lodash/isNil';
 import toString from 'lodash/toString';
 
 export const treasuryRateLoader: TreasuryRateLoaderModel = new MultiSourceDataLoader({
-  ResourceImplementation: CurveImplementation,
-
   loaders: [
     new ApiDataLoader({
       params: {
@@ -152,4 +150,6 @@ export const treasuryRateLoader: TreasuryRateLoaderModel = new MultiSourceDataLo
       uri: 'https://www.federalreserve.gov/releases/h15/',
     }),
   ],
+
+  ResourceImplementation: CurveImplementation,
 });

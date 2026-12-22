@@ -23,7 +23,7 @@ export class Prompt {
   @withField({ isOptional: true })
   message?: string;
 
-  @withField({ Resource: () => Option, isArray: true, isOptional: true })
+  @withField({ isArray: true, isOptional: true, Resource: () => Option })
   options?: Array<OptionModel>;
 
   @withField({ isOptional: true })

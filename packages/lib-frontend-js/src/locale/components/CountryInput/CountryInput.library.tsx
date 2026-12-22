@@ -4,8 +4,8 @@ import { CountryInput } from '@lib/frontend/locale/components/CountryInput/Count
 import { type CountryInputPropsModel } from '@lib/frontend/locale/components/CountryInput/CountryInput.models';
 
 export const props: LibraryPropsModel<CountryInputPropsModel> = {
-  Component: CountryInput,
   category: LIBRARY_CATEGORY_FORM,
+  Component: CountryInput,
   defaultProps: {},
   variants: [],
 };

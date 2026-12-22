@@ -8,11 +8,11 @@ import { type TestableEntityResourceImplementationModel } from '@lib/model/test/
 @withContainer()
 export class TestableEntityResourceImplementation
   extends createEntityResourceImplementation<TestableEntityResourceModel>({
-    Resource: TestableEntityResource,
     beforeCreate: async ({ input }) => {
       input?.form && (input.form.isFixture = true);
       return input;
     },
     name: TESTABLE_ENTITY_RESOURCE_NAME,
+    Resource: TestableEntityResource,
   })
   implements TestableEntityResourceImplementationModel {}

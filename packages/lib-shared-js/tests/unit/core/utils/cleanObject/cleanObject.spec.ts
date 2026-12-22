@@ -1,8 +1,7 @@
-import cloneDeep from 'lodash/cloneDeep';
-
 import { cleanObject } from '@lib/shared/core/utils/cleanObject/cleanObject';
 import { pick } from '@lib/shared/core/utils/pick/pick';
 import { withTest } from '@lib/shared/test/utils/withTest/withTest';
+import cloneDeep from 'lodash/cloneDeep';
 
 const { displayName } = withTest({ cleanObject });
 

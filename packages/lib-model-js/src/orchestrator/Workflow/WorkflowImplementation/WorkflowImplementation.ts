@@ -42,7 +42,6 @@ const getWorkflows = async (
 @withContainer()
 export class WorkflowImplementation
   extends createResourceImplementation<WorkflowModel>({
-    Resource: Workflow,
     get: async (input, context) => {
       const workflowName = input?.filter?.find((v) => v.field === 'name')?.value;
       const items = await getWorkflows(
@@ -56,5 +55,6 @@ export class WorkflowImplementation
       return { result: { items } };
     },
     name: WORKFLOW_RESOURCE_NAME,
+    Resource: Workflow,
   })
   implements WorkflowImplementationModel {}

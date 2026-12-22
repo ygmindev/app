@@ -3,7 +3,9 @@ import { type FloatingFooterPropsModel } from '@lib/frontend/app/components/Floa
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<FloatingFooterPropsModel>({ target: FloatingFooter });
+const { Component, displayName, testID } = withTestComponent<FloatingFooterPropsModel>({
+  target: FloatingFooter,
+});
 
 describe(displayName, () => {
   test('works', async () => {

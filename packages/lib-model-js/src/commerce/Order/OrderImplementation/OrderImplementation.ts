@@ -1,8 +1,8 @@
 import { withContainer } from '@lib/backend/core/utils/withContainer/withContainer';
 import { createEntityResourceImplementation } from '@lib/backend/resource/utils/createEntityResourceImplementation/createEntityResourceImplementation';
 import { PaymentMethodImplementation } from '@lib/model/billing/PaymentMethod/PaymentMethodImplementation/PaymentMethodImplementation';
-import { Order } from '@lib/model/commerce/Order/Order.entity';
 import { ORDER_RESOURCE_NAME } from '@lib/model/commerce/Order/Order.constants';
+import { Order } from '@lib/model/commerce/Order/Order.entity';
 import { type OrderModel } from '@lib/model/commerce/Order/Order.models';
 import { type OrderImplementationModel } from '@lib/model/commerce/Order/OrderImplementation/OrderImplementation.models';
 import { Container } from '@lib/shared/core/utils/Container/Container';
@@ -10,7 +10,6 @@ import { Container } from '@lib/shared/core/utils/Container/Container';
 @withContainer()
 export class OrderImplementation
   extends createEntityResourceImplementation<OrderModel>({
-    Resource: Order,
     beforeCreate: async ({ input }, context) => {
       input?.form?.paymentMethodId &&
         input?.form?.items &&
@@ -24,5 +23,6 @@ export class OrderImplementation
       return input;
     },
     name: ORDER_RESOURCE_NAME,
+    Resource: Order,
   })
   implements OrderImplementationModel {}

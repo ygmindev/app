@@ -7,14 +7,14 @@ import { withRefField } from '@lib/backend/resource/utils/withRefField/withRefFi
 
 export const withManyToOneField =
   <TType extends unknown>({
-    Resource,
     isDatabase = true,
     isOptional = true,
+    Resource,
   }: WithManyToOneFieldParamsModel<TType>): WithManyToOneFieldModel =>
   (target, propertyKey) =>
     withRefField({
-      Resource,
       isDatabase,
       isOptional,
       relation: FIELD_RELATION.MANY_TO_ONE,
+      Resource,
     })(target, propertyKey);

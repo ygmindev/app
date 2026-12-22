@@ -4,11 +4,11 @@ import { useInterestRateFutureResource } from '@lib/frontend/quant/hooks/useInte
 import { INTEREST_RATE_FUTURE_RESOURCE_PARAMS } from '@lib/frontend/quant/resources/InterestRateFuture/InterestRateFuture.constants';
 import { ResourceTable } from '@lib/frontend/resource/components/ResourceTable/ResourceTable';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
-import {
-  type InterestRateFutureModel,
-} from '@lib/model/quant/InterestRateFuture/InterestRateFuture.models';
+import { type InterestRateFutureModel } from '@lib/model/quant/InterestRateFuture/InterestRateFuture.models';
 
-export const InterestRateFutureTable: LFCModel<InterestRateFutureTablePropsModel> = ({ ...props }) => {
+export const InterestRateFutureTable: LFCModel<InterestRateFutureTablePropsModel> = ({
+  ...props
+}) => {
   const { wrapperProps } = useLayoutStyles({ props });
   const implementation = useInterestRateFutureResource();
   return (

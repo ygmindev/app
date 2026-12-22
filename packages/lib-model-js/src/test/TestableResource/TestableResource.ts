@@ -8,9 +8,9 @@ import { DATA_TYPE } from '@lib/shared/data/data.constants';
 @withDatabaseEntity({ isAbstract: true })
 export class TestableResource extends EntityResource implements TestableResourceModel {
   @withDatabaseField({
-    Resource: () => Date,
     expire: DATABASE_CONFIG.expireSeconds,
     isOptional: true,
+    Resource: () => Date,
     type: DATA_TYPE.DATE,
   })
   date: Date = new Date();

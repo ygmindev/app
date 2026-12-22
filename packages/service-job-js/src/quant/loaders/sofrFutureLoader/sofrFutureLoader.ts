@@ -6,8 +6,6 @@ import { TableCrawlDataLoader } from '@service/job/data/utils/TableCrawlDataLoad
 import { type TreasuryRateLoaderModel } from '@service/job/quant/loaders/sofrFutureLoader/sofrFutureLoader.models';
 
 export const sofrFutureLoader: TreasuryRateLoaderModel = new MultiSourceDataLoader({
-  ResourceImplementation: InterestRateImplementation,
-
   loaders: [
     new TableCrawlDataLoader<InterestRateFutureModel>({
       tableSelector: { type: SELECTOR_TYPE.CLASS, value: 'futures-table' },
@@ -21,4 +19,6 @@ export const sofrFutureLoader: TreasuryRateLoaderModel = new MultiSourceDataLoad
       uri: 'https://www.cmegroup.com/markets/interest-rates/stirs/one-month-sofr.html',
     }),
   ],
+
+  ResourceImplementation: InterestRateImplementation,
 });

@@ -10,7 +10,6 @@ import { getClient } from '@tool/task/orchestrator/utils/getClient/getClient';
 @withContainer()
 export class JobImplementation
   extends createEntityResourceImplementation<JobModel>({
-    Resource: Job,
     beforeCreate: async ({ input }, context) => {
       if (input?.form) {
         const client = await getClient();
@@ -21,7 +20,6 @@ export class JobImplementation
       }
       return input;
     },
-
     beforeRemove: async ({ input }, context) => {
       if (input?.id) {
         const client = await getClient();
@@ -29,6 +27,8 @@ export class JobImplementation
       }
       return input;
     },
+
     name: JOB_RESOURCE_NAME,
+    Resource: Job,
   })
   implements JobImplementationModel {}

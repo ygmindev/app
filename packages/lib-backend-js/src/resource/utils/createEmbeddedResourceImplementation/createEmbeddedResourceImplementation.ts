@@ -23,8 +23,6 @@ export const createEmbeddedResourceImplementation = <
   TType extends EntityResourceModel,
   TRoot extends EntityResourceModel,
 >({
-  Resource,
-  RootImplementation,
   afterCreate,
   afterCreateMany,
   afterGet,
@@ -42,6 +40,8 @@ export const createEmbeddedResourceImplementation = <
   beforeUpdate,
   beforeUpdateMany,
   name,
+  Resource,
+  RootImplementation,
 }: CreateEmbeddedResourceImplementationParamsModel<
   TType,
   TRoot
@@ -143,7 +143,6 @@ export const createEmbeddedResourceImplementation = <
   };
 
   return createResourceImplementation<TType, TRoot>({
-    Resource,
     afterCreate,
     afterCreateMany,
     afterGet,
@@ -192,7 +191,6 @@ export const createEmbeddedResourceImplementation = <
       const result = (rootResult?.[name] as unknown as PartialArrayModel<TType>)?.[0];
       return { result, root: rootResult };
     },
-
     getMany,
 
     name: name as unknown as TRoot extends undefined ? string : StringKeyModel<TRoot>,
@@ -217,6 +215,8 @@ export const createEmbeddedResourceImplementation = <
       );
       return { result: result.acknowledged && (result.modifiedCount ?? 0) > 0 };
     },
+
+    Resource,
 
     // TODO: implement subscribe
     // subscribe,

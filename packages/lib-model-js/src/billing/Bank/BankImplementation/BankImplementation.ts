@@ -13,8 +13,6 @@ import { Container } from '@lib/shared/core/utils/Container/Container';
 @withContainer()
 export class BankImplementation
   extends createEmbeddedResourceImplementation<BankModel, UserModel>({
-    Resource: Bank,
-    RootImplementation: UserImplementation,
     afterCreate: async ({ input, output }, context) => {
       const userId = context?.user?._id;
       const isPrimary = input?.form?.isPrimary;
@@ -31,5 +29,7 @@ export class BankImplementation
     beforeCreate: async ({ input }) =>
       input && getFingerprintInput({ input, type: PAYMENT_METHOD_TYPE.BANK }),
     name: BANK_RESOURCE_NAME,
+    Resource: Bank,
+    RootImplementation: UserImplementation,
   })
   implements BankImplementationModel {}

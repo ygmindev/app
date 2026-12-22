@@ -1,5 +1,4 @@
 import 'reflect-metadata';
-
 import { DATABASE_TYPE } from '@lib/backend/database/database.constants';
 import { Database } from '@lib/backend/database/utils/Database/Database';
 import { withEnvironment } from '@lib/backend/environment/utils/withEnvironment/withEnvironment';

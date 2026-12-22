@@ -1,6 +1,6 @@
 import { type ChatModel } from '@lib/model/chat/Chat/Chat.models';
 
-export type ChatPagePropsModel = {};
+export type ChatPagePropsModel = object;
 
 export type ChatPageParamsModel = {
   chatId: string;

@@ -4,4 +4,4 @@ export type _WebBuildParamsModel = {
   bundle: _BundleConfigModel;
 };
 
-export type _WebBuildModel = {};
+export type _WebBuildModel = object;

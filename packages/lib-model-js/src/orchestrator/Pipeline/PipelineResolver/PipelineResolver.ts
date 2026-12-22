@@ -11,9 +11,9 @@ import { type PipelineResolverModel } from '@lib/model/orchestrator/Pipeline/Pip
 @withResolver({ Resource: () => Pipeline })
 export class PipelineResolver
   extends createResourceResolver({
-    Resource: () => Pipeline,
-    ResourceImplementation: PipelineImplementation,
     access: { read: ACCESS_LEVEL.PUBLIC },
     name: PIPELINE_RESOURCE_NAME,
+    Resource: () => Pipeline,
+    ResourceImplementation: PipelineImplementation,
   })
   implements PipelineResolverModel {}

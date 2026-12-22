@@ -6,9 +6,9 @@ import { THEME_COLOR_MORE } from '@lib/frontend/style/style.constants';
 
 export const props: LibraryPropsModel<DividerPropsModel> = {
   Component: Divider,
+  defaultProps: {},
   Renderer: ({ element }) => (
     <WrapperFixture backgroundColor={THEME_COLOR_MORE.SURFACE}>{element}</WrapperFixture>
   ),
-  defaultProps: {},
   variants: [{ props: { children: 'children' } }],
 };

@@ -51,8 +51,7 @@ export const KfnMembersPage: LFCModel<KfnMembersPagePropsModel> = ({ ...props })
             <Wrapper s={THEME_SIZE.LARGE}>
               {sort(data.result.items, [(v) => v.User?.last ?? '']).map((v) => {
                 const meta = v.meta as
-                  | { division: string; organization: string; title: string }
-                  | undefined;
+                  { division: string; organization: string; title: string } | undefined;
                 return (
                   <Wrapper
                     key={v._id}

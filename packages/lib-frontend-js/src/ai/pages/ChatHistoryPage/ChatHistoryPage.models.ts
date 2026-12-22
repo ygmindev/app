@@ -1,1 +1,1 @@
-export type ChatHistoryPagePropsModel = {};
+export type ChatHistoryPagePropsModel = object;

@@ -8,6 +8,7 @@ import { cloneElement, useState } from 'react';
 
 export const props: LibraryPropsModel<ModalPropsModel> = {
   Component: Modal,
+  defaultProps: {},
   Renderer: ({ element }) => {
     const [isOpen, isOpenSet] = useState<boolean | undefined>(false);
     return (
@@ -22,7 +23,6 @@ export const props: LibraryPropsModel<ModalPropsModel> = {
       </Wrapper>
     );
   },
-  defaultProps: {},
   variants: [
     { props: { height: 300, width: 300 } },
     { props: { title: 'header' } },

@@ -12,9 +12,9 @@ export class TestableEmbeddedResource
   implements TestableEmbeddedResourceModel
 {
   @withDatabaseField({
-    Resource: () => Date,
     expire: DATABASE_CONFIG.expireSeconds,
     isOptional: true,
+    Resource: () => Date,
     type: DATA_TYPE.DATE,
   })
   date: Date = new Date();

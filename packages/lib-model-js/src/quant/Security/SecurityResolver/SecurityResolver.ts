@@ -11,8 +11,8 @@ import { type SecurityResolverModel } from '@lib/model/quant/Security/SecurityRe
 @withResolver({ Resource: () => Security })
 export class SecurityResolver
   extends createEntityResourceResolver<SecurityModel>({
+    name: SECURITY_RESOURCE_NAME,
     Resource: () => Security,
     ResourceImplementation: SecurityImplementation,
-    name: SECURITY_RESOURCE_NAME,
   })
   implements SecurityResolverModel {}

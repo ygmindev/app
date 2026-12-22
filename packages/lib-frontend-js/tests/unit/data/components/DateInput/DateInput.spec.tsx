@@ -3,7 +3,9 @@ import { type DateInputPropsModel } from '@lib/frontend/data/components/DateInpu
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<DateInputPropsModel>({ target: DateInput });
+const { Component, displayName, testID } = withTestComponent<DateInputPropsModel>({
+  target: DateInput,
+});
 
 describe(displayName, () => {
   test('works', async () => {

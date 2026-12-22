@@ -263,7 +263,7 @@ export const Table = <TType,>({
         if (cell.isHidden || (cell.isFrozen ?? false) !== (isFrozenTable ?? false)) {
           return null;
         }
-        let element: ReactElement | null = null;
+        let element: ReactElement | null;
         if (cell.renderer) {
           element = cell.renderer({ id: row.id, index: i, row: row.value, value: cell.value });
         } else if (cell.field) {

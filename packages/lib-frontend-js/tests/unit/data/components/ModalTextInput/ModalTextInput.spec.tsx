@@ -3,7 +3,9 @@ import { type ModalTextInputPropsModel } from '@lib/frontend/data/components/Mod
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<ModalTextInputPropsModel>({ target: ModalTextInput });
+const { Component, displayName, testID } = withTestComponent<ModalTextInputPropsModel>({
+  target: ModalTextInput,
+});
 
 describe(displayName, () => {
   test('works', async () => {

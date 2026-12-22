@@ -2,8 +2,7 @@ import { type PartialArrayModel } from '@lib/shared/core/core.models';
 import { type RESOURCE_METHOD_TYPE } from '@lib/shared/resource/resource.models';
 
 export type ResultModel<TMethod extends RESOURCE_METHOD_TYPE, TType> = TMethod extends
-  | RESOURCE_METHOD_TYPE.REMOVE
-  | RESOURCE_METHOD_TYPE.UPDATE_MANY
+  RESOURCE_METHOD_TYPE.REMOVE | RESOURCE_METHOD_TYPE.UPDATE_MANY
   ? boolean
   : TMethod extends
         | RESOURCE_METHOD_TYPE.CREATE

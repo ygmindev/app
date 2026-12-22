@@ -1,1 +1,1 @@
-export type KfnEventsPagePropsModel = {};
+export type KfnEventsPagePropsModel = object;

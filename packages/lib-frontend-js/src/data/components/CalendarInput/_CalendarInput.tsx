@@ -1,5 +1,4 @@
 import 'react-day-picker/dist/style.css';
-
 import { type FCModel } from '@lib/frontend/core/core.models';
 import { type _CalendarInputPropsModel } from '@lib/frontend/data/components/CalendarInput/_CalendarInput.models';
 import { GlobalStyle } from '@lib/frontend/style/components/GlobalStyle/GlobalStyle';

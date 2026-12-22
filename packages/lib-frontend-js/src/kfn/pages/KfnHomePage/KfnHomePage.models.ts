@@ -1,1 +1,1 @@
-export type KfnHomePagePropsModel = {};
+export type KfnHomePagePropsModel = object;

@@ -6,4 +6,4 @@ export type ContainerPublishParamsModel = AppTaskParamsModel & {
   platform: PLATFORM;
 };
 
-export type ContainerPublishModel = {};
+export type ContainerPublishModel = object;

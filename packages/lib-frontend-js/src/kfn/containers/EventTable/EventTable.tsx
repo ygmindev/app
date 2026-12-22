@@ -4,9 +4,7 @@ import { useEventResource } from '@lib/frontend/kfn/hooks/useEventResource/useEv
 import { EVENT_RESOURCE_PARAMS } from '@lib/frontend/kfn/resources/Event/Event.constants';
 import { ResourceTable } from '@lib/frontend/resource/components/ResourceTable/ResourceTable';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
-import {
-  type EventModel,
-} from '@lib/model/kfn/Event/Event.models';
+import { type EventModel } from '@lib/model/kfn/Event/Event.models';
 
 export const EventTable: LFCModel<EventTablePropsModel> = ({ ...props }) => {
   const { wrapperProps } = useLayoutStyles({ props });

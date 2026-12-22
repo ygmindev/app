@@ -6,7 +6,7 @@ import {
 } from '@tool/task/database/tasks/redisRun/redisRun.models';
 
 export const redisRun = buildTask<RedisRunParamsModel, RedisRunModel>({
-  task: async ({}) => {
+  task: async () => {
     await execute({
       command:
         'docker start redis 2>/dev/null || docker run --name redis -p 6379:6379 -d redis:7-alpine --appendonly yes',

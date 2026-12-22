@@ -11,8 +11,8 @@ export class Socket extends EntityResource implements SocketModel {
   connections!: Array<string>;
 
   @withDatabaseField({
-    Resource: () => Date,
     expire: DATABASE_CONFIG.expireSeconds,
+    Resource: () => Date,
   })
   created: Date = new Date();
 

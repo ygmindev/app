@@ -3,7 +3,9 @@ import { type SettingsInputPropsModel } from '@lib/frontend/settings/components/
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<SettingsInputPropsModel>({ target: SettingsInput });
+const { Component, displayName, testID } = withTestComponent<SettingsInputPropsModel>({
+  target: SettingsInput,
+});
 
 describe(displayName, () => {
   test('works', async () => {

@@ -20,17 +20,14 @@ export const _Container: _ContainerModel = {
 
   set<TType extends unknown>(type: ClassModel<TType>, value?: TType | string, name?: string): void {
     let binding:
-      | BindInWhenOnFluentSyntax<TType>
-      | BindWhenOnFluentSyntax<TType>
-      | BindToFluentSyntax<TType> = _container.isBound(type)
-      ? _container.rebind(type)
-      : _container.bind(type);
+      BindInWhenOnFluentSyntax<TType> | BindWhenOnFluentSyntax<TType> | BindToFluentSyntax<TType> =
+      _container.isBound(type) ? _container.rebind(type) : _container.bind(type);
     if (arguments.length === 2) {
       if (!value || typeof value === 'string') {
         binding = binding.toSelf();
         value && binding.whenNamed(value as string);
       } else if (value) {
-        binding = binding.toConstantValue(value as TType);
+        binding.toConstantValue(value as TType);
       }
     } else if (arguments.length === 3) {
       binding = binding.toConstantValue(value as TType);

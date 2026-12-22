@@ -11,6 +11,6 @@ export class PaymentInput implements PaymentInputModel {
   @withField({ isOptional: true })
   paymentMethodId?: string;
 
-  @withField({ Resource: () => ProductItem, isArray: true, isOptional: true })
+  @withField({ isArray: true, isOptional: true, Resource: () => ProductItem })
   products?: PartialArrayModel<ProductItemModel>;
 }

@@ -1,5 +1,5 @@
-import { type ContainerProviderPropsModel } from '@lib/frontend/core/containers/ContainerProvider/ContainerProvider.models';
 import { ContainerProvider } from '@lib/frontend/core/containers/ContainerProvider/ContainerProvider';
+import { type ContainerProviderPropsModel } from '@lib/frontend/core/containers/ContainerProvider/ContainerProvider.models';
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 

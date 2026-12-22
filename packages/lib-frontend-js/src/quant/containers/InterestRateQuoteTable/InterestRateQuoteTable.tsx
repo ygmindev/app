@@ -4,11 +4,11 @@ import { useInterestRateQuoteResource } from '@lib/frontend/quant/hooks/useInter
 import { INTEREST_RATE_QUOTE_RESOURCE_PARAMS } from '@lib/frontend/quant/resources/InterestRateQuote/InterestRateQuote.constants';
 import { ResourceTable } from '@lib/frontend/resource/components/ResourceTable/ResourceTable';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
-import {
-  type InterestRateQuoteModel,
-} from '@lib/model/quant/InterestRateQuote/InterestRateQuote.models';
+import { type InterestRateQuoteModel } from '@lib/model/quant/InterestRateQuote/InterestRateQuote.models';
 
-export const InterestRateQuoteTable: LFCModel<InterestRateQuoteTablePropsModel> = ({ ...props }) => {
+export const InterestRateQuoteTable: LFCModel<InterestRateQuoteTablePropsModel> = ({
+  ...props
+}) => {
   const { wrapperProps } = useLayoutStyles({ props });
   const implementation = useInterestRateQuoteResource();
   return (

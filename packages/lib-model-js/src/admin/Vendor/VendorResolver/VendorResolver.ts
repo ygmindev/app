@@ -11,8 +11,8 @@ import { type VendorResolverModel } from '@lib/model/admin/Vendor/VendorResolver
 @withResolver({ Resource: () => Vendor })
 export class VendorResolver
   extends createEntityResourceResolver<VendorModel>({
+    name: VENDOR_RESOURCE_NAME,
     Resource: () => Vendor,
     ResourceImplementation: VendorImplementation,
-    name: VENDOR_RESOURCE_NAME,
   })
   implements VendorResolverModel {}

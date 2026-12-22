@@ -1,5 +1,5 @@
-import { type SliderPropsModel } from '@lib/frontend/core/components/Slider/Slider.models';
 import { Slider } from '@lib/frontend/core/components/Slider/Slider';
+import { type SliderPropsModel } from '@lib/frontend/core/components/Slider/Slider.models';
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 

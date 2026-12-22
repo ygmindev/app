@@ -5,11 +5,11 @@ import { getEntityResourceFixture } from '@lib/shared/test/utils/getEntityResour
 export const FIXTURES: Array<ProductModel> = getEntityResourceFixture({
   count: 10,
   data: ({ index }) => ({
+    description: 'this is a test product',
+    name: `test product ${index + 1}`,
     [PRICING_RESOURCE_NAME]: getEntityResourceFixture({
       count: 3,
       data: () => ({ price: (index + 1) * 10 }),
     }),
-    description: 'this is a test product',
-    name: `test product ${index + 1}`,
   }),
 });

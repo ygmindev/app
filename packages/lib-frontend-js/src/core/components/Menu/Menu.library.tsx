@@ -7,9 +7,9 @@ import { type LibraryPropsModel } from '@lib/frontend/library/components/Library
 
 export const props: LibraryPropsModel<MenuPropsModel> = {
   Component: Menu,
-  Renderer: ({ element }) => <Wrapper isCenter>{element}</Wrapper>,
   defaultProps: {
     anchor: (isActive) => <Button>{`${isActive}`}</Button>,
     options: MENU_FIXTURE_OPTIONS,
   },
+  Renderer: ({ element }) => <Wrapper isCenter>{element}</Wrapper>,
 };

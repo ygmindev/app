@@ -14,8 +14,8 @@ export class TestableEmbeddedResourceResolver
     TestableEmbeddedResourceModel,
     TestableEntityResourceModel
   >({
+    name: 'embedded',
     Resource: () => TestableEmbeddedResource,
     ResourceImplementation: TestableEmbeddedResourceImplementation,
-    name: 'embedded',
   })
   implements TestableEmbeddedResourceImplementationModel {}

@@ -19,10 +19,10 @@ import { RESOURCE_METHOD_TYPE } from '@lib/shared/resource/resource.models';
 @withContainer()
 export class LogMessageResolver implements LogMessageResolverModel {
   @withResourceOutput<RESOURCE_METHOD_TYPE.SUBSCRIBE, LogMessageModel>({
-    Resource: () => LogMessage,
     access: ACCESS_LEVEL.PUBLIC,
     method: RESOURCE_METHOD_TYPE.SUBSCRIBE,
     name: LOG_MESSAGE_RESOURCE_NAME,
+    Resource: () => LogMessage,
     topic: (input) => {
       const id = input?.id;
       if (id) {
@@ -33,9 +33,9 @@ export class LogMessageResolver implements LogMessageResolverModel {
   })
   async subscribe(
     @withResourceInput<RESOURCE_METHOD_TYPE.SUBSCRIBE, LogMessageModel>({
-      Resource: () => LogMessage,
       method: RESOURCE_METHOD_TYPE.SUBSCRIBE,
       name: LOG_MESSAGE_RESOURCE_NAME,
+      Resource: () => LogMessage,
     })
     input: ResourceInputModel<RESOURCE_METHOD_TYPE.SUBSCRIBE, LogMessageModel>,
     @withRoot()

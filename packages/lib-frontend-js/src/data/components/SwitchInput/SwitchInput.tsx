@@ -87,8 +87,8 @@ export const SwitchInput: RLFCModel<SwitchInputRefModel, SwitchInputPropsModel> 
               backgroundColor: theme.color.palette[THEME_COLOR.PRIMARY][THEME_ROLE.MAIN],
               opacity: 1,
             },
-            [ELEMENT_STATE.INACTIVE]: { backgroundColor: theme.color.border, opacity: 1 },
             [ELEMENT_STATE.DISABLED]: { opacity: theme.opaque[THEME_SIZE.MEDIUM] },
+            [ELEMENT_STATE.INACTIVE]: { backgroundColor: theme.color.border, opacity: 1 },
             [ELEMENT_STATE.LOADING]: { opacity: theme.opaque[THEME_SIZE.MEDIUM] },
           },
         }}

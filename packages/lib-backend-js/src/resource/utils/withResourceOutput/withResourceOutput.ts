@@ -10,22 +10,22 @@ import { getOperationType } from '@lib/shared/resource/utils/getOperationType/ge
 
 export const withResourceOutput =
   <TMethod extends RESOURCE_METHOD_TYPE, TType, TRoot = undefined>({
-    Resource,
-    RootResource,
     access = ACCESS_LEVEL.RESTRICTED,
     method,
     name,
     operation,
+    Resource,
+    RootResource,
     topic,
   }: WithResourceOutputParamsModel<TMethod, TType, TRoot>): WithResourceOutputModel =>
   (target, propertyKey, descriptor) => {
     const nameF = `${name}${method}`;
-    const OutputF = ResourceOutput({ Resource, RootResource, method, name: nameF });
+    const OutputF = ResourceOutput({ method, name: nameF, Resource, RootResource });
     withQueryOutput({
-      Resource: () => OutputF ?? Boolean,
       access,
       name: nameF,
       operation: operation ?? getOperationType(method),
+      Resource: () => OutputF ?? Boolean,
       topic,
     })(target, propertyKey, descriptor);
   };

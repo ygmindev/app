@@ -1,3 +1,5 @@
+// aliases only resolve after nodeRegister() runs
+/* eslint-disable import/no-unresolved, no-restricted-imports */
 import { nodeRegister } from '../../../lib-shared-js/src/core/utils/nodeRegister/nodeRegister';
 nodeRegister();
 

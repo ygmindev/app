@@ -3,7 +3,9 @@ import { type FocusableWrapperPropsModel } from '@lib/frontend/data/components/F
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<FocusableWrapperPropsModel>({ target: FocusableWrapper });
+const { Component, displayName, testID } = withTestComponent<FocusableWrapperPropsModel>({
+  target: FocusableWrapper,
+});
 
 describe(displayName, () => {
   test('works', async () => {

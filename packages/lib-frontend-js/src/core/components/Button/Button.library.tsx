@@ -9,10 +9,10 @@ import { cartesianObject } from '@lib/shared/core/utils/cartesianObject/cartesia
 
 export const props: LibraryPropsModel<ButtonPropsModel> = {
   Component: Button,
-  Renderer: ({ element }) => <Wrapper isRow>{element}</Wrapper>,
   defaultProps: {
     children: 'children',
   },
+  Renderer: ({ element }) => <Wrapper isRow>{element}</Wrapper>,
   variants: [
     { props: { icon: 'personCircle' } },
     ...cartesianObject({

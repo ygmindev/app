@@ -14,7 +14,7 @@ export class WorkflowStep<TParams = unknown, TResult = unknown> implements Workf
   TParams,
   TResult
 > {
-  @withField({ Resource: () => ExecutionContext, isOptional: true })
+  @withField({ isOptional: true, Resource: () => ExecutionContext })
   context?: ExecutionContextModel;
 
   @withField({ isOptional: true })

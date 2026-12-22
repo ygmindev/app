@@ -1,5 +1,5 @@
-import { type TextEditorPropsModel } from '@lib/frontend/core/components/TextEditor/TextEditor.models';
 import { TextEditor } from '@lib/frontend/core/components/TextEditor/TextEditor';
+import { type TextEditorPropsModel } from '@lib/frontend/core/components/TextEditor/TextEditor.models';
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 

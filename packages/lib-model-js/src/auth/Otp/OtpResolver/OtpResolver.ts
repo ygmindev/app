@@ -13,11 +13,11 @@ import { RESOURCE_METHOD_TYPE } from '@lib/shared/resource/resource.models';
 @withResolver({ Resource: () => Otp })
 export class OtpResolver
   extends createEntityResourceResolver<OtpModel>({
-    Resource: () => Otp,
-    ResourceImplementation: OtpImplementation,
     access: {
       [RESOURCE_METHOD_TYPE.CREATE]: ACCESS_LEVEL.PUBLIC,
     },
     name: OTP_RESOURCE_NAME,
+    Resource: () => Otp,
+    ResourceImplementation: OtpImplementation,
   })
   implements OtpResolverModel {}

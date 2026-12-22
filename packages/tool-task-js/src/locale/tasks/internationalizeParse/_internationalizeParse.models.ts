@@ -4,4 +4,4 @@ export type _InternationalizeParseParamsModel = {
   config: ParserConfigModel;
 };
 
-export type _InternationalizeParseModel = {};
+export type _InternationalizeParseModel = object;

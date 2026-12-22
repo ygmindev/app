@@ -20,7 +20,7 @@ export const _isEqual = <TType = unknown>(
       isNil(x) ? x : (JSON.parse(JSON.stringify(x)) as object),
       isNil(y) ? y : (JSON.parse(JSON.stringify(y)) as object),
     ];
-    let result: boolean = false;
+    let result: boolean;
     if (isObject(xF) && isObject(yF)) {
       options.include && ([xF, yF] = [pick(xF, options.include), pick(yF, options.include)]);
       options.exclude && ([xF, yF] = [omit(xF, options.exclude), omit(yF, options.exclude)]);

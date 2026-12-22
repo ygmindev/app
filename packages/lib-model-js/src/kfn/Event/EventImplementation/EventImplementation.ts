@@ -8,7 +8,7 @@ import { type EventImplementationModel } from '@lib/model/kfn/Event/EventImpleme
 @withContainer()
 export class EventImplementation
   extends createEntityResourceImplementation<EventModel>({
-    Resource: Event,
     name: EVENT_RESOURCE_NAME,
+    Resource: Event,
   })
   implements EventImplementationModel {}

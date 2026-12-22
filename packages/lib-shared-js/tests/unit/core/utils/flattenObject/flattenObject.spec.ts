@@ -5,8 +5,8 @@ const { displayName } = withTest({ flattenObject });
 
 describe(displayName, () => {
   const VALUE = {
-    $c: { ck: 'cv' },
     '%d': { dk: 'dv' },
+    $c: { ck: 'cv' },
     a: 'av',
     b: { bk: 'bv' },
     e: [{ ek1: 'ev1' }, { ek2: { ek2k: 'ek2v' } }],
@@ -15,8 +15,8 @@ describe(displayName, () => {
   test('works', async () => {
     const result = flattenObject(VALUE);
     expect(result).toEqual({
-      $c: { ck: 'cv' },
       '%d.dk': 'dv',
+      $c: { ck: 'cv' },
       a: 'av',
       'b.bk': 'bv',
       e: [{ ek1: 'ev1' }, { 'ek2.ek2k': 'ek2v' }],
@@ -26,8 +26,8 @@ describe(displayName, () => {
   test('delimiter', async () => {
     const result = flattenObject(VALUE, { delimiter: '/' });
     expect(result).toEqual({
-      $c: { ck: 'cv' },
       '%d/dk': 'dv',
+      $c: { ck: 'cv' },
       a: 'av',
       'b/bk': 'bv',
       e: [{ ek1: 'ev1' }, { 'ek2/ek2k': 'ek2v' }],
@@ -37,8 +37,8 @@ describe(displayName, () => {
   test('prefix', async () => {
     const result = flattenObject(VALUE, { prefixes: ['%'] });
     expect(result).toEqual({
-      '$c.ck': 'cv',
       '%d': { dk: 'dv' },
+      '$c.ck': 'cv',
       a: 'av',
       'b.bk': 'bv',
       e: [{ ek1: 'ev1' }, { 'ek2.ek2k': 'ek2v' }],

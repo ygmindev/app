@@ -3,7 +3,9 @@ import { type ProductItemTilePropsModel } from '@lib/frontend/commerce/component
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<ProductItemTilePropsModel>({ target: ProductItemTile });
+const { Component, displayName, testID } = withTestComponent<ProductItemTilePropsModel>({
+  target: ProductItemTile,
+});
 
 describe(displayName, () => {
   test('works', async () => {

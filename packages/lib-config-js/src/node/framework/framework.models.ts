@@ -1,5 +1,4 @@
 import 'vike-react/Config';
-
 import { type _BundleConfigModel } from '@lib/config/node/bundle/bundle.models';
 import { type FCModel } from '@lib/frontend/core/core.models';
 import { type RootContextModel, type RootContextPropsModel } from '@lib/frontend/root/root.models';

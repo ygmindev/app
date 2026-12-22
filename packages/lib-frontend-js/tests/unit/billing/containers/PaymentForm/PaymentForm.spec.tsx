@@ -3,7 +3,9 @@ import { type OrderPaymentPagePropsModel } from '@lib/frontend/billing/container
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<OrderPaymentPagePropsModel>({ target: OrderPaymentPage });
+const { Component, displayName, testID } = withTestComponent<OrderPaymentPagePropsModel>({
+  target: OrderPaymentPage,
+});
 
 describe(displayName, () => {
   test('works', async () => {

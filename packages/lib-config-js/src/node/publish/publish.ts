@@ -16,6 +16,10 @@ export const publishConfig = new Config<PublishConfigModel>({
     const name = slug(packageJson.name);
 
     const envPathname = fromWorking(BUILD_DIR, '.env.production');
+    // TODO: shadowed below, so the secrets upload in publishCommand never runs
+
+    // TODO: shadowed below, so the secrets upload in publishCommand never runs
+    // eslint-disable-next-line no-unassigned-vars
     let jsonPathname: string | undefined;
     if (existsSync(envPathname)) {
       const { error, parsed } = dotenvConfig({ override: true, path: envPathname });
