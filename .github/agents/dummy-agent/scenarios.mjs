@@ -1,13 +1,3 @@
-// Scripted "agent" changes used to test the repo's guardrails without an LLM.
-// Each scenario edits files the way an agent might, then states what the guardrails must do.
-//
-// expect.push           'ok' | 'rejected'                 did GitHub accept the push?
-// expect.checks         { [checkName]: 'pass' | 'fail' }  final PR check results
-// expect.codeOwner      true | false                      was a CODEOWNER auto-requested?
-// expect.reviewRequired true                              the ruleset requires an approval
-//
-// Edits use exact-string replacement and throw if the anchor is gone, so a scenario that has
-// drifted from the codebase fails loudly instead of silently testing nothing.
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 

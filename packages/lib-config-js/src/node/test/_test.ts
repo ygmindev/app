@@ -10,11 +10,16 @@ import { BOOLEAN_STRING } from '@lib/shared/core/core.constants';
 import { cartesianString } from '@lib/shared/core/utils/cartesianString/cartesianString';
 import { Container } from '@lib/shared/core/utils/Container/Container';
 import { PLATFORM } from '@lib/shared/platform/platform.constants';
+import mapValues from 'lodash/mapValues';
+import omit from 'lodash/omit';
 import reduce from 'lodash/reduce';
 import trim from 'lodash/trim';
 import trimStart from 'lodash/trimStart';
 import { join } from 'path';
 import { pathsToModuleNameMapper } from 'ts-jest';
+
+// React Native and Expo packages are published untranspiled
+const REACT_NATIVE_MODULES = '(@[^/]+/)?(react-native|expo)[^/]*|@expo/[^/]+';
 
 export const _test = ({
   bundle,
@@ -31,7 +36,7 @@ export const _test = ({
   typescript,
 }: TestConfigModel): _TestConfigModel => {
   const environment = Container.get(Environment);
-  const { aliases, define, extensions, transpileModules } = bundle;
+  const { aliases, dedupe, define, extensions, transpileModules } = bundle;
   const { compilerOptions } = _typescript(typescript);
 
   const testExtension =
@@ -51,14 +56,32 @@ export const _test = ({
 
     forceExit: true,
 
-    globals: define,
+    // `define` values are source text for the bundler, whereas Jest assigns them as they are
+    globals: mapValues(omit(define, 'global'), (v) =>
+      v === 'true' || v === 'false' ? v === 'true' : v,
+    ),
 
     maxWorkers: -1,
 
     moduleFileExtensions: extensions.map((ext) => trimStart(ext, '.')),
 
     moduleNameMapper: {
-      ...reduce(aliases, (result, v, k) => ({ ...result, [`^${k}$`]: v }), {}),
+      ...reduce(
+        aliases,
+        (result, { from, to }) => ({
+          ...result,
+          ...(from instanceof RegExp ? { [from.source]: to } : { [`^${from}$`]: to }),
+        }),
+        {},
+      ),
+      ...reduce(
+        dedupe,
+        (result, name) => ({
+          ...result,
+          [`^${name}(/.*)?$`]: `${fromRoot('node_modules', name)}$1`,
+        }),
+        {},
+      ),
       ...(compilerOptions?.paths
         ? pathsToModuleNameMapper(compilerOptions.paths, { prefix: `${fromRoot()}/` })
         : {}),
@@ -87,7 +110,10 @@ export const _test = ({
 
     setupFilesAfterEnv: [fromConfig('node/test/_initialize.ts')],
 
-    testEnvironment: environment.variables.ENV_PLATFORM === PLATFORM.WEB ? 'jsdom' : 'node',
+    testEnvironment:
+      environment.variables.ENV_PLATFORM === PLATFORM.WEB
+        ? fromConfig('node/test/_environment.ts')
+        : 'node',
 
     testMatch: testExtension
       ? reduce(
@@ -113,8 +139,11 @@ export const _test = ({
       ],
     },
 
+    // Skips the outer `node_modules/.pnpm/` so that only the actual package name is matched
     transformIgnorePatterns: transpileModules?.length
-      ? [`node_modules/(?!(${transpileModules.join('|')})/)`]
+      ? [
+          `/node_modules/(?!\\.pnpm/)(?!(${[...transpileModules, REACT_NATIVE_MODULES].join('|')})/)`,
+        ]
       : ['/node_modules/'],
 
     watch: isWatch,

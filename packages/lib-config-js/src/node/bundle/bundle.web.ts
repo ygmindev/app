@@ -8,7 +8,7 @@ export const bundleConfig = configBase.extend(() => ({
     { from: /^react-native$/, to: 'react-native-web' },
 
     process.env.NODE_ENV === 'test' && {
-      from: '\\.(css|sass)$',
+      from: /\.(css|sass)$/,
       to: 'identity-obj-proxy',
     },
   ]),

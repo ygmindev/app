@@ -29,12 +29,14 @@ export type EnvironmentConfigModel = {
   CONTAINER_TAG: string;
   CONTAINER_USERNAME: string;
   ENV_PLATFORM: `${PLATFORM}`;
+  GH_TOKEN?: string;
   GITHUB_REPO: string;
   GITHUB_TOKEN: string;
   GITHUB_USERNAME: string;
   JEST_WORKER_ID?: string;
   NODE_ENV: string;
   NODE_RUNTIME?: `${RUNTIME}`;
+  OPENROUTER_API_KEY?: string;
   PKG_NAME?: string;
   PORT?: string;
   PUPPETEER_EXECUTABLE_PATH?: string;
