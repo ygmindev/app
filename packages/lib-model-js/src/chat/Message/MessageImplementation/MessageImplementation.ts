@@ -10,11 +10,11 @@ import { PubSub } from '@lib/shared/core/utils/PubSub/PubSub';
 @withContainer()
 export class MessageImplementation
   extends createProtectedResoureImplementation<MessageModel>({
-    Resource: Message,
     afterCreate: async ({ output }) => {
-      Container.get(PubSub).publish('message', output.result);
+      void Container.get(PubSub).publish('message', output.result);
       return output;
     },
     name: MESSAGE_RESOURCE_NAME,
+    Resource: Message,
   })
   implements MessageImplementationModel {}

@@ -12,7 +12,7 @@ import {
 import { type ComponentType, type ReactElement } from 'react';
 import { AppRegistry } from 'react-native-web';
 
-export const renderApp = ({ Root, children, context }: RenderAppParamsModel): RenderAppModel => {
+export const renderApp = ({ children, context, Root }: RenderAppParamsModel): RenderAppModel => {
   const contextF = merge(
     filterNil([
       context?.[LOCALE]?.lang &&

@@ -8,6 +8,6 @@ export const withRootField =
   <TType extends unknown>({ Resource }: WithRootFieldParamsModel<TType>): WithRootFieldModel =>
   (target, propertyKey) =>
     withManyToOneField({
-      Resource,
       isOptional: false,
+      Resource,
     })(target, propertyKey);

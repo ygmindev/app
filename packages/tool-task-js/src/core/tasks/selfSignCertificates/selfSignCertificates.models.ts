@@ -1,3 +1,5 @@
-export type SelfSignCertificatesParamsModel = {};
+import { type EmptyObjectModel } from '@lib/shared/core/core.models';
 
-export type SelfSignCertificatesModel = {};
+export type SelfSignCertificatesParamsModel = EmptyObjectModel;
+
+export type SelfSignCertificatesModel = string;

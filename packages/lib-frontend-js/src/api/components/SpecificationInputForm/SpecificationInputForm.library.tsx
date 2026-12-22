@@ -14,13 +14,6 @@ type SpecificationFixtureModel = {
 export const props: LibraryPropsModel<SpecificationInputFormPropsModel<SpecificationFixtureModel>> =
   {
     Component: SpecificationInputForm,
-    Renderer: ({ element }) => (
-      <Wrapper
-        height={400}
-        isFullWidth>
-        {element}
-      </Wrapper>
-    ),
     defaultProps: {
       specification: {
         fields: [
@@ -46,5 +39,12 @@ export const props: LibraryPropsModel<SpecificationInputFormPropsModel<Specifica
         name: 'test',
       },
     },
+    Renderer: ({ element }) => (
+      <Wrapper
+        height={400}
+        isFullWidth>
+        {element}
+      </Wrapper>
+    ),
     variants: [],
   };

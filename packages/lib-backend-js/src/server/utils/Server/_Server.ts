@@ -1,5 +1,3 @@
-import { type Server } from 'node:https';
-
 import middie from '@fastify/middie';
 import { joinPaths } from '@lib/backend/file/utils/joinPaths/joinPaths';
 import { HttpRequest } from '@lib/backend/http/utils/HttpRequest/HttpRequest';
@@ -27,6 +25,7 @@ import {
 import { readFileSync } from 'fs';
 import forEach from 'lodash/forEach';
 import toNumber from 'lodash/toNumber';
+import { type Server } from 'node:https';
 
 export class _Server extends Bootstrappable implements _ServerModel {
   protected _api?: ApiConfigModel;

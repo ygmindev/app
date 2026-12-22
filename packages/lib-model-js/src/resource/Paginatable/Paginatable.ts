@@ -10,18 +10,18 @@ import {
 import { PartialArrayModel } from '@lib/shared/core/core.models';
 
 export const Paginatable = <TType extends unknown>({
-  Resource,
   name,
+  Resource,
 }: PaginatableParamsModel<TType>): ResourceClassModel<PaginatableModel<TType>> => {
   @withEntity({ name: `${name}Paginatable` })
   class PaginatableF implements PaginatableModel<TType> {
-    @withField({ Resource, isArray: true })
+    @withField({ isArray: true, Resource })
     items!: PartialArrayModel<TType>;
 
     @withField({ isOptional: true })
     nextCursor?: string;
 
-    @withField({ Resource: () => PageInfo, isOptional: true })
+    @withField({ isOptional: true, Resource: () => PageInfo })
     pageInfo?: PageInfoModel;
   }
   return PaginatableF;

@@ -10,37 +10,8 @@ import { withId } from '@lib/shared/core/utils/withId/withId';
 import { cloneElement, useState } from 'react';
 
 export const props: LibraryPropsModel<SlidesPropsModel> = {
-  Component: Slides,
-  Renderer: ({ element, props }) => {
-    const [current, currentSet] = useState<number>(0);
-    const length = props.slides?.length || 1;
-    return (
-      <Wrapper
-        isCenter
-        s>
-        <Wrapper
-          isAlign
-          isRow>
-          <Button
-            elementState={current <= 0 ? ELEMENT_STATE.DISABLED : undefined}
-            onPress={() => currentSet(Math.max(0, current - 1))}>
-            Previous
-          </Button>
-
-          <Button
-            elementState={current >= length - 1 ? ELEMENT_STATE.DISABLED : undefined}
-            onPress={() => currentSet(Math.min(length - 1, current + 1))}>
-            Next
-          </Button>
-        </Wrapper>
-
-        <WrapperFixture backgroundColor="transparent">
-          {cloneElement(element, { current })}
-        </WrapperFixture>
-      </Wrapper>
-    );
-  },
   category: LIBRARY_CATEGORY_ANIMATION,
+  Component: Slides,
   defaultProps: {
     slides: withId([
       {
@@ -71,6 +42,35 @@ export const props: LibraryPropsModel<SlidesPropsModel> = {
         ),
       },
     ]),
+  },
+  Renderer: ({ element, props }) => {
+    const [current, currentSet] = useState<number>(0);
+    const length = props.slides?.length || 1;
+    return (
+      <Wrapper
+        isCenter
+        s>
+        <Wrapper
+          isAlign
+          isRow>
+          <Button
+            elementState={current <= 0 ? ELEMENT_STATE.DISABLED : undefined}
+            onPress={() => currentSet(Math.max(0, current - 1))}>
+            Previous
+          </Button>
+
+          <Button
+            elementState={current >= length - 1 ? ELEMENT_STATE.DISABLED : undefined}
+            onPress={() => currentSet(Math.min(length - 1, current + 1))}>
+            Next
+          </Button>
+        </Wrapper>
+
+        <WrapperFixture backgroundColor="transparent">
+          {cloneElement(element, { current })}
+        </WrapperFixture>
+      </Wrapper>
+    );
   },
   variants: [],
 };

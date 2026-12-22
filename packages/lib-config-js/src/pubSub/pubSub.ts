@@ -27,8 +27,8 @@ export const pubSubConfig = configBase.extend(() => {
       maxAge: 60 * 60 * 1000, // 1 hour
       maxRows: 1000,
       maxSize: 10 * 1e6, // 10MB
-      nReplicas: 1,
       name: LOG_MESSAGE_RESOURCE_NAME,
+      nReplicas: 1,
       prefixes: [LOG_MESSAGE_RESOURCE_NAME],
     },
   };

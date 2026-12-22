@@ -1,5 +1,4 @@
 import 'reflect-metadata';
-
 import { Server } from '@lib/backend/server/utils/Server/Server';
 import { initialize } from '@lib/backend/setup/utils/initialize/initialize';
 

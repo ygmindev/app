@@ -13,10 +13,10 @@ import {
 import { DataLoader } from '@service/job/data/utils/DataLoader/DataLoader';
 
 export class ApiDataLoader<
-    TType extends SourcedEntityResourceModel,
-    TResponse = unknown,
-    TResponseType extends HTTP_RESPONSE_TYPE = HTTP_RESPONSE_TYPE.JSON,
-  >
+  TType extends SourcedEntityResourceModel,
+  TResponse = unknown,
+  TResponseType extends HTTP_RESPONSE_TYPE = HTTP_RESPONSE_TYPE.JSON,
+>
   extends DataLoader<TType>
   implements ApiDataLoaderModel<TType>
 {

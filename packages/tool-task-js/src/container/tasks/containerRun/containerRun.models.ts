@@ -5,4 +5,4 @@ export type ContainerRunParamsModel = AppTaskParamsModel & {
   platform: PLATFORM;
 };
 
-export type ContainerRunModel = {};
+export type ContainerRunModel = object;

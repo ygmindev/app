@@ -19,7 +19,7 @@ export class Access<TType = Record<string, unknown>>
   extends EntityResource
   implements AccessModel<TType>
 {
-  @withManyToOneField({ Resource: () => Group, isOptional: true })
+  @withManyToOneField({ isOptional: true, Resource: () => Group })
   [GROUP_RESOURCE_NAME]?: RefModel<GroupModel>;
 
   @withDatabaseField()

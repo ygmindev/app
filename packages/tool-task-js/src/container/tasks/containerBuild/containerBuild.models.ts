@@ -5,4 +5,4 @@ export type ContainerBuildParamsModel = AppTaskParamsModel & {
   platform: PLATFORM;
 };
 
-export type ContainerBuildModel = {};
+export type ContainerBuildModel = object;

@@ -12,11 +12,11 @@ import { type UserResolverModel } from '@lib/model/user/User/UserResolver/UserRe
 @withResolver({ Resource: () => User })
 export class UserResolver
   extends createEntityResourceResolver<UserModel>({
-    Resource: () => User,
-    ResourceImplementation: UserImplementation,
     access: {
       read: ACCESS_LEVEL.PUBLIC,
     },
     name: USER_RESOURCE_NAME,
+    Resource: () => User,
+    ResourceImplementation: UserImplementation,
   })
   implements UserResolverModel {}

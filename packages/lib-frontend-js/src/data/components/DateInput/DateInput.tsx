@@ -38,13 +38,9 @@ export const DateInput: RLFCModel<DateInputRefModel, DateInputPropsModel> = ({
 
   const handleKey = (v: string): void => {
     if (v === '/' && textValue) {
-      let [m, d, y] = textValue.split('/');
-      if (m?.length === 1) {
-        m = `0${m}`;
-      }
-      if (d?.length === 1) {
-        d = `0${d}`;
-      }
+      const [month, day, y] = textValue.split('/');
+      const m = month?.length === 1 ? `0${month}` : month;
+      const d = day?.length === 1 ? `0${day}` : day;
       textValueSet(`${filterNil([m, d, y]).join('/')}/`);
     }
   };

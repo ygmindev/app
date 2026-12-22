@@ -3,7 +3,9 @@ import { type DevProviderPropsModel } from '@lib/frontend/dev/containers/DevProv
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<DevProviderPropsModel>({ target: DevProvider });
+const { Component, displayName, testID } = withTestComponent<DevProviderPropsModel>({
+  target: DevProvider,
+});
 
 describe(displayName, () => {
   test('works', async () => {

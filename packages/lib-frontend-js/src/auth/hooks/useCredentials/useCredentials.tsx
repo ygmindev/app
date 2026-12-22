@@ -7,7 +7,7 @@ import { useStore } from '@lib/frontend/state/hooks/useStore/useStore';
 import { GROUP_RESOURCE_NAME } from '@lib/model/group/Group/Group.constants';
 import { type CredentialsModel } from '@lib/shared/auth/auth.models';
 
-export const useCredentials = ({}: UseCredentialsParamsModel = {}): UseCredentialsModel => {
+export const useCredentials = (_params: UseCredentialsParamsModel = {}): UseCredentialsModel => {
   const [token] = useStore('auth.token.access');
   const [currentGroup] = useStore('group.currentGroup');
   const { refreshToken } = useSession();

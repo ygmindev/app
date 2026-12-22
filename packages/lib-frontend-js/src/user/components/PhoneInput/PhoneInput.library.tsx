@@ -4,8 +4,8 @@ import { PhoneInput } from '@lib/frontend/user/components/PhoneInput/PhoneInput'
 import { type PhoneInputPropsModel } from '@lib/frontend/user/components/PhoneInput/PhoneInput.models';
 
 export const props: LibraryPropsModel<PhoneInputPropsModel> = {
-  Component: PhoneInput,
   category: LIBRARY_CATEGORY_FORM,
+  Component: PhoneInput,
   defaultProps: {},
   variants: [],
 };

@@ -35,8 +35,8 @@ const getMany: PipelineImplementationModel['getMany'] = async (input, context) =
 @withContainer()
 export class PipelineImplementation
   extends createResourceImplementation<PipelineModel>({
-    Resource: Pipeline,
     getMany,
     name: PIPELINE_RESOURCE_NAME,
+    Resource: Pipeline,
   })
   implements PipelineImplementationModel {}

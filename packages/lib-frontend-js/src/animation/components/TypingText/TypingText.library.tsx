@@ -4,8 +4,8 @@ import { LIBRARY_CATEGORY_ANIMATION } from '@lib/frontend/library/components/Lib
 import { type LibraryPropsModel } from '@lib/frontend/library/components/Library/Library.models';
 
 export const props: LibraryPropsModel<TypingTextPropsModel> = {
-  Component: TypingText,
   category: LIBRARY_CATEGORY_ANIMATION,
+  Component: TypingText,
   defaultProps: {
     children: 'this is a long text to demonstrate typing text',
   },

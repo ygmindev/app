@@ -8,7 +8,7 @@ import { type SecurityImplementationModel } from '@lib/model/quant/Security/Secu
 @withContainer()
 export class SecurityImplementation
   extends createEntityResourceImplementation<SecurityModel>({
-    Resource: Security,
     name: SECURITY_RESOURCE_NAME,
+    Resource: Security,
   })
   implements SecurityImplementationModel {}

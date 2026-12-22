@@ -13,9 +13,9 @@ import { DATA_TYPE } from '@lib/shared/data/data.constants';
 })
 export class LogMessage extends Resource() implements LogMessageModel {
   @withField({
-    Resource: () => Date,
     defaultValue: () => new Date(),
     isOptional: true,
+    Resource: () => Date,
   })
   created?: Date;
 

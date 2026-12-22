@@ -10,7 +10,6 @@ import { ObjectId } from 'mongodb';
 @withContainer()
 export class UserImplementation
   extends createEntityResourceImplementation<UserModel>({
-    Resource: User,
     afterGet: async ({ output }) => {
       if (output.result) {
         const { paymentMethodPrimary } = output.result;
@@ -23,5 +22,6 @@ export class UserImplementation
       return output;
     },
     name: USER_RESOURCE_NAME,
+    Resource: User,
   })
   implements UserImplementationModel {}

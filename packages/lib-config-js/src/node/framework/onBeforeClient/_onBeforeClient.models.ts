@@ -1,5 +1,6 @@
-import { type FrameworkRenderParamsModel } from '@lib/config/node/framework/framework.models';
 import type { PageContextClient } from 'vike/types';
+
+import { type FrameworkRenderParamsModel } from '@lib/config/node/framework/framework.models';
 
 export type _OnBeforeClientParamsModel = {
   render: (

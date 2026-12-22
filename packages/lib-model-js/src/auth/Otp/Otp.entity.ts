@@ -16,8 +16,8 @@ export class Otp extends EntityResource implements OtpModel {
   callingCode?: string;
 
   @withDatabaseField({
-    Resource: () => Date,
     expire: DATABASE_CONFIG.expireSeconds,
+    Resource: () => Date,
   })
   created: Date = new Date();
 

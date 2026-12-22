@@ -10,8 +10,8 @@ import { type TestableRelatedResourceResolverModel } from '@lib/model/test/Testa
 @withResolver({ Resource: () => TestableRelatedResource })
 export class TestableRelatedResourceResolver
   extends createEntityResourceResolver<TestableRelatedResourceModel>({
+    name: 'relatedOneToMany',
     Resource: () => TestableRelatedResource,
     ResourceImplementation: TestableRelatedResourceImplementation,
-    name: 'relatedOneToMany',
   })
   implements TestableRelatedResourceResolverModel {}

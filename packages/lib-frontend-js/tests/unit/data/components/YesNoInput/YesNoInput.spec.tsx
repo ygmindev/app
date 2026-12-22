@@ -3,7 +3,9 @@ import { type YesNoInputPropsModel } from '@lib/frontend/data/components/YesNoIn
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<YesNoInputPropsModel>({ target: YesNoInput });
+const { Component, displayName, testID } = withTestComponent<YesNoInputPropsModel>({
+  target: YesNoInput,
+});
 
 describe(displayName, () => {
   test('works', async () => {

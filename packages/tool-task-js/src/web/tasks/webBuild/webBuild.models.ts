@@ -2,4 +2,4 @@ export type WebBuildParamsModel = {
   name: string;
 };
 
-export type WebBuildModel = {};
+export type WebBuildModel = object;

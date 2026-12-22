@@ -3,7 +3,6 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 import 'reflect-metadata';
-
 import { ServerApp } from '@lib/backend/app/utils/ServerApp/ServerApp';
 import { fromWorking } from '@lib/backend/file/utils/fromWorking/fromWorking';
 

@@ -5,13 +5,13 @@ import { type RootModel, RootParamsModel } from '@lib/model/resource/Root/Root.m
 import { type PartialModel } from '@lib/shared/core/core.models';
 
 export const Root = <TRoot = undefined>({
-  RootResource,
   name,
+  RootResource,
 }: RootParamsModel<TRoot>): ResourceClassModel<RootModel<TRoot>> | undefined => {
   if (RootResource) {
     @withEntity({ name: `${name}Root` })
     class RootF implements RootModel<TRoot> {
-      @withField({ Resource: RootResource, isOptional: true })
+      @withField({ isOptional: true, Resource: RootResource })
       root?: PartialModel<TRoot>;
     }
     return RootF;

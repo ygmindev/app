@@ -3,7 +3,9 @@ import { type GroupNameFormPropsModel } from '@lib/frontend/group/containers/Gro
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<GroupNameFormPropsModel>({ target: GroupNameForm });
+const { Component, displayName, testID } = withTestComponent<GroupNameFormPropsModel>({
+  target: GroupNameForm,
+});
 
 describe(displayName, () => {
   test('works', async () => {

@@ -3,7 +3,9 @@ import { type MessageContainerPropsModel } from '@lib/frontend/chat/components/M
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<MessageContainerPropsModel>({ target: MessageContainer });
+const { Component, displayName, testID } = withTestComponent<MessageContainerPropsModel>({
+  target: MessageContainer,
+});
 
 describe(displayName, () => {
   test('works', async () => {

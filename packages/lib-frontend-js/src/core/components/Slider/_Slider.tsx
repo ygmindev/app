@@ -1,5 +1,4 @@
 import 'rc-slider/assets/index.css';
-
 import { type _SliderPropsModel } from '@lib/frontend/core/components/Slider/_Slider.models';
 import { type SFCModel } from '@lib/frontend/core/core.models';
 import { isArray } from '@lib/shared/core/utils/isArray/isArray';

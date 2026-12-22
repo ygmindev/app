@@ -8,7 +8,7 @@ import { type TestableRelatedResourceImplementationModel } from '@lib/model/test
 @withContainer()
 export class TestableRelatedResourceImplementation
   extends createEntityResourceImplementation<TestableRelatedResourceModel>({
-    Resource: TestableRelatedResource,
     name: TESTABLE_RELATED_RESOURCE_NAME,
+    Resource: TestableRelatedResource,
   })
   implements TestableRelatedResourceImplementationModel {}

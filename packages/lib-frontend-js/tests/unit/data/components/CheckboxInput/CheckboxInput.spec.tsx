@@ -3,7 +3,9 @@ import { type CheckboxInputPropsModel } from '@lib/frontend/data/components/Chec
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<CheckboxInputPropsModel>({ target: CheckboxInput });
+const { Component, displayName, testID } = withTestComponent<CheckboxInputPropsModel>({
+  target: CheckboxInput,
+});
 
 describe(displayName, () => {
   test('works', async () => {

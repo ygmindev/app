@@ -1,5 +1,5 @@
-import { type WebViewPropsModel } from '@lib/frontend/core/components/WebView/WebView.models';
 import { WebView } from '@lib/frontend/core/components/WebView/WebView';
+import { type WebViewPropsModel } from '@lib/frontend/core/components/WebView/WebView.models';
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 

@@ -5,8 +5,8 @@ import { LIBRARY_CATEGORY_FORM } from '@lib/frontend/library/components/Library/
 import { type LibraryPropsModel } from '@lib/frontend/library/components/Library/Library.models';
 
 export const props: LibraryPropsModel<CategoryInputPropsModel> = {
-  Component: CategoryInput,
   category: LIBRARY_CATEGORY_FORM,
+  Component: CategoryInput,
   defaultProps: {
     defaultValue: '1',
     options: MENU_FIXTURE_OPTIONS,

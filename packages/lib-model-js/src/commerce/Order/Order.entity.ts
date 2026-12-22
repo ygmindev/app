@@ -10,8 +10,8 @@ import { PartialArrayModel } from '@lib/shared/core/core.models';
 @withDatabaseEntity({ name: ORDER_RESOURCE_NAME })
 export class Order extends EntityResource implements OrderModel {
   @withDatabaseField({
-    Resource: () => ProductItem,
     isOptional: true,
+    Resource: () => ProductItem,
   })
   items?: PartialArrayModel<ProductItemModel>;
 

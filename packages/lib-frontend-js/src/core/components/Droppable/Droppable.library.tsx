@@ -10,12 +10,12 @@ import { cartesianObject } from '@lib/shared/core/utils/cartesianObject/cartesia
 export const props: LibraryPropsModel<DroppablePropsModel> = {
   Component: Droppable,
 
-  Renderer: ({ element }) => <Wrapper isCenter>{element}</Wrapper>,
-
   defaultProps: {
     anchor: (isActive) => <Button>{`${isActive}`}</Button>,
     children: <WrapperFixture />,
   },
+
+  Renderer: ({ element }) => <Wrapper isCenter>{element}</Wrapper>,
 
   variants: [
     ...cartesianObject({ direction: Object.values(DIRECTION) }).map((props) => ({ props })),

@@ -3,7 +3,9 @@ import { type AddressInputPropsModel } from '@lib/frontend/map/components/Addres
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<AddressInputPropsModel>({ target: AddressInput });
+const { Component, displayName, testID } = withTestComponent<AddressInputPropsModel>({
+  target: AddressInput,
+});
 
 describe(displayName, () => {
   test('works', async () => {

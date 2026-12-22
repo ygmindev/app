@@ -7,8 +7,8 @@ import { type LibraryPropsModel } from '@lib/frontend/library/components/Library
 import { cartesianObject } from '@lib/shared/core/utils/cartesianObject/cartesianObject';
 
 export const props: LibraryPropsModel<MenuInputPropsModel> = {
-  Component: MenuInput,
   category: LIBRARY_CATEGORY_FORM,
+  Component: MenuInput,
   defaultProps: { options: MENU_FIXTURE_OPTIONS },
   minWidth: 200,
   variants: [

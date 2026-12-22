@@ -1,5 +1,5 @@
-import { type FileInputPropsModel } from '@lib/frontend/data/components/FileInput/FileInput.models';
 import { FileInput } from '@lib/frontend/data/components/FileInput/FileInput';
+import { type FileInputPropsModel } from '@lib/frontend/data/components/FileInput/FileInput.models';
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 

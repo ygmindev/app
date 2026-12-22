@@ -1,4 +1,7 @@
-import { MoveFileParamsModel, MoveFileModel } from '@lib/backend/file/utils/moveFile/moveFile.models';
+import {
+  type MoveFileParamsModel,
+  type MoveFileModel,
+} from '@lib/backend/file/utils/moveFile/moveFile.models';
 import { existsSync, mkdirSync, renameSync } from 'fs';
 import { dirname } from 'path';
 

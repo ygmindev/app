@@ -9,7 +9,11 @@ import { type LibraryPropsModel } from '@lib/frontend/library/components/Library
 import { cloneElement, useState } from 'react';
 
 export const props: LibraryPropsModel<AppearablePropsModel> = {
+  category: LIBRARY_CATEGORY_ANIMATION,
   Component: Appearable,
+  defaultProps: {
+    children: <WrapperFixture />,
+  },
   Renderer: ({ element }) => {
     const [isActive, isActiveSet] = useState<boolean>(false);
     return (
@@ -23,10 +27,6 @@ export const props: LibraryPropsModel<AppearablePropsModel> = {
         {cloneElement(element, { isActive })}
       </Wrapper>
     );
-  },
-  category: LIBRARY_CATEGORY_ANIMATION,
-  defaultProps: {
-    children: <WrapperFixture />,
   },
   variants: [{ props: { isLazy: false } }],
 };

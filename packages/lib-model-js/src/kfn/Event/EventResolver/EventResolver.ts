@@ -12,9 +12,9 @@ import { type EventResolverModel } from '@lib/model/kfn/Event/EventResolver/Even
 @withResolver({ Resource: () => Event })
 export class EventResolver
   extends createEntityResourceResolver<EventModel>({
-    Resource: () => Event,
-    ResourceImplementation: EventImplementation,
     access: { read: ACCESS_LEVEL.PUBLIC, write: ACCESS_LEVEL.PROTECTED },
     name: EVENT_RESOURCE_NAME,
+    Resource: () => Event,
+    ResourceImplementation: EventImplementation,
   })
   implements EventResolverModel {}

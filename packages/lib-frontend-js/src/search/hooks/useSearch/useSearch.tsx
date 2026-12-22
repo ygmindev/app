@@ -38,7 +38,7 @@ export const useSearch = <TType extends TranslatableOptionModel>({
   const search = useDebounce(
     async (query?: string): Promise<void> => {
       querySet(query);
-      let resultF: Array<TType> | undefined = result;
+      let resultF: Array<TType> | undefined;
       if ((query?.length ?? 0) >= minLength) {
         resultF = isArrayF
           ? await searchRef.current?.search(query ?? '', { limit })

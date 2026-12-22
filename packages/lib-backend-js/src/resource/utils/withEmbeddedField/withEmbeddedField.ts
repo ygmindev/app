@@ -7,14 +7,14 @@ import { FIELD_RELATION } from '@lib/backend/resource/utils/withField/withField.
 
 export const withEmbeddedField =
   <TType extends unknown>({
-    Resource,
     isDatabase = true,
+    Resource,
   }: WithEmbeddedFieldParamsModel<TType>): WithEmbeddedResourceFieldModel =>
   (target, propertyKey) =>
     withField({
-      Resource,
       isArray: true,
       isDatabase,
       isOptional: true,
       relation: FIELD_RELATION.EMBEDDED,
+      Resource,
     })(target, propertyKey);

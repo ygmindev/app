@@ -18,6 +18,6 @@ export class Rate extends SourcedEntityResource implements RateModel {
   @withDatabaseField()
   name!: string;
 
-  @withDatabaseField({ Resource: () => Period, isOptional: true })
+  @withDatabaseField({ isOptional: true, Resource: () => Period })
   tenor?: PeriodModel;
 }

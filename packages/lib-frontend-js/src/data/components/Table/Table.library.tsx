@@ -9,9 +9,9 @@ import { type LibraryPropsModel } from '@lib/frontend/library/components/Library
 
 export const props: LibraryPropsModel<TablePropsModel<unknown>> = {
   Component: Table,
-  Renderer: ({ element }) => <WrapperFixture>{element}</WrapperFixture>,
   defaultProps: {
     columns: TABLE_FIXTURE_COLUMNS,
     data: TABLE_FIXTURE_DATA,
   } as TablePropsModel<unknown>,
+  Renderer: ({ element }) => <WrapperFixture>{element}</WrapperFixture>,
 };

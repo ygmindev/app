@@ -11,9 +11,9 @@ import { type WorkflowResolverModel } from '@lib/model/orchestrator/Workflow/Wor
 @withResolver({ Resource: () => Workflow })
 export class WorkflowResolver
   extends createResourceResolver({
-    Resource: () => Workflow,
-    ResourceImplementation: WorkflowImplementation,
     access: { read: ACCESS_LEVEL.PUBLIC },
     name: WORKFLOW_RESOURCE_NAME,
+    Resource: () => Workflow,
+    ResourceImplementation: WorkflowImplementation,
   })
   implements WorkflowResolverModel {}

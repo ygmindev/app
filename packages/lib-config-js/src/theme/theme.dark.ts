@@ -23,8 +23,8 @@ export const themeConfig = configBase.extend(() => ({
     palette: {
       [THEME_COLOR_MORE.SURFACE]: {
         [THEME_ROLE.ACTIVE]: palette(COLOR_SURFACE_BASE, { lightness: LIGHTNESS_ACTIVE }),
-        [THEME_ROLE.MAIN]: COLOR_SURFACE_BASE,
         [THEME_ROLE.CONTRAST]: COLOR_SURFACE_CONTRAST,
+        [THEME_ROLE.MAIN]: COLOR_SURFACE_BASE,
         [THEME_ROLE.MUTED]: palette(COLOR_SURFACE_BASE, { lightness: LIGHTNESS_SURFACE_MUTED }),
       },
 
@@ -36,8 +36,8 @@ export const themeConfig = configBase.extend(() => ({
             ...result,
             [color]: {
               [THEME_ROLE.ACTIVE]: palette(tone, { lightness: LIGHTNESS_ACTIVE }),
-              [THEME_ROLE.MAIN]: palette(tone, { lightness: LIGHTNESS_THEME_BASE }),
               [THEME_ROLE.CONTRAST]: palette(tone, { lightness: LIGHTNESS_THEME_CONTRAST }),
+              [THEME_ROLE.MAIN]: palette(tone, { lightness: LIGHTNESS_THEME_BASE }),
               [THEME_ROLE.MUTED]: palette(tone, { lightness: LIGHTNESS_THEME_MUTED }),
             },
           };

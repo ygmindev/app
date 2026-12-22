@@ -6,8 +6,8 @@ import { type LibraryPropsModel } from '@lib/frontend/library/components/Library
 import { cartesianObject } from '@lib/shared/core/utils/cartesianObject/cartesianObject';
 
 export const props: LibraryPropsModel<OtpInputPropsModel> = {
-  Component: OtpInput,
   category: LIBRARY_CATEGORY_FORM,
+  Component: OtpInput,
   defaultProps: {},
   variants: cartesianObject({ elementState: Object.values(ELEMENT_STATE) }).map((props) => ({
     props,

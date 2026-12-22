@@ -1,5 +1,4 @@
 import 'reflect-metadata';
-
 import { ServerApp } from '@lib/backend/app/utils/ServerApp/ServerApp';
 
 import { name } from '../package.json';

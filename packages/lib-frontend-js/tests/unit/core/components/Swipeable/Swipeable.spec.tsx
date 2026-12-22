@@ -1,5 +1,5 @@
-import { type SwipeablePropsModel } from '@lib/frontend/core/components/Swipeable/Swipeable.models';
 import { Swipeable } from '@lib/frontend/core/components/Swipeable/Swipeable';
+import { type SwipeablePropsModel } from '@lib/frontend/core/components/Swipeable/Swipeable.models';
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 

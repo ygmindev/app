@@ -12,18 +12,18 @@ import { Root } from '@lib/model/resource/Root/Root';
 import { RESOURCE_METHOD_TYPE } from '@lib/shared/resource/resource.models';
 
 export const ResourceOutput = <TMethod extends RESOURCE_METHOD_TYPE, TType, TRoot = undefined>({
-  Resource,
-  RootResource,
   method,
   name,
+  Resource,
+  RootResource,
 }: ResourceOutputParamsModel<TMethod, TType, TRoot>): ResourceClassModel<
   ResourceOutputModel<TMethod, TType, TRoot>
 > => {
   const nameF = `${name}Output`;
   const isPaginatable =
     method === RESOURCE_METHOD_TYPE.GET_MANY || method === RESOURCE_METHOD_TYPE.SEARCH;
-  const RootF = Root({ RootResource, name: nameF });
-  const Result = (isPaginatable ? Paginatable({ Resource, name }) : Resource()) ?? Boolean;
+  const RootF = Root({ name: nameF, RootResource });
+  const Result = (isPaginatable ? Paginatable({ name, Resource }) : Resource()) ?? Boolean;
 
   @withEntity({ name: nameF })
   class Output extends (RootF ?? class {}) implements ResourceOutputModel<TMethod, TType, TRoot> {
@@ -32,14 +32,14 @@ export const ResourceOutput = <TMethod extends RESOURCE_METHOD_TYPE, TType, TRoo
         ? PaginatableModel<TType>
         : TType
     >({
+      isArray:
+        method === RESOURCE_METHOD_TYPE.CREATE_MANY || method === RESOURCE_METHOD_TYPE.UPDATE_MANY,
       Resource: () =>
         Result as ResourceClassModel<
           TMethod extends RESOURCE_METHOD_TYPE.GET_MANY | RESOURCE_METHOD_TYPE.SEARCH
             ? PaginatableModel<TType>
             : TType
         >,
-      isArray:
-        method === RESOURCE_METHOD_TYPE.CREATE_MANY || method === RESOURCE_METHOD_TYPE.UPDATE_MANY,
     })
     result?: ResultModel<TMethod, TType>;
   }

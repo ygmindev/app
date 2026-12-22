@@ -14,6 +14,6 @@ export class Pipeline extends Resource() implements PipelineModel {
   @withField()
   name!: string;
 
-  @withField({ Resource: () => Workflow, isArray: true, isOptional: true })
+  @withField({ isArray: true, isOptional: true, Resource: () => Workflow })
   workflows?: Array<WorkflowModel>;
 }

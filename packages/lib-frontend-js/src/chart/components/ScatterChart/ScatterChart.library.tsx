@@ -8,8 +8,8 @@ import { LIBRARY_CATEGORY_CHARTING } from '@lib/frontend/library/components/Libr
 import { type LibraryPropsModel } from '@lib/frontend/library/components/Library/Library.models';
 
 export const props: LibraryPropsModel<ScatterChartPropsModel<ChartContainerFixtureModel>> = {
-  Component: ScatterChart,
   category: LIBRARY_CATEGORY_CHARTING,
+  Component: ScatterChart,
   defaultProps: {
     ...chartContainerFixturePropsFixture,
   },

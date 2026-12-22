@@ -3,7 +3,9 @@ import { type DataBoundaryPropsModel } from '@lib/frontend/data/components/DataB
 import { render } from '@lib/frontend/test/utils/render/render';
 import { withTestComponent } from '@lib/frontend/test/utils/withTestComponent/withTestComponent';
 
-const { Component, displayName, testID } = withTestComponent<DataBoundaryPropsModel>({ target: DataBoundary });
+const { Component, displayName, testID } = withTestComponent<DataBoundaryPropsModel>({
+  target: DataBoundary,
+});
 
 describe(displayName, () => {
   test('works', async () => {

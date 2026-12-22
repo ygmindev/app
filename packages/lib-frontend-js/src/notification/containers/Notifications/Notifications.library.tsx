@@ -8,7 +8,9 @@ import { useNotification } from '@lib/frontend/notification/hooks/useNotificatio
 import { THEME_COLOR } from '@lib/frontend/style/style.constants';
 
 export const props: LibraryPropsModel<NotificationsPropsModel> = {
+  category: LIBRARY_CATEGORY_NOTIFICATION,
   Component: Notifications,
+  defaultProps: {},
   Renderer: () => {
     const { add } = useNotification();
     return (
@@ -26,7 +28,5 @@ export const props: LibraryPropsModel<NotificationsPropsModel> = {
       </Wrapper>
     );
   },
-  category: LIBRARY_CATEGORY_NOTIFICATION,
-  defaultProps: {},
   variants: [],
 };

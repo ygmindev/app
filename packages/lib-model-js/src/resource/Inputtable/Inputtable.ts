@@ -8,8 +8,8 @@ import {
 import { type ClassModel } from '@lib/shared/core/core.models';
 
 export const Inputtable = <TType extends unknown>({
-  Resource,
   name,
+  Resource,
 }: InputtableParamsModel<TType>): ResourceClassModel<InputtableModel<TType>> => {
   @withEntity({ name, schemaType: ENTITY_SCHEMA_TYPE.INPUT })
   class Inputtable extends (Resource() as unknown as ClassModel) {}

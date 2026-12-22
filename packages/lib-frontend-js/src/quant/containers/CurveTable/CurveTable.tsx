@@ -4,9 +4,7 @@ import { useCurveResource } from '@lib/frontend/quant/hooks/useCurveResource/use
 import { CURVE_RESOURCE_PARAMS } from '@lib/frontend/quant/resources/Curve/Curve.constants';
 import { ResourceTable } from '@lib/frontend/resource/components/ResourceTable/ResourceTable';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
-import {
-  type CurveModel,
-} from '@lib/model/quant/Curve/Curve.models';
+import { type CurveModel } from '@lib/model/quant/Curve/Curve.models';
 
 export const CurveTable: LFCModel<CurveTablePropsModel> = ({ ...props }) => {
   const { wrapperProps } = useLayoutStyles({ props });

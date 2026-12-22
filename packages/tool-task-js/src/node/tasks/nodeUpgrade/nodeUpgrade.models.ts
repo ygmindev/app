@@ -1,3 +1,5 @@
-export type NodeUpgradeParamsModel = {};
+import { type EmptyObjectModel } from '@lib/shared/core/core.models';
 
-export type NodeUpgradeModel = {};
+export type NodeUpgradeParamsModel = EmptyObjectModel;
+
+export type NodeUpgradeModel = string;

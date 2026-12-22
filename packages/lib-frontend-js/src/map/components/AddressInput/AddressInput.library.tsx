@@ -4,8 +4,8 @@ import { AddressInput } from '@lib/frontend/map/components/AddressInput/AddressI
 import { type AddressInputPropsModel } from '@lib/frontend/map/components/AddressInput/AddressInput.models';
 
 export const props: LibraryPropsModel<AddressInputPropsModel> = {
-  Component: AddressInput,
   category: LIBRARY_CATEGORY_FORM,
+  Component: AddressInput,
   defaultProps: {},
   variants: [],
 };

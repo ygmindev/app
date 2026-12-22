@@ -3,7 +3,7 @@ import { OrchestratorPage } from '@lib/frontend/orchestrator/pages/OrchestratorP
 import { type OrchestratorPagePropsModel } from '@lib/frontend/orchestrator/pages/OrchestratorPage/OrchestratorPage.models';
 
 export const props: LibraryPropsModel<OrchestratorPagePropsModel> = {
-  defaultProps: {},
   Component: OrchestratorPage,
+  defaultProps: {},
   variants: [],
 };

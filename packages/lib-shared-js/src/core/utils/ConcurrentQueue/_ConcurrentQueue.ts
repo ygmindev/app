@@ -16,12 +16,12 @@ export class _ConcurrentQueue implements _ConcurrentQueueModel {
     });
   }
 
-  clear(): void {
-    this.queue.clear();
-  }
-
   add(fn: (() => Promise<void>) | Array<() => Promise<void>>): void {
     isArray(fn) ? void this.queue.addAll(fn) : void this.queue.add(fn);
+  }
+
+  clear(): void {
+    this.queue.clear();
   }
 
   run(): Promise<void> {

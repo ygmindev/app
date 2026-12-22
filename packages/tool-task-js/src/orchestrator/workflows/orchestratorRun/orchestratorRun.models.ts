@@ -1,3 +1,5 @@
-export type OrchestratorRunParamsModel = {};
+import { type EmptyObjectModel } from '@lib/shared/core/core.models';
 
-export type OrchestratorRunModel = {};
+export type OrchestratorRunParamsModel = EmptyObjectModel;
+
+export type OrchestratorRunModel = object;

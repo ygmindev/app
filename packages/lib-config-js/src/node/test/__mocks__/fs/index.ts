@@ -8,4 +8,4 @@ vol.fromNestedJSON(FS_FIXTURE, '/');
 
 const fs = createFsFromVolume(vol);
 
-export const { existsSync, readFileSync, readdirSync, statSync, writeFileSync } = fs;
+export const { existsSync, readdirSync, readFileSync, statSync, writeFileSync } = fs;

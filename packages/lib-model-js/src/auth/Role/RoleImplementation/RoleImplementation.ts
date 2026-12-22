@@ -10,8 +10,8 @@ import { GroupImplementation } from '@lib/model/group/Group/GroupImplementation/
 @withContainer()
 export class RoleImplementation
   extends createEmbeddedResourceImplementation<RoleModel, GroupModel>({
+    name: ROLE_RESOURCE_NAME,
     Resource: Role,
     RootImplementation: GroupImplementation,
-    name: ROLE_RESOURCE_NAME,
   })
   implements RoleImplementationModel {}

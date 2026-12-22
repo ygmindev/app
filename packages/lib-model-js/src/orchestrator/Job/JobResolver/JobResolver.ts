@@ -11,9 +11,9 @@ import { type JobResolverModel } from '@lib/model/orchestrator/Job/JobResolver/J
 @withResolver({ Resource: () => Job })
 export class JobResolver
   extends createEntityResourceResolver({
-    Resource: () => Job,
-    ResourceImplementation: JobImplementation,
     access: { default: ACCESS_LEVEL.PUBLIC },
     name: JOB_RESOURCE_NAME,
+    Resource: () => Job,
+    ResourceImplementation: JobImplementation,
   })
   implements JobResolverModel {}

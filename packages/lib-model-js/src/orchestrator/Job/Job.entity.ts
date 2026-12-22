@@ -14,7 +14,7 @@ export class Job<TParams extends unknown = unknown>
   extends EntityResource
   implements JobModel<TParams>
 {
-  @withDatabaseField({ Resource: () => ExecutionContext, isOptional: true })
+  @withDatabaseField({ isOptional: true, Resource: () => ExecutionContext })
   context?: ExecutionContextModel;
 
   @withDatabaseField({ isOptional: true, type: DATA_TYPE.JSON })

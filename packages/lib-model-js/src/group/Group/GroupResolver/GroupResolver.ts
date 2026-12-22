@@ -11,8 +11,8 @@ import { type GroupResolverModel } from '@lib/model/group/Group/GroupResolver/Gr
 @withResolver({ Resource: () => Group })
 export class GroupResolver
   extends createResourceResolver<GroupModel>({
+    name: GROUP_RESOURCE_NAME,
     Resource: () => Group,
     ResourceImplementation: GroupImplementation,
-    name: GROUP_RESOURCE_NAME,
   })
   implements GroupResolverModel {}

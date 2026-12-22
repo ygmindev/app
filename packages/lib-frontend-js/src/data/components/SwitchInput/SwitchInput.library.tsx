@@ -6,8 +6,8 @@ import { type LibraryPropsModel } from '@lib/frontend/library/components/Library
 import { cartesianObject } from '@lib/shared/core/utils/cartesianObject/cartesianObject';
 
 export const props: LibraryPropsModel<SwitchInputPropsModel> = {
-  Component: SwitchInput,
   category: LIBRARY_CATEGORY_FORM,
+  Component: SwitchInput,
   defaultProps: {},
   variants: [
     { props: { value: true } },

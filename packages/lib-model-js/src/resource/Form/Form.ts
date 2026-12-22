@@ -5,8 +5,8 @@ import { type FormModel, type FormParamsModel } from '@lib/model/resource/Form/F
 import { type ClassModel } from '@lib/shared/core/core.models';
 
 export const Form = <TType extends unknown>({
-  Resource,
   name,
+  Resource,
 }: FormParamsModel<TType>): ResourceClassModel<FormModel<TType>> => {
   @withEntity({ name: `${name}Form`, schemaType: ENTITY_SCHEMA_TYPE.INPUT })
   class FormF extends (Resource() as unknown as ClassModel) {}

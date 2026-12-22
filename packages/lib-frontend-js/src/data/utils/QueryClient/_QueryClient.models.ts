@@ -5,11 +5,11 @@ import { type QueryClient } from '@tanstack/react-query';
 export type _QueryClientParamsModel = QueryConfigModel;
 
 export type _QueryClientModel = {
-  clear(): Promise<void>;
-
   client: QueryClient;
 
-  prefetch(...[params]: _UseQueryParamsModel<unknown, unknown>): Promise<void>;
-
   state: object;
+
+  clear(): Promise<void>;
+
+  prefetch(...[params]: _UseQueryParamsModel<unknown, unknown>): Promise<void>;
 };

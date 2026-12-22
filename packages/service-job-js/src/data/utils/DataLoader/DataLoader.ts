@@ -7,9 +7,9 @@ import {
   type DataLoaderParamsModel,
 } from '@service/job/data/utils/DataLoader/DataLoader.models';
 
-export class DataLoader<TType extends SourcedEntityResourceModel>
-  implements DataLoaderModel<TType>
-{
+export class DataLoader<
+  TType extends SourcedEntityResourceModel,
+> implements DataLoaderModel<TType> {
   params!: DataLoaderParamsModel<TType>;
 
   constructor(params: DataLoaderParamsModel<TType>) {

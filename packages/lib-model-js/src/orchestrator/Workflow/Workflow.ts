@@ -19,7 +19,7 @@ export class Workflow<TParams = unknown, TResult = unknown>
   extends Resource()
   implements WorkflowModel<TParams, TResult>
 {
-  @withField({ Resource: () => ExecutionContext, isOptional: true })
+  @withField({ isOptional: true, Resource: () => ExecutionContext })
   context?: ExecutionContextModel;
 
   @withField({ isOptional: true })
@@ -37,13 +37,13 @@ export class Workflow<TParams = unknown, TResult = unknown>
   @withField({ isOptional: true, type: DATA_TYPE.JSON })
   params?: TParams;
 
-  @withField({ Resource: () => Prompt, isArray: true, isOptional: true })
+  @withField({ isArray: true, isOptional: true, Resource: () => Prompt })
   prompts?: PromptArrayModel<TParams>;
 
   @withField({ isOptional: true, type: DATA_TYPE.NUMBER })
   retry?: number;
 
-  @withField({ Resource: () => WorkflowStep, isArray: true, isOptional: true })
+  @withField({ isArray: true, isOptional: true, Resource: () => WorkflowStep })
   steps?: Array<WorkflowStepModel>;
 
   @withField({ isOptional: true, type: DATA_TYPE.NUMBER })

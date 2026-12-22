@@ -6,7 +6,7 @@ import { Fragment } from 'react';
 export const _CalendarInput = composeComponent<_CalendarInputPropsModel, ChildrenPropsModel>({
   Component: Fragment,
 
-  getProps: ({}) => ({
+  getProps: () => ({
     children: <></>,
   }),
 });

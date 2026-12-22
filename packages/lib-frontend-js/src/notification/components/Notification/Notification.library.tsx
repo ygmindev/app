@@ -6,8 +6,8 @@ import { THEME_COLOR } from '@lib/frontend/style/style.constants';
 import { cartesianObject } from '@lib/shared/core/utils/cartesianObject/cartesianObject';
 
 export const props: LibraryPropsModel<NotificationPropsModel> = {
-  Component: Notification,
   category: LIBRARY_CATEGORY_NOTIFICATION,
+  Component: Notification,
   defaultProps: { description: 'message', id: 'id', isInfinite: true },
   variants: [
     ...cartesianObject({ color: Object.values(THEME_COLOR) }).map((props) => ({ props })),

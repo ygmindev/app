@@ -1,3 +1,5 @@
-export type PubSubRunParamsModel = {};
+import { type EmptyObjectModel } from '@lib/shared/core/core.models';
 
-export type PubSubRunModel = {};
+export type PubSubRunParamsModel = EmptyObjectModel;
+
+export type PubSubRunModel = string;

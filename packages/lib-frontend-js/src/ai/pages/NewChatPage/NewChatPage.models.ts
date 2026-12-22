@@ -1,1 +1,1 @@
-export type NewChatPagePropsModel = {};
+export type NewChatPagePropsModel = object;

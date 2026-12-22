@@ -6,19 +6,19 @@ import {
 
 export const withRefField =
   <TType extends unknown>({
-    Resource,
     isArray = false,
     isDatabase = false,
     isOptional = true,
     relation,
+    Resource,
     root,
   }: WithRefFieldParamsModel<TType>): WithRefFieldModel =>
   (target, propertyKey) =>
     withField({
-      Resource,
       isArray,
       isDatabase,
       isOptional,
       relation,
+      Resource,
       root,
     })(target, propertyKey);

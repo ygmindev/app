@@ -3,6 +3,10 @@ import { handlers, startServerAndCreateLambdaHandler } from '@as-integrations/aw
 import {
   ApiGatewayManagementApiClient,
   PostToConnectionCommand,
+  // TODO: package is not declared in any package.json
+
+  // TODO: package is not declared in any package.json
+  // eslint-disable-next-line import/no-unresolved
 } from '@aws-sdk/client-apigatewaymanagementapi';
 import { formatGraphqlError } from '@lib/backend/http/utils/formatGraphqlError/formatGraphqlError';
 import { type ServerlessRequestContextModel } from '@lib/backend/serverless/serverless.models';
