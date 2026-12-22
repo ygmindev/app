@@ -38,7 +38,6 @@ export type EnvironmentConfigModel = {
   LITELLM_SECRET?: string;
   NODE_ENV: string;
   NODE_RUNTIME?: `${RUNTIME}`;
-  OPENROUTER_API_KEY?: string;
   PKG_NAME?: string;
   PORT?: string;
   PUPPETEER_EXECUTABLE_PATH?: string;

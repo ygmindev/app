@@ -41,4 +41,4 @@ node .github/agents/dummy-agent/run.mjs
 
 - **Isolated worktree**: All commits are made in a temporary `git worktree` and cleaned up in `finally`, so your local working tree is never modified.
 - **Identity matters for `CODEOWNERS`**: Always use a GitHub App installation token (not a personal token belonging to `EXPECTED_CODE_OWNER`), because GitHub silently refuses to self-request the PR author as a reviewer.
-- **Labels**: Pre-create the `agent` label if the App does not have `issues: write` permission; missing labels are skipped with a warning.
+- **Labels**: Pre-create the `coding-agent` label if the App does not have `issues: write` permission; missing labels are skipped with a warning.

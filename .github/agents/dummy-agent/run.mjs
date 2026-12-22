@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Dummy agent: opens scripted PRs exactly the way a real agent would (same GitHub App identity,
-// `agent` label), waits for the guardrails, and asserts each one behaved as expected.
+// `coding-agent` label), waits for the guardrails, and asserts each one behaved as expected.
 // No LLM involved — see .github/agents/dummy-agent/README.md.
 //
 // Env:
@@ -31,7 +31,7 @@ const OWNER = env('EXPECTED_CODE_OWNER', '');
 const TIMEOUT_MS = Number(env('TIMEOUT_MINUTES', '45')) * 60_000;
 const RUN = env('GITHUB_RUN_ID', String(Date.now()));
 const ROOT = resolve(import.meta.dirname, '../../..');
-const LABELS = ['agent'];
+const LABELS = ['coding-agent'];
 
 if (!REPO || !TOKEN) {
   console.error('GH_TOKEN and GITHUB_REPOSITORY are required.');

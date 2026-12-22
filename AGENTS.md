@@ -71,5 +71,5 @@ All agents (Claude Code, Cursor, others) share one set of files — never duplic
 - **Agent-authored PRs**:
   - The human who started the agent owns the PR.
   - A different human must review and approve it; bot or agent approvals never count toward required reviews.
-  - Apply the `agent` label so agent-authored PRs can be tracked for merge and revert rates.
+  - Apply the `coding-agent` label so agent-authored PRs can be tracked for merge and revert rates.
 - **Pre-commit hook**: `pnpm install` installs `lefthook` (`lefthook.yml`) automatically to format and lint staged files only. Type-checking and tests run via `checkChanged` and CI.

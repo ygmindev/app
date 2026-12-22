@@ -1,0 +1,32 @@
+name: setup
+description: Install Node (pnpm) and optionally Python (uv) dependencies
+
+inputs:
+  python:
+    description: Install uv and sync Python workspace dependencies
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        cache: pnpm
+        node-version: 24
+
+    - if: inputs.python == 'true'
+      uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+      with:
+        enable-cache: true
+
+    - name: Install JS dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    - if: inputs.python == 'true'
+      name: Install Python dependencies
+      shell: bash
+      run: uv sync --frozen

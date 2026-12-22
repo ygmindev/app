@@ -6,5 +6,5 @@
 
 ## Agent-authored PRs
 
-- [ ] Add the `agent` label
+- [ ] Add the `coding-agent` label
 - [ ] PR is owned by the human who started the agent and reviewed by a different human (bot/agent approvals do not count)
