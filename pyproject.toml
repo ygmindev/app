@@ -2,10 +2,7 @@
 members = ["packages/*-py"]
 
 [tool.ruff]
-extend-exclude = [
-    "packages/tool-task-js/templates",
-    "**/scratchpad.py",
-]
+extend-exclude = ["packages/tool-task-js/templates"]
 line-length = 100
 target-version = "py313"
 
