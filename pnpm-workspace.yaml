@@ -34,3 +34,4 @@ hoistPattern:
 
 patchedDependencies:
   react-native-screens: patches/react-native-screens.patch
+# dummy-agent: baseline full run
