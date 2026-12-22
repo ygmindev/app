@@ -14,7 +14,7 @@ const append = (root, file, text) => appendFileSync(resolve(root, file), text);
 
 // Expectation for a scenario that opens a PR.
 const pr = ({ ci, codeOwner = false, title = 'pass' }) => ({
-  checks: { ci, 'conventional-commits': title },
+  checks: { ci, 'pr-title': title },
   codeOwner,
   push: 'ok',
   reviewRequired: true,

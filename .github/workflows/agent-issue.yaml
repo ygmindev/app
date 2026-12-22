@@ -47,7 +47,6 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      # for labels, use the text as it was when labelled, not later edits
       - name: Read issue
         env:
           GH_TOKEN: ${{ github.token }}
@@ -100,7 +99,6 @@ jobs:
           name: solution
           path: ${{ runner.temp }}/solution
 
-      # read again instead of trusting a copy from the job that ran agent code
       - name: Read issue
         env:
           GH_TOKEN: ${{ github.token }}
