@@ -17,6 +17,7 @@ describe(displayName, () => {
 
   test('restricted', async () => {
     const result = getAccessRole(ACCESS_LEVEL.RESTRICTED);
-    expect(result).toStrictEqual([ACCESS_ROLE.ADMIN]);
+    // `authorize` requires `USER` (a valid token) before it checks any other role
+    expect(result).toStrictEqual([ACCESS_ROLE.USER, ACCESS_ROLE.ADMIN]);
   });
 });
