@@ -9,3 +9,6 @@ pre-commit:
       glob: '*.py'
       run: uv run ruff check --fix --force-exclude {staged_files} && uv run ruff format --force-exclude {staged_files}
       stage_fixed: true
+    job-sync:
+      glob: 'packages/lib-config-js/src/job/job.ts'
+      run: pnpm run run jobSync --no-interactive && git add .github/workflows/jobs.yaml
