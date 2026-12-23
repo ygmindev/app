@@ -1,8 +1,10 @@
 import asyncio
 import os
 from collections.abc import Sequence
+from datetime import UTC, datetime
 
 from lib_config.database.database import database_config
+from lib_model.orchestrator.job_run import JobRun
 from lib_shared.core.utils.logger.logger import logger
 from lib_shared.database.utils.database.database import Database
 from service_job.core.constants import JobStatus
@@ -12,6 +14,24 @@ from service_job.core.models.job_result import JobResult
 
 def _is_github_actions() -> bool:
     return os.environ.get("GITHUB_ACTIONS") == "true"
+
+
+def _trigger() -> str:
+    event = os.environ.get("GITHUB_EVENT_NAME")
+    if event == "schedule":
+        return "schedule"
+    if event == "workflow_dispatch":
+        return "manual"
+    return "local"
+
+
+def _run_url() -> str | None:
+    server = os.environ.get("GITHUB_SERVER_URL")
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    run_id = os.environ.get("GITHUB_RUN_ID")
+    if server and repo and run_id:
+        return f"{server}/{repo}/actions/runs/{run_id}"
+    return None
 
 
 def _is_safe_ci_message(message: str) -> bool:
@@ -43,24 +63,71 @@ def _failure(exc: Exception) -> JobResult:
     return JobResult(status=JobStatus.FAILED, detail=_failure_detail(exc))
 
 
-async def _run_job(job: Job) -> JobResult:
+async def _start_record(db: Database | None, name: str, started_at: datetime) -> JobRun | None:
+    if db is None:
+        return None
     try:
-        return await job.run()
+        record = JobRun(
+            name=name,
+            status="running",
+            started_at=started_at,
+            trigger=_trigger(),
+            run_url=_run_url(),
+        )
+        created = await db.create(record)
+        return created.result
+    except Exception:
+        return None
+
+
+async def _finish_record(
+    db: Database | None,
+    record: JobRun | None,
+    result: JobResult,
+    started_at: datetime,
+) -> None:
+    if db is None or record is None:
+        return
+    try:
+        finished_at = datetime.now(UTC)
+        duration_ms = int((finished_at - started_at).total_seconds() * 1000)
+        await db.update_entity(
+            record,
+            {
+                "status": str(result.status),
+                "finished_at": finished_at,
+                "duration_ms": duration_ms,
+                "detail": result.detail,
+            },
+        )
+    except Exception:
+        pass
+
+
+async def _run_job(job: Job, db: Database | None = None) -> JobResult:
+    started_at = datetime.now(UTC)
+    record = await _start_record(db, job.name, started_at)
+    try:
+        result = await job.run()
     except Exception as exc:
-        return _failure(exc)
+        result = _failure(exc)
+    await _finish_record(db, record, result, started_at)
+    return result
 
 
-async def _run_all(jobs: Sequence[Job]) -> list[JobResult]:
-    return list(await asyncio.gather(*(_run_job(job) for job in jobs)))
+async def _run_all(jobs: Sequence[Job], db: Database | None = None) -> list[JobResult]:
+    return list(await asyncio.gather(*(_run_job(job, db) for job in jobs)))
 
 
 async def _run_with_database(jobs: Sequence[Job]) -> list[JobResult]:
     if not jobs:
         return []
-    resources = list(dict.fromkeys(resource for job in jobs for resource in job.resources))
+    resources = list(
+        dict.fromkeys([JobRun, *(resource for job in jobs for resource in job.resources)])
+    )
     try:
-        async with Database(config=database_config.clone(resources=resources)):
-            return await _run_all(jobs)
+        async with Database(config=database_config.clone(resources=resources)) as db:
+            return await _run_all(jobs, db)
     except Exception as exc:
         return [_failure(exc) for _ in jobs]
 
