@@ -1,5 +1,6 @@
 import { getAppRoot } from '@lib/backend/file/utils/getAppRoot/getAppRoot';
 import { jobsConfig } from '@lib/config/jobs/jobs';
+import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentError/InvalidArgumentError';
 import { ENVIRONMENT } from '@lib/shared/environment/environment.constants';
 import { buildTask } from '@tool/task/core/utils/buildTask/buildTask';
 import { runCommand } from '@tool/task/core/utils/runCommand/runCommand';
@@ -7,9 +8,34 @@ import { JOB_RUN } from '@tool/task/jobs/tasks/jobRun/jobRun.constants';
 import {
   type JobRunModel,
   type JobRunParamsModel,
+  type SelectJobsModel,
+  type SelectJobsParamsModel,
 } from '@tool/task/jobs/tasks/jobRun/jobRun.models';
-import { selectJobs } from '@tool/task/jobs/utils/selectJobs/selectJobs';
 import groupBy from 'lodash/groupBy';
+
+/** Jobs to run: named ones, else those on the cron that fired, else all of them. */
+export const selectJobs = ({ jobs, names, schedule }: SelectJobsParamsModel): SelectJobsModel => {
+  const namesF = (names ?? '')
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean);
+  const unknown = namesF.filter((name) => !jobs.some((job) => job.name === name));
+  if (unknown.length) {
+    const available = jobs.map(({ name }) => name).join(', ');
+    throw new InvalidArgumentError(`unknown jobs: ${unknown.join(', ')} (available: ${available})`);
+  }
+  const selected = namesF.length
+    ? jobs.filter(({ name }) => namesF.includes(name))
+    : schedule
+      ? jobs.filter(({ cron }) => cron === schedule)
+      : jobs;
+  if (!selected.length) {
+    throw new InvalidArgumentError(
+      schedule ? `no job is scheduled at "${schedule}"` : 'no jobs registered',
+    );
+  }
+  return selected;
+};
 
 export const jobRun = buildTask<JobRunParamsModel, JobRunModel>({
   context: {
