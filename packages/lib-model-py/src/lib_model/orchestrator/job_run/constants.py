@@ -1,1 +1,0 @@
-JOB_RUN_RESOURCE_NAME = "JobRun"

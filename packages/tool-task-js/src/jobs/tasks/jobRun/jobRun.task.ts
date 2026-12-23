@@ -4,7 +4,6 @@ import { jobsConfig } from '@lib/config/jobs/jobs';
 import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentError/InvalidArgumentError';
 import { ENVIRONMENT } from '@lib/shared/environment/environment.constants';
 import { buildTask } from '@tool/task/core/utils/buildTask/buildTask';
-import { runCommand } from '@tool/task/core/utils/runCommand/runCommand';
 import { JOB_RUN } from '@tool/task/jobs/tasks/jobRun/jobRun.constants';
 import {
   type JobRunModel,
@@ -12,6 +11,7 @@ import {
   type SelectJobsModel,
   type SelectJobsParamsModel,
 } from '@tool/task/jobs/tasks/jobRun/jobRun.models';
+import { trackCommand } from '@tool/task/jobs/utils/trackCommand/trackCommand';
 
 export const selectJobs = ({ jobs, names, schedule }: SelectJobsParamsModel): SelectJobsModel => {
   const namesF = (names ?? '')
@@ -56,9 +56,9 @@ export const jobRun = buildTask<JobRunParamsModel, JobRunModel>({
     const selected = selectJobs({ jobs: jobsConfig.params().jobs, names, schedule });
     const failed: Array<string> = [];
     for (const { app, command, name } of selected) {
-      const { isSuccess } = await runCommand({
-        args: ['-c', command],
-        command: 'sh',
+      const { isSuccess } = await trackCommand({
+        command,
+        name,
         root: app ? await getAppRoot(app) : fromRoot(),
       });
       if (!isSuccess) failed.push(name);

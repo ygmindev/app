@@ -9,6 +9,7 @@ import { EntityResource } from '@lib/model/resource/EntityResource/EntityResourc
 import { DATA_TYPE } from '@lib/shared/data/data.constants';
 
 @withDatabaseEntity({
+  indices: [{ keys: ['name', 'started_at'] }],
   name: JOB_RUN_RESOURCE_NAME,
 })
 export class JobRun extends EntityResource implements JobRunModel {
