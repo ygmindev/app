@@ -25,7 +25,6 @@ export const jobDispatch = buildTask<JobDispatchParamsModel, JobDispatchModel>({
   task: async ({ jobs: names, schedule }, context) => {
     const selected = selectJobs({ jobs: jobConfig.params().jobs, names, schedule });
     const failed: Array<string> = [];
-    // one app at a time, each with all of its jobs so they share a process
     for (const [app, jobs] of Object.entries(groupBy(selected, 'app'))) {
       try {
         await jobRun(
