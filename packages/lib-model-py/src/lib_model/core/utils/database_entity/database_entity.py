@@ -36,19 +36,23 @@ class _DatabaseEntity(Document):
         *,
         name: str | None = None,
         unique_keys: Sequence[str] | None = None,
+        indexes: Sequence[IndexModel] = (),
         **kwargs: Any,
     ) -> None:
         super().__init_subclass__(**kwargs)
         if name is not None:
             settings: dict[str, Any] = {"name": name, "keep_nulls": False}
+            all_indexes = list(indexes)
             if unique_keys:
-                settings["indexes"] = [
+                all_indexes.append(
                     IndexModel(
                         [(key, ASCENDING) for key in unique_keys],
                         name=f"unique_{'_'.join(unique_keys)}",
                         unique=True,
                     )
-                ]
+                )
+            if all_indexes:
+                settings["indexes"] = all_indexes
             cls.Settings = type("Settings", (), settings)
 
     @contextmanager

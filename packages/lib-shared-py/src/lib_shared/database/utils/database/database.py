@@ -174,7 +174,8 @@ class _Database(BaseModel):
     ) -> UpdateResultModel[TType]:
         for key, value in update.items():
             setattr(data, key, value)
-        await data.save()
+        # not `save()`: it calls beanie's `update()`, which our `BaseModel.update` overrides
+        await data.replace()
         return UpdateResultModel(
             result=data,
             success=True,

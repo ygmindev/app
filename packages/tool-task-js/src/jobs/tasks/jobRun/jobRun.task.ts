@@ -1,3 +1,4 @@
+import { fromRoot } from '@lib/backend/file/utils/fromRoot/fromRoot';
 import { getAppRoot } from '@lib/backend/file/utils/getAppRoot/getAppRoot';
 import { jobsConfig } from '@lib/config/jobs/jobs';
 import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentError/InvalidArgumentError';
@@ -6,6 +7,7 @@ import { buildTask } from '@tool/task/core/utils/buildTask/buildTask';
 import { runCommand } from '@tool/task/core/utils/runCommand/runCommand';
 import { JOB_RUN } from '@tool/task/jobs/tasks/jobRun/jobRun.constants';
 import {
+  type JobCommandModel,
   type JobRunModel,
   type JobRunParamsModel,
   type SelectJobsModel,
@@ -13,7 +15,8 @@ import {
 } from '@tool/task/jobs/tasks/jobRun/jobRun.models';
 import groupBy from 'lodash/groupBy';
 
-/** Jobs to run: named ones, else those on the cron that fired, else all of them. */
+const JOBS_PLACEHOLDER = '{jobs}';
+
 export const selectJobs = ({ jobs, names, schedule }: SelectJobsParamsModel): SelectJobsModel => {
   const namesF = (names ?? '')
     .split(',')
@@ -37,6 +40,17 @@ export const selectJobs = ({ jobs, names, schedule }: SelectJobsParamsModel): Se
   return selected;
 };
 
+export const toCommands = (jobs: SelectJobsModel): Array<JobCommandModel> =>
+  Object.values(
+    groupBy(jobs, ({ app, command, name }) =>
+      command.includes(JOBS_PLACEHOLDER) ? `${app}:${command}` : name,
+    ),
+  ).map((group) => {
+    const [{ app, command }] = group;
+    const names = group.map(({ name }) => name).join(',');
+    return { app, command: command.replaceAll(JOBS_PLACEHOLDER, names), names };
+  });
+
 export const jobRun = buildTask<JobRunParamsModel, JobRunModel>({
   context: {
     environment: ENVIRONMENT.DEVELOPMENT,
@@ -56,14 +70,13 @@ export const jobRun = buildTask<JobRunParamsModel, JobRunModel>({
   task: async ({ jobs: names, schedule }) => {
     const selected = selectJobs({ jobs: jobsConfig.params().jobs, names, schedule });
     const failed: Array<string> = [];
-    for (const [app, jobs] of Object.entries(groupBy(selected, 'app'))) {
+    for (const { app, command, names: group } of toCommands(selected)) {
       const { isSuccess } = await runCommand({
-        args: ['run', 'python', '-m', app, `--jobs=${jobs.map(({ name }) => name).join(',')}`],
-        command: 'uv',
-        env: { PYTHONUNBUFFERED: '1' },
-        root: await getAppRoot(app),
+        args: ['-c', command],
+        command: 'sh',
+        root: app ? await getAppRoot(app) : fromRoot(),
       });
-      if (!isSuccess) failed.push(app);
+      if (!isSuccess) failed.push(group);
     }
     if (failed.length) throw new Error(`${JOB_RUN} failed in: ${failed.join(', ')}`);
     return {};

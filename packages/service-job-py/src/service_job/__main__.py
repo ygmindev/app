@@ -79,7 +79,8 @@ async def _start_record(db: Database | None, name: str, started_at: datetime) ->
         )
         created = await db.create(record)
         return created.result
-    except Exception:
+    except Exception as exc:
+        logger.error("job name=%s run not recorded: %s", name, _failure_detail(exc))
         return None
 
 
@@ -103,8 +104,8 @@ async def _finish_record(
                 "detail": result.detail,
             },
         )
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.error("job name=%s result not recorded: %s", record.name, _failure_detail(exc))
 
 
 async def _run_job(job: Job, db: Database | None = None) -> JobResult:

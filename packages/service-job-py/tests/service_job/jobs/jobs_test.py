@@ -10,7 +10,8 @@ JOB_CONFIG = Path(__file__).parents[4] / "lib-config-js/src/jobs/jobs.ts"
 
 # `jobSync.spec.ts` has the same check, since CI only runs the tests of the language that changed
 def test_registered_jobs_match_the_schedule_config() -> None:
-    scheduled = re.findall(r"app: 'service_job',.*?name: '([^']+)'", JOB_CONFIG.read_text())
+    pattern = re.compile(r"app: 'service_job',.*?name: '([^']+)'", re.DOTALL)
+    scheduled = pattern.findall(JOB_CONFIG.read_text())
     assert sorted(scheduled) == sorted(job.name for job in JOBS)
 
 

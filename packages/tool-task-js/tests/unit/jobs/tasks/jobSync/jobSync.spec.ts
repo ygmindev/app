@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 const { displayName } = withTest({ _jobs });
 
 describe(displayName, () => {
-  const job = { app: 'service_job', cron: '12 19 * * 1-5', name: 'a' };
+  const job = { app: 'service_job', command: 'run', cron: '12 19 * * 1-5', name: 'a' };
 
   test('renders one schedule entry per distinct cron', () => {
     const jobs = [job, { ...job, name: 'b' }, { ...job, cron: '33 8 * * 1-5', name: 'c' }];
