@@ -4096,11 +4096,31 @@ name = "service-job"
 version = "0.0.1"
 source = { editable = "packages/service-job-py" }
 dependencies = [
+    { name = "lib-config" },
+    { name = "lib-model" },
+    { name = "lib-quant" },
     { name = "lib-shared" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-cov" },
+]
+
 [package.metadata]
-requires-dist = [{ name = "lib-shared", editable = "packages/lib-shared-py" }]
+requires-dist = [
+    { name = "lib-config", editable = "packages/lib-config-py" },
+    { name = "lib-model", editable = "packages/lib-model-py" },
+    { name = "lib-quant", editable = "packages/lib-quant-py" },
+    { name = "lib-shared", editable = "packages/lib-shared-py" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=9.1.1" },
+    { name = "pytest-cov", specifier = ">=7.1.0" },
+]
 
 [[package]]
 name = "service-main"
