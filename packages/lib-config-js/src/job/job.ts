@@ -1,8 +1,11 @@
 import { fromRoot } from '@lib/backend/file/utils/fromRoot/fromRoot';
-import { type JobConfigModel } from '@lib/config/job/job.models';
+import { _job } from '@lib/config/job/_job';
+import { type _JobConfigModel, type JobConfigModel } from '@lib/config/job/job.models';
 import { Config } from '@lib/config/utils/Config/Config';
 
-export const jobConfig = new Config<JobConfigModel>({
+export const jobConfig = new Config<JobConfigModel, _JobConfigModel>({
+  config: _job,
+
   params: () => ({
     jobs: [
       { app: 'service_job', cron: '12 19 * * 1-5', name: 'treasury' },

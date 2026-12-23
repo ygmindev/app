@@ -11,3 +11,5 @@ export type JobConfigModel = {
 
   workflowPathname: string;
 };
+
+export type _JobConfigModel = string;

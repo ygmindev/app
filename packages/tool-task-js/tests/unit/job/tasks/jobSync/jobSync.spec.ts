@@ -1,17 +1,17 @@
+import { _job } from '@lib/config/job/_job';
 import { jobConfig } from '@lib/config/job/job';
 import { withTest } from '@lib/shared/test/utils/withTest/withTest';
-import { buildJobWorkflow } from '@tool/task/job/utils/buildJobWorkflow/buildJobWorkflow';
 import uniq from 'lodash/uniq';
 import { readFileSync } from 'node:fs';
 
-const { displayName } = withTest({ buildJobWorkflow });
+const { displayName } = withTest({ _job });
 
 describe(displayName, () => {
   const job = { app: 'service_job', cron: '12 19 * * 1-5', name: 'a' };
 
   test('renders one schedule entry per distinct cron', () => {
     const jobs = [job, { ...job, name: 'b' }, { ...job, cron: '33 8 * * 1-5', name: 'c' }];
-    const yaml = buildJobWorkflow({ jobs, timezone: 'America/New_York' });
+    const yaml = _job({ jobs, timezone: 'America/New_York', workflowPathname: '' });
     expect(yaml).toContain(
       [
         '  schedule:',
@@ -25,9 +25,9 @@ describe(displayName, () => {
 
   // if this fails, run `pnpm run run jobSync`
   test('the jobs workflow matches the config', () => {
-    const { jobs, timezone, workflowPathname } = jobConfig.params();
+    const { workflowPathname } = jobConfig.params();
     const content = readFileSync(workflowPathname, 'utf8');
-    expect(buildJobWorkflow({ jobs, timezone })).toStrictEqual(content);
+    expect(jobConfig.config()).toStrictEqual(content);
   });
 
   test('job names are unique', () => {

@@ -1,16 +1,10 @@
-import {
-  type BuildJobWorkflowModel,
-  type BuildJobWorkflowParamsModel,
-} from '@tool/task/job/utils/buildJobWorkflow/buildJobWorkflow.models';
+import { type _JobConfigModel, type JobConfigModel } from '@lib/config/job/job.models';
 import uniq from 'lodash/uniq';
 import { Document, Scalar } from 'yaml';
 
 const CHECKOUT = 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262';
 
-export const buildJobWorkflow = ({
-  jobs,
-  timezone,
-}: BuildJobWorkflowParamsModel): BuildJobWorkflowModel => {
+export const _job = ({ jobs, timezone }: JobConfigModel): _JobConfigModel => {
   const checkoutUses = new Scalar(CHECKOUT);
   checkoutUses.comment = ' v4';
 
