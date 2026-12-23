@@ -5,20 +5,20 @@ name: market-data
 # Datasets are registered in packages/service-job-py/src/service_job/data/data_jobs/data_jobs.py:
 # adding one there is enough, this file only changes for a new cadence or secret.
 #
-# Runner IPs change every run and Atlas only accepts listed ones, so each run adds its own IP
-# and removes it afterwards. The entry also expires by itself in case the cleanup never runs.
+# Runner IPs change every run, so the Atlas project must allow 0.0.0.0/0. Restrict that before the
+# database holds real user data.
 #
-# Secrets: MONGODB_ATLAS_CLIENT_ID, MONGODB_ATLAS_CLIENT_SECRET, MONGODB_ATLAS_PROJECT_ID,
-# SERVER_DB_MONGO_{NAME,PASSWORD,URL,USERNAME}, SERVER_FRED_API_KEY, SERVER_APP_OPENROUTER_SECRET
+# Secrets: SERVER_DB_MONGO_{NAME,PASSWORD,URL,USERNAME}, SERVER_FRED_API_KEY,
+# SERVER_APP_OPENROUTER_SECRET
 
 on:
   schedule:
-    # weekdays at 18:17 (EST) / 19:17 (EDT) in New York, after the US close
-    - cron: '17 23 * * 1-5'
+    # UTC, so Tue-Sat here is Mon-Fri evening in New York (19:12 EST / 20:12 EDT), after the close
+    - cron: '12 0 * * 2-6'
   workflow_dispatch:
     inputs:
       jobs:
-        description: Comma-separated jobs, e.g. treasury,sofr (default is every daily job)
+        description: Comma-separated jobs
         required: false
         type: string
 
@@ -40,42 +40,6 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: Install Atlas CLI
-        env:
-          ATLAS_CLI_SHA256: 36d1f573d6afb9218b157fc4b4bb83387060d5f55bec76aa1ce264eb49fbaffa
-          ATLAS_CLI_VERSION: '1.59.1'
-        run: |
-          set -euo pipefail
-          name="mongodb-atlas-cli_${ATLAS_CLI_VERSION}_linux_x86_64"
-          curl -fsSL "https://fastdl.mongodb.org/mongocli/${name}.tar.gz" -o "$RUNNER_TEMP/atlas.tar.gz"
-          echo "${ATLAS_CLI_SHA256}  $RUNNER_TEMP/atlas.tar.gz" | sha256sum --check
-          tar -xzf "$RUNNER_TEMP/atlas.tar.gz" -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/${name}/bin" >> "$GITHUB_PATH"
-
-      - name: Allow this runner in Atlas
-        id: access
-        env:
-          MONGODB_ATLAS_CLIENT_ID: ${{ secrets.MONGODB_ATLAS_CLIENT_ID }}
-          MONGODB_ATLAS_CLIENT_SECRET: ${{ secrets.MONGODB_ATLAS_CLIENT_SECRET }}
-          MONGODB_ATLAS_PROJECT_ID: ${{ secrets.MONGODB_ATLAS_PROJECT_ID }}
-        run: |
-          set -euo pipefail
-          ip="$(curl -4fsS --retry 3 https://checkip.amazonaws.com)"
-          echo "ip=$ip" >> "$GITHUB_OUTPUT"
-          atlas accessLists create "$ip" \
-            --type ipAddress \
-            --comment "market-data run $GITHUB_RUN_ID" \
-            --deleteAfter "$(date -u -d '+1 hour' +%Y-%m-%dT%H:%M:%SZ)" \
-            --projectId "$MONGODB_ATLAS_PROJECT_ID" > /dev/null
-          for _ in $(seq 24); do
-            status="$(atlas api projectIpAccessList getAccessListStatus \
-              --entryValue "$ip" --groupId "$MONGODB_ATLAS_PROJECT_ID" | jq -r '.STATUS')" || status=UNKNOWN
-            if [ "$status" = "ACTIVE" ]; then exit 0; fi
-            sleep 5
-          done
-          echo "::error::Atlas access entry is still $status after 2 minutes"
-          exit 1
-
       - name: Collect
         env:
           JOBS: ${{ inputs.jobs }}
@@ -92,12 +56,3 @@ jobs:
             selection="--cadence=daily"
           fi
           pnpm run run jobRun --app=service_job "$selection" --environment=production --no-interactive
-
-      - name: Remove this runner from Atlas
-        if: always() && steps.access.outputs.ip != ''
-        env:
-          IP: ${{ steps.access.outputs.ip }}
-          MONGODB_ATLAS_CLIENT_ID: ${{ secrets.MONGODB_ATLAS_CLIENT_ID }}
-          MONGODB_ATLAS_CLIENT_SECRET: ${{ secrets.MONGODB_ATLAS_CLIENT_SECRET }}
-          MONGODB_ATLAS_PROJECT_ID: ${{ secrets.MONGODB_ATLAS_PROJECT_ID }}
-        run: atlas accessLists delete "$IP" --projectId "$MONGODB_ATLAS_PROJECT_ID" --force
