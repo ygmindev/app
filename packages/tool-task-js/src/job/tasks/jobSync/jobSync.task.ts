@@ -6,18 +6,17 @@ import {
   type JobSyncModel,
   type JobSyncParamsModel,
 } from '@tool/task/job/tasks/jobSync/jobSync.models';
-import { syncSchedule } from '@tool/task/job/utils/syncSchedule/syncSchedule';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { buildJobWorkflow } from '@tool/task/job/utils/buildJobWorkflow/buildJobWorkflow';
+import { writeFileSync } from 'node:fs';
 
 export const jobSync = buildTask<JobSyncParamsModel, JobSyncModel>({
-  description: 'Write the schedules in @lib/config/job to the jobs workflow.',
+  description: 'Generate the jobs workflow from @lib/config/job.',
 
   name: JOB_SYNC,
 
   task: async () => {
     const { jobs, timezone, workflowPathname } = jobConfig.params();
-    const content = readFileSync(workflowPathname, 'utf8');
-    writeFileSync(workflowPathname, syncSchedule({ content, jobs, timezone }));
+    writeFileSync(workflowPathname, buildJobWorkflow({ jobs, timezone }));
     logger.info(`${JOB_SYNC}: updated ${workflowPathname}`);
     return {};
   },
