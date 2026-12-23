@@ -21,7 +21,3 @@ export type SelectJobsParamsModel = {
 };
 
 export type SelectJobsModel = Array<JobScheduleModel>;
-
-export type JobCommandModel = Pick<JobScheduleModel, 'app' | 'command'> & {
-  names: string;
-};

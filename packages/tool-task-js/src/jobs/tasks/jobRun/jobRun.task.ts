@@ -7,15 +7,11 @@ import { buildTask } from '@tool/task/core/utils/buildTask/buildTask';
 import { runCommand } from '@tool/task/core/utils/runCommand/runCommand';
 import { JOB_RUN } from '@tool/task/jobs/tasks/jobRun/jobRun.constants';
 import {
-  type JobCommandModel,
   type JobRunModel,
   type JobRunParamsModel,
   type SelectJobsModel,
   type SelectJobsParamsModel,
 } from '@tool/task/jobs/tasks/jobRun/jobRun.models';
-import groupBy from 'lodash/groupBy';
-
-const JOBS_PLACEHOLDER = '{jobs}';
 
 export const selectJobs = ({ jobs, names, schedule }: SelectJobsParamsModel): SelectJobsModel => {
   const namesF = (names ?? '')
@@ -40,17 +36,6 @@ export const selectJobs = ({ jobs, names, schedule }: SelectJobsParamsModel): Se
   return selected;
 };
 
-export const toCommands = (jobs: SelectJobsModel): Array<JobCommandModel> =>
-  Object.values(
-    groupBy(jobs, ({ app, command, name }) =>
-      command.includes(JOBS_PLACEHOLDER) ? `${app}:${command}` : name,
-    ),
-  ).map((group) => {
-    const [{ app, command }] = group;
-    const names = group.map(({ name }) => name).join(',');
-    return { app, command: command.replaceAll(JOBS_PLACEHOLDER, names), names };
-  });
-
 export const jobRun = buildTask<JobRunParamsModel, JobRunModel>({
   context: {
     environment: ENVIRONMENT.DEVELOPMENT,
@@ -70,13 +55,13 @@ export const jobRun = buildTask<JobRunParamsModel, JobRunModel>({
   task: async ({ jobs: names, schedule }) => {
     const selected = selectJobs({ jobs: jobsConfig.params().jobs, names, schedule });
     const failed: Array<string> = [];
-    for (const { app, command, names: group } of toCommands(selected)) {
+    for (const { app, command, name } of selected) {
       const { isSuccess } = await runCommand({
         args: ['-c', command],
         command: 'sh',
         root: app ? await getAppRoot(app) : fromRoot(),
       });
-      if (!isSuccess) failed.push(group);
+      if (!isSuccess) failed.push(name);
     }
     if (failed.length) throw new Error(`${JOB_RUN} failed in: ${failed.join(', ')}`);
     return {};
