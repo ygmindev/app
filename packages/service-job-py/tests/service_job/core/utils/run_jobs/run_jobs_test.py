@@ -41,6 +41,58 @@ def test_error_messages_stay_out_of_ci_logs(
     assert capsys.readouterr().out == "::error title=broken failed::RuntimeError\n"
 
 
+def test_ci_logs_safe_mongo_operation_failure(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from pymongo.errors import OperationFailure
+
+    class _AuthJob(Job):
+        async def run(self) -> JobResult:
+            raise OperationFailure(
+                "Authentication failed.",
+                18,
+                {
+                    "ok": 0,
+                    "errmsg": "Authentication failed.",
+                    "code": 18,
+                    "codeName": "AuthenticationFailed",
+                },
+            )
+
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    asyncio.run(run_jobs([_AuthJob(name="broken")]))
+    out = capsys.readouterr().out
+    assert out.startswith("::error title=broken failed::OperationFailure code=18")
+    assert "AuthenticationFailed" in out
+    assert "Authentication failed." in out
+
+
+def test_ci_omits_sensitive_mongo_errmsg(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from pymongo.errors import OperationFailure
+
+    class _HostJob(Job):
+        async def run(self) -> JobResult:
+            raise OperationFailure(
+                "failed",
+                1,
+                {
+                    "ok": 0,
+                    "errmsg": "failed to connect to cluster0.abc.mongodb.net",
+                    "code": 1,
+                    "codeName": "InternalError",
+                },
+            )
+
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    asyncio.run(run_jobs([_HostJob(name="broken")]))
+    assert (
+        capsys.readouterr().out
+        == "::error title=broken failed::OperationFailure code=1 InternalError\n"
+    )
+
+
 def test_database_failure_only_fails_jobs_that_need_it(monkeypatch: pytest.MonkeyPatch) -> None:
     class _Unreachable:
         def __init__(self, **_: object) -> None:

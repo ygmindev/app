@@ -14,10 +14,33 @@ def _is_github_actions() -> bool:
     return os.environ.get("GITHUB_ACTIONS") == "true"
 
 
+def _is_safe_ci_message(message: str) -> bool:
+    # Driver errors can embed connection strings or Atlas hostnames.
+    lowered = message.lower()
+    return not any(token in lowered for token in ("@", "mongodb://", "mongodb+srv://", ".mongodb."))
+
+
+def _failure_detail(exc: Exception) -> str:
+    if not _is_github_actions():
+        return repr(exc)
+    # CI logs are public: keep the type, plus Mongo's code/codeName/errmsg when safe.
+    parts = [type(exc).__name__]
+    code = getattr(exc, "code", None)
+    if isinstance(code, int):
+        parts.append(f"code={code}")
+    details = getattr(exc, "details", None)
+    if isinstance(details, dict):
+        code_name = details.get("codeName")
+        if isinstance(code_name, str) and code_name:
+            parts.append(code_name)
+        errmsg = details.get("errmsg")
+        if isinstance(errmsg, str) and errmsg and _is_safe_ci_message(errmsg):
+            parts.append(errmsg)
+    return " ".join(parts)
+
+
 def _failure(exc: Exception) -> JobResult:
-    # CI logs are public, and driver errors can include cluster hostnames.
-    detail = type(exc).__name__ if _is_github_actions() else repr(exc)
-    return JobResult(status=JobStatus.FAILED, detail=detail)
+    return JobResult(status=JobStatus.FAILED, detail=_failure_detail(exc))
 
 
 async def _run_job(job: Job) -> JobResult:
