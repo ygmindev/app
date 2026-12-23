@@ -1,3 +1,5 @@
+import { type Document } from 'yaml';
+
 export type JobScheduleModel = {
   app: string;
   cron: string;
@@ -12,4 +14,4 @@ export type JobConfigModel = {
   workflowPathname: string;
 };
 
-export type _JobConfigModel = string;
+export type _JobConfigModel = Document;

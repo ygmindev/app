@@ -8,7 +8,7 @@ export const _job = ({ jobs, timezone }: JobConfigModel): _JobConfigModel => {
   const checkoutUses = new Scalar(CHECKOUT);
   checkoutUses.comment = ' v4';
 
-  const doc = new Document({
+  return new Document({
     concurrency: {
       'cancel-in-progress': false,
       group: "jobs-${{ github.event.schedule || inputs.jobs || 'all' }}",
@@ -62,6 +62,4 @@ export const _job = ({ jobs, timezone }: JobConfigModel): _JobConfigModel => {
     },
     permissions: { contents: 'read' },
   });
-
-  return doc.toString({ lineWidth: 0 });
 };

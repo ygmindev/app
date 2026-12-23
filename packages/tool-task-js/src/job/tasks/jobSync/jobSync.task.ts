@@ -15,7 +15,7 @@ export const jobSync = buildTask<JobSyncParamsModel, JobSyncModel>({
 
   task: async () => {
     const { workflowPathname } = jobConfig.params();
-    writeFileSync(workflowPathname, jobConfig.config());
+    writeFileSync(workflowPathname, jobConfig.config().toString({ lineWidth: 0 }));
     logger.info(`${JOB_SYNC}: updated ${workflowPathname}`);
     return {};
   },

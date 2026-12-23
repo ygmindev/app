@@ -11,7 +11,9 @@ describe(displayName, () => {
 
   test('renders one schedule entry per distinct cron', () => {
     const jobs = [job, { ...job, name: 'b' }, { ...job, cron: '33 8 * * 1-5', name: 'c' }];
-    const yaml = _job({ jobs, timezone: 'America/New_York', workflowPathname: '' });
+    const yaml = _job({ jobs, timezone: 'America/New_York', workflowPathname: '' }).toString({
+      lineWidth: 0,
+    });
     expect(yaml).toContain(
       [
         '  schedule:',
@@ -27,7 +29,7 @@ describe(displayName, () => {
   test('the jobs workflow matches the config', () => {
     const { workflowPathname } = jobConfig.params();
     const content = readFileSync(workflowPathname, 'utf8');
-    expect(jobConfig.config()).toStrictEqual(content);
+    expect(jobConfig.config().toString({ lineWidth: 0 })).toStrictEqual(content);
   });
 
   test('job names are unique', () => {
