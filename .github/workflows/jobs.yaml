@@ -29,6 +29,8 @@ jobs:
 name: jobs
 on:
   schedule:
+    - cron: '00 11 * * 1-5'
+      timezone: America/New_York
     - cron: '00 12 * * 1-5'
       timezone: America/New_York
   workflow_dispatch:

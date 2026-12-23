@@ -8,7 +8,7 @@ export const jobsConfig = new Config<JobsConfigModel, _JobsConfigModel>({
 
   params: () => ({
     jobs: [
-      { app: 'service_job', cron: '00 12 * * 1-5', name: 'treasury' },
+      { app: 'service_job', cron: '00 11 * * 1-5', name: 'treasury' },
       { app: 'service_job', cron: '00 12 * * 1-5', name: 'sofr' },
       { app: 'service_job', cron: '00 12 * * 1-5', name: 'swap' },
     ],
