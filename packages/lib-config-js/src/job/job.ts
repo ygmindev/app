@@ -8,9 +8,9 @@ export const jobConfig = new Config<JobConfigModel, _JobConfigModel>({
 
   params: () => ({
     jobs: [
-      { app: 'service_job', cron: '12 19 * * 1-5', name: 'treasury' },
-      { app: 'service_job', cron: '12 19 * * 1-5', name: 'sofr' },
-      { app: 'service_job', cron: '12 19 * * 1-5', name: 'swap' },
+      { app: 'service_job', cron: '00 12 * * 1-5', name: 'treasury' },
+      { app: 'service_job', cron: '00 12 * * 1-5', name: 'sofr' },
+      { app: 'service_job', cron: '00 12 * * 1-5', name: 'swap' },
     ],
 
     timezone: 'America/New_York',
