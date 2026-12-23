@@ -2,10 +2,10 @@ import asyncio
 import sys
 
 import pytest
+from service_job.__main__ import run_jobs
 from service_job.core.constants import JobStatus
 from service_job.core.models.job import Job
 from service_job.core.models.job_result import JobResult
-from service_job.core.utils.run_jobs import run_jobs
 
 _ran: list[str] = []
 
