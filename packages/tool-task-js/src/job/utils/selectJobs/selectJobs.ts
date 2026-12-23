@@ -14,12 +14,14 @@ export const selectJobs = ({ jobs, names, schedule }: SelectJobsParamsModel): Se
     const available = jobs.map(({ name }) => name).join(', ');
     throw new InvalidArgumentError(`unknown jobs: ${unknown.join(', ')} (available: ${available})`);
   }
-  const selected = jobs.filter(({ cron, name }) =>
-    namesF.length ? namesF.includes(name) : cron === schedule,
-  );
+  const selected = namesF.length
+    ? jobs.filter(({ name }) => namesF.includes(name))
+    : schedule
+      ? jobs.filter(({ cron }) => cron === schedule)
+      : jobs;
   if (!selected.length) {
     throw new InvalidArgumentError(
-      schedule ? `no job is scheduled at "${schedule}"` : 'jobs or schedule is required',
+      schedule ? `no job is scheduled at "${schedule}"` : 'no jobs registered',
     );
   }
   return selected;

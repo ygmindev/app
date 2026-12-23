@@ -22,8 +22,12 @@ describe(displayName, () => {
     expect(() => selectJobs({ jobs, names: 'morning,nope' })).toThrow('unknown jobs: nope');
   });
 
-  test('rejects a selection without jobs', () => {
+  test('selects all jobs when both names and schedule are blank', () => {
+    expect(selectJobs({ jobs, names: '', schedule: '' })).toStrictEqual(jobs);
+  });
+
+  test('rejects an unmatched schedule or empty registry', () => {
     expect(() => selectJobs({ jobs, schedule: '0 0 * * *' })).toThrow('no job is scheduled');
-    expect(() => selectJobs({ jobs, names: '', schedule: '' })).toThrow('is required');
+    expect(() => selectJobs({ jobs: [], names: '', schedule: '' })).toThrow('no jobs registered');
   });
 });
