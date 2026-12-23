@@ -1,6 +1,17 @@
+import re
+from pathlib import Path
+
 import pytest
 from service_job.__main__ import main
 from service_job.jobs import JOBS, select_jobs
+
+JOB_CONFIG = Path(__file__).parents[4] / "lib-config-js/src/job/job.ts"
+
+
+# `jobSync.spec.ts` has the same check, since CI only runs the tests of the language that changed
+def test_registered_jobs_match_the_schedule_config() -> None:
+    scheduled = re.findall(r"app: 'service_job',.*?name: '([^']+)'", JOB_CONFIG.read_text())
+    assert sorted(scheduled) == sorted(job.name for job in JOBS)
 
 
 def test_select_jobs() -> None:

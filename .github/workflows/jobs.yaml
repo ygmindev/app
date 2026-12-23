@@ -20,7 +20,7 @@ jobs:
           SERVER_FRED_API_KEY: ${{ secrets.SERVER_FRED_API_KEY }}
         name: Run jobs
         run: |
-          pnpm run run jobDispatch \
+          pnpm run run jobRun \
             --jobs="$JOBS" \
             --schedule="$SCHEDULE" \
             --environment=production \

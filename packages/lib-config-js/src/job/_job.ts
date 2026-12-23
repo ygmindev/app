@@ -32,7 +32,7 @@ export const _job = ({ jobs, timezone }: JobConfigModel): _JobConfigModel => {
             },
             name: 'Run jobs',
             run: [
-              'pnpm run run jobDispatch \\',
+              'pnpm run run jobRun \\',
               '  --jobs="$JOBS" \\',
               '  --schedule="$SCHEDULE" \\',
               '  --environment=production \\',

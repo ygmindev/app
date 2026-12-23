@@ -1,3 +1,4 @@
+import { fromPackages } from '@lib/backend/file/utils/fromPackages/fromPackages';
 import { _job } from '@lib/config/job/_job';
 import { jobConfig } from '@lib/config/job/job';
 import { withTest } from '@lib/shared/test/utils/withTest/withTest';
@@ -35,5 +36,16 @@ describe(displayName, () => {
   test('job names are unique', () => {
     const names = jobConfig.params().jobs.map(({ name }) => name);
     expect(uniq(names)).toStrictEqual(names);
+  });
+
+  // `jobs_test.py` has the same check, since CI only runs the tests of the language that changed
+  test('job names match the ones registered in service_job', () => {
+    const content = readFileSync(
+      fromPackages('service-job-py/src/service_job/jobs/jobs.py'),
+      'utf8',
+    );
+    const registered = [...content.matchAll(/\bname="([^"]+)"/g)].map(([, name]) => name);
+    const scheduled = jobConfig.params().jobs.filter(({ app }) => app === 'service_job');
+    expect(scheduled.map(({ name }) => name).sort()).toStrictEqual(registered.sort());
   });
 });

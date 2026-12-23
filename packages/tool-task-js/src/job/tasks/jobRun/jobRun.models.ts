@@ -1,8 +1,9 @@
-import { type AppTaskParamsModel } from '@tool/task/core/core.models';
+export type JobRunParamsModel = {
+  /** comma-separated job names, takes precedence over `schedule` */
+  jobs?: string;
 
-export type JobRunParamsModel = AppTaskParamsModel & {
-  /** comma-separated job names */
-  jobs: string;
+  /** cron that fired */
+  schedule?: string;
 };
 
 export type JobRunModel = Record<string, never>;
