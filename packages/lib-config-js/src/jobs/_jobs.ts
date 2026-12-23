@@ -1,10 +1,10 @@
-import { type _JobConfigModel, type JobConfigModel } from '@lib/config/job/job.models';
+import { type _JobsConfigModel, type JobsConfigModel } from '@lib/config/jobs/jobs.models';
 import uniq from 'lodash/uniq';
 import { Document, Scalar } from 'yaml';
 
 const CHECKOUT = 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262';
 
-export const _job = ({ jobs, timezone }: JobConfigModel): _JobConfigModel => {
+export const _jobs = ({ jobs, timezone }: JobsConfigModel): _JobsConfigModel => {
   const checkoutUses = new Scalar(CHECKOUT);
   checkoutUses.comment = ' v4';
 

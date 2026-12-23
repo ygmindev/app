@@ -6,7 +6,7 @@ export type JobScheduleModel = {
   name: string;
 };
 
-export type JobConfigModel = {
+export type JobsConfigModel = {
   jobs: Array<JobScheduleModel>;
 
   timezone: string;
@@ -14,4 +14,4 @@ export type JobConfigModel = {
   workflowPathname: string;
 };
 
-export type _JobConfigModel = Document;
+export type _JobsConfigModel = Document;

@@ -8,7 +8,7 @@ from lib_quant.market import (
 from service_job.core.models.job import Job
 from service_job.data.models.data_job import DataJob
 
-# What each job does. When it runs is set in `packages/lib-config-js/src/job/job.ts`.
+# What each job does. When it runs is set in `packages/lib-config-js/src/jobs/jobs.ts`.
 JOBS: tuple[Job, ...] = (
     DataJob(name="treasury", service=TreasuryMarketService),
     DataJob(name="sofr", service=SofrMarketService),

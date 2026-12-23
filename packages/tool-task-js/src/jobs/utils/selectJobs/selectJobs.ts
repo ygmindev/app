@@ -2,7 +2,7 @@ import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentErr
 import {
   type SelectJobsModel,
   type SelectJobsParamsModel,
-} from '@tool/task/job/utils/selectJobs/selectJobs.models';
+} from '@tool/task/jobs/utils/selectJobs/selectJobs.models';
 
 export const selectJobs = ({ jobs, names, schedule }: SelectJobsParamsModel): SelectJobsModel => {
   const namesF = (names ?? '')

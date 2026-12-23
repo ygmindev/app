@@ -1,5 +1,5 @@
 import { withTest } from '@lib/shared/test/utils/withTest/withTest';
-import { selectJobs } from '@tool/task/job/utils/selectJobs/selectJobs';
+import { selectJobs } from '@tool/task/jobs/utils/selectJobs/selectJobs';
 
 const { displayName } = withTest({ selectJobs });
 

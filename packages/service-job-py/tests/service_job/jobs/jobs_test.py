@@ -5,7 +5,7 @@ import pytest
 from service_job.__main__ import main
 from service_job.jobs import JOBS, select_jobs
 
-JOB_CONFIG = Path(__file__).parents[4] / "lib-config-js/src/job/job.ts"
+JOB_CONFIG = Path(__file__).parents[4] / "lib-config-js/src/jobs/jobs.ts"
 
 
 # `jobSync.spec.ts` has the same check, since CI only runs the tests of the language that changed

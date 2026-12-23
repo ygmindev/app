@@ -1,4 +1,4 @@
-import { type JobScheduleModel } from '@lib/config/job/job.models';
+import { type JobScheduleModel } from '@lib/config/jobs/jobs.models';
 
 export type SelectJobsParamsModel = {
   jobs: Array<JobScheduleModel>;

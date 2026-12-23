@@ -9,7 +9,7 @@ class Job(BaseModel):
     """
     Anything that can run on a schedule: subclass it and implement `run`.
 
-    When it runs is configured in `packages/lib-config-js/src/job/job.ts`, by `name`. Jobs with
+    When it runs is configured in `packages/lib-config-js/src/jobs/jobs.ts`, by `name`. Jobs with
     `resources` (database entities) run inside a `Database` limited to those entities.
     """
 

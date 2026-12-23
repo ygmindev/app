@@ -1,10 +1,10 @@
 import { fromRoot } from '@lib/backend/file/utils/fromRoot/fromRoot';
-import { _job } from '@lib/config/job/_job';
-import { type _JobConfigModel, type JobConfigModel } from '@lib/config/job/job.models';
+import { _jobs } from '@lib/config/jobs/_jobs';
+import { type _JobsConfigModel, type JobsConfigModel } from '@lib/config/jobs/jobs.models';
 import { Config } from '@lib/config/utils/Config/Config';
 
-export const jobConfig = new Config<JobConfigModel, _JobConfigModel>({
-  config: _job,
+export const jobsConfig = new Config<JobsConfigModel, _JobsConfigModel>({
+  config: _jobs,
 
   params: () => ({
     jobs: [
