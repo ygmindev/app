@@ -1,4 +1,3 @@
-import { filterNil } from '@lib/shared/core/utils/filterNil/filterNil';
 import { ENVIRONMENT } from '@lib/shared/environment/environment.constants';
 import { appPrompt } from '@tool/task/core/utils/appPrompt/appPrompt';
 import { buildTask } from '@tool/task/core/utils/buildTask/buildTask';
@@ -14,26 +13,15 @@ export const jobRun = buildTask<JobRunParamsModel, JobRunModel>({
     environment: ENVIRONMENT.DEVELOPMENT,
   },
 
-  description:
-    'Run jobs from a Python service (--app=service_job) by --jobs=a,b or --cadence=daily. ' +
-    'Fails if any job fails.',
+  description: 'Run --jobs=a,b from a Python service (--app=service_job). Fails if any job fails.',
 
   name: JOB_RUN,
 
-  prompts: [
-    appPrompt({ patterns: [/service-job-py$/] }),
-    { isOptional: true, key: 'jobs' },
-    { isOptional: true, key: 'cadence' },
-  ],
+  prompts: [appPrompt({ patterns: [/service-job-py$/] }), { key: 'jobs' }],
 
-  // which jobs exist and what counts as a failure is up to the service's `__main__.py`
-  task: async ({ app, cadence, jobs }, context) => {
+  task: async ({ app, jobs }, context) => {
     const { isSuccess } = await runCommand({
-      args: filterNil([
-        ...['run', 'python', '-m', app],
-        jobs && `--jobs=${jobs}`,
-        cadence && `--cadence=${cadence}`,
-      ]),
+      args: ['run', 'python', '-m', app, `--jobs=${jobs}`],
       command: 'uv',
       env: { PYTHONUNBUFFERED: '1' },
       root: context?.root,
