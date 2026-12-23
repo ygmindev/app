@@ -10,5 +10,8 @@
       "default": "./src/*"
     }
   },
+  "dependencies": {
+    "yaml": "^2.9.0"
+  },
   "sideEffects": false
 }
