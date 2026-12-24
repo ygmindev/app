@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, cast, get_args, get_origin
 
 from beanie import PydanticObjectId
@@ -21,7 +21,7 @@ class _Entity(BaseModel):
 
 
 class Entity(_Entity):
-    created: datetime = Field(default_factory=datetime.now)
+    created: datetime = Field(default_factory=lambda: datetime.now(UTC))
     id: PydanticObjectId = Field(
         default_factory=PydanticObjectId,
         alias="_id",

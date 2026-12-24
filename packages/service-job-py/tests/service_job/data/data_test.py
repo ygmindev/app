@@ -40,7 +40,7 @@ def _collection(*sources: dict[str, date]) -> MarketCollection:
     ],
 )
 def test_reports_missing_keys(sources: list[dict[str, date]], missing: list[str]) -> None:
-    assert _check(_collection(*sources), max_age_days=7, today=_TODAY) == missing
+    assert _check(_collection(*sources), today=_TODAY) == missing
 
 
 @pytest.mark.parametrize(
@@ -49,7 +49,7 @@ def test_reports_missing_keys(sources: list[dict[str, date]], missing: list[str]
 )
 def test_fails_without_fresh_data(sources: list[dict[str, date]]) -> None:
     with pytest.raises(DataError):
-        _check(_collection(*sources), max_age_days=7, today=_TODAY)
+        _check(_collection(*sources), today=_TODAY)
 
 
 def test_ci_logs_only_mongo_code_and_name() -> None:

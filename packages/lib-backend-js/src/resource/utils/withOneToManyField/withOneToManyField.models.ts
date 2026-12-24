@@ -5,7 +5,7 @@ import {
 
 export type WithOneToManyFieldParamsModel<TType extends unknown> = Pick<
   WithRefFieldParamsModel<TType>,
-  'isDatabase' | 'isOptional'
+  'isCascade' | 'isDatabase' | 'isOptional'
 > &
   Required<Pick<WithRefFieldParamsModel<TType>, 'root' | 'Resource'>>;
 

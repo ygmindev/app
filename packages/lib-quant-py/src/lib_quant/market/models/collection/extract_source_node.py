@@ -6,7 +6,7 @@ from lib_quant.market.models.collection.market_collection import SourceCollectio
 from lib_quant.market.models.collection.market_collection_state import (
     MarketCollectionState,
 )
-from lib_quant.market.models.data_spec.base_data_spec import BaseDataSpec
+from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
 from lib_quant.market.models.distiller.document_distiller import DocumentDistiller
 from lib_quant.market.models.extractor.base_extractor import BaseExtractor
 from lib_quant.market.models.extractor.heuristic_extractor import HeuristicExtractor
@@ -36,7 +36,7 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
     """
 
     name: str = Field(default="extract_source")
-    spec: BaseDataSpec = Field()
+    spec: DatasetSpec = Field()
     sources: list[MarketSource] = Field(default_factory=list)
     rank: int = Field(default=1)
     transport: BaseTransport = Field(default_factory=CompositeTransport)

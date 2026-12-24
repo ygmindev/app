@@ -6,10 +6,11 @@ import { type CurveModel } from '@lib/model/quant/Curve/Curve.models';
 import { DateTime } from '@lib/shared/datetime/utils/DateTime/DateTime';
 
 @withDatabaseEntity({
+  indices: [{ keys: ['date'] }],
   name: CURVE_RESOURCE_NAME,
 })
 export class Curve extends SourcedEntityResource implements CurveModel {
-  @withDatabaseField({ isUnique: true })
+  @withDatabaseField()
   date!: DateTime;
 
   @withDatabaseField({ isOptional: true })

@@ -1,10 +1,14 @@
+import { DATABASE_TYPE } from '@lib/backend/database/database.constants';
+import { Database } from '@lib/backend/database/utils/Database/Database';
 import { initialize } from '@lib/backend/setup/utils/initialize/initialize';
+import { createTestDatabase } from '@lib/backend/test/utils/createTestDatabase/createTestDatabase';
+import { type CreateTestDatabaseModel } from '@lib/backend/test/utils/createTestDatabase/createTestDatabase.models';
 import { type TestResourceImplementationParamsModel } from '@lib/backend/test/utils/testResourceImplementation/testResourceImplementation.models';
-import { databaseConfig } from '@lib/config/database/database.base';
 import { type InputtableModel } from '@lib/model/resource/Inputtable/Inputtable.models';
 import { TESTABLE_ENTITY_RESOURCE_NAME } from '@lib/model/test/TestableEntityResource/TestableEntityResource.constants';
 import { type TestableResourceModel } from '@lib/model/test/TestableResource/TestableResource.models';
 import { NotFoundError } from '@lib/shared/core/errors/NotFoundError/NotFoundError';
+import { Container } from '@lib/shared/core/utils/Container/Container';
 import { type ResourceImplementationModel } from '@lib/shared/resource/utils/ResourceImplementation/ResourceImplementation.models';
 import { expectEqualsTestableResource } from '@lib/shared/test/utils/expectEqualsTestableResource/expectEqualsTestableResource';
 import { databaseSeed } from '@tool/task/database/tasks/databaseSeed/databaseSeed.task';
@@ -18,6 +22,13 @@ export const testResourceImplementation = <
   getImplementation,
   root: getRoot,
 }: TestResourceImplementationParamsModel<TType, TRoot>): void => {
+  let database: CreateTestDatabaseModel | undefined;
+
+  afterAll(async () => {
+    await Container.get(Database, DATABASE_TYPE.MONGO).cleanUp();
+    await database?.stop();
+  });
+
   describe('test resource implementation', () => {
     let implementation: ResourceImplementationModel<TType, TRoot>;
     let root: TRoot extends undefined ? never : string;
@@ -25,7 +36,9 @@ export const testResourceImplementation = <
     let second: Partial<TType>;
 
     beforeAll(async () => {
-      await initialize({ database: () => databaseConfig.params() });
+      database = await createTestDatabase();
+      const { params } = database;
+      await initialize({ database: params });
       await databaseSeed({ entities: [TESTABLE_ENTITY_RESOURCE_NAME] });
 
       implementation = getImplementation();

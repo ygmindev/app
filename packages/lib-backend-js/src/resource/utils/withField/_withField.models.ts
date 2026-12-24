@@ -8,6 +8,7 @@ import { type StringKeyModel } from '@lib/shared/core/core.models';
 export type _WithFieldParamsModel<TType extends unknown> = {
   expire?: number;
   isArray?: boolean;
+  isCascade?: boolean;
   isDatabase?: boolean;
   isOptional?: boolean;
   isSchema?: boolean;

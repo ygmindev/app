@@ -28,7 +28,8 @@ SERVICES: dict[str, Callable[[], BaseDataService]] = {
 class DataError(Exception): ...
 
 
-def _check(collection: MarketCollection, *, max_age_days: int, today: date) -> list[str]:
+def _check(collection: MarketCollection, *, today: date) -> list[str]:
+    max_age_days = collection.spec.max_age_days
     dated = [
         (record.record_key, record.as_of_date)
         for source in collection.sources
@@ -57,7 +58,7 @@ async def _collect(name: str) -> None:
             await service.aclose()
 
     today = datetime.now(UTC).date()
-    missing = _check(collection, max_age_days=service.max_age_days, today=today)
+    missing = _check(collection, today=today)
     if missing:
         # partial data still counts as a success, the gap is only flagged
         message = f"no current data from any source for: {', '.join(missing)}"

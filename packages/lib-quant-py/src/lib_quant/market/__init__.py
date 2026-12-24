@@ -20,7 +20,7 @@ from .models.collection import (
     SourceCollection,
 )
 from .models.data_spec import (
-    BaseDataSpec,
+    DatasetSpec,
     SofrMarketSpec,
     SwapMarketSpec,
     TenorDataSpec,
@@ -87,7 +87,7 @@ __all__ = [
     "DEFAULT_SWAP_TENORS",
     "DEFAULT_TREASURY_TENORS",
     "BaseDataService",
-    "BaseDataSpec",
+    "DatasetSpec",
     "BaseExtractor",
     "BaseTransport",
     "BrowserTransport",

@@ -7,6 +7,7 @@ import { withRefField } from '@lib/backend/resource/utils/withRefField/withRefFi
 
 export const withOneToManyField =
   <TType extends unknown>({
+    isCascade,
     isDatabase = true,
     isOptional = true,
     Resource,
@@ -15,6 +16,7 @@ export const withOneToManyField =
   (target, propertyKey) =>
     withRefField({
       isArray: true,
+      isCascade,
       isDatabase,
       isOptional,
       relation: FIELD_RELATION.ONE_TO_MANY,

@@ -12,7 +12,7 @@ from lib_quant.market.models.collection.market_collection import MarketCollectio
 from lib_quant.market.models.collection.market_collection_state import (
     MarketCollectionState,
 )
-from lib_quant.market.models.data_spec.base_data_spec import BaseDataSpec
+from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
 from lib_quant.market.models.distiller.document_distiller import DocumentDistiller
 from lib_quant.market.models.extractor.base_extractor import BaseExtractor
 from lib_quant.market.models.extractor.heuristic_extractor import HeuristicExtractor
@@ -34,7 +34,7 @@ def _default_extractors() -> list[BaseExtractor]:
 
 
 class _FinalizeCollectionNode(GraphNode[MarketCollectionState]):
-    spec: BaseDataSpec = Field()
+    spec: DatasetSpec = Field()
     database: Database | None = Field(default=None)
 
     async def run(self, params: MarketCollectionState) -> MarketCollectionState:
@@ -56,7 +56,7 @@ class DataCollectionGraph(DirectedAcyclicGraph[MarketCollectionState]):
     inside a parent `DirectedAcyclicGraph` / `ParallelNode`.
     """
 
-    spec: BaseDataSpec = Field()
+    spec: DatasetSpec = Field()
     sources: list[MarketSource] = Field(default_factory=list)
     database: Database | None = Field(default=None)
     extractor: BaseExtractor | list[BaseExtractor] = Field(default_factory=_default_extractors)

@@ -98,7 +98,7 @@ def test_same_day_discrepancy_and_tolerance() -> None:
     assert not lenient.has_discrepancies and lenient.rows[0].n_agreeing == 3
 
 
-def test_anchor_date_and_as_of_tolerance_window() -> None:
+def test_anchor_date_and_latest_as_of_wins() -> None:
     openbb, dl = MarketSourceName.OPENBB, MarketSourceName.DERIVATIVE_LOGIC
     resolved = _treasury_resolver().resolve(
         [
@@ -123,11 +123,7 @@ def test_anchor_date_and_as_of_tolerance_window() -> None:
         _obs(dl, "OVERNIGHT", "rate", 0.0391, "2026-11-20", domain=MarketDomain.SOFR),
     ]
     sofr_res = MarketResolver(spec=SofrMarketSpec(target_keys=["OVERNIGHT"])).resolve(sofr_obs)
-    assert sofr_res.records[0].primary_source == "openbb"
-    strict = MarketResolver(
-        spec=SofrMarketSpec(target_keys=["OVERNIGHT"], as_of_tolerance_days=0),
-    ).resolve(sofr_obs)
-    assert strict.records[0].primary_source == "derivative_logic"
+    assert sofr_res.records[0].primary_source == "derivative_logic"
 
 
 def test_collection_survives_failures_and_flattens_observations() -> None:

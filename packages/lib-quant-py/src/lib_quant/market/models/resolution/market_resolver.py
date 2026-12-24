@@ -3,7 +3,7 @@ from datetime import date
 from typing import Any
 
 from lib_quant.market.constants import ValidationSeverity
-from lib_quant.market.models.data_spec.base_data_spec import BaseDataSpec
+from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
 from lib_quant.market.models.market_record.market_record import (
     MarketRecord,
     mixed_as_of_dates_issue,
@@ -30,7 +30,7 @@ class MarketResolver(BaseModel):
     Works from `MarketObservation`s alone, so a saved table can be resolved again later.
     """
 
-    spec: BaseDataSpec
+    spec: DatasetSpec
     prefer_latest_as_of: bool = Field(default=True)
 
     def resolve(
@@ -84,8 +84,7 @@ class MarketResolver(BaseModel):
         reason = "best-ranked source"
         if self.prefer_latest_as_of:
             latest = max(o.as_of_date for o in group)
-            window = self.spec.as_of_tolerance_days
-            candidates = [o for o in group if (latest - o.as_of_date).days <= window]
+            candidates = [o for o in group if o.as_of_date == latest]
             reason = "best-ranked source at the latest as-of date"
         selected = min(
             candidates,
@@ -148,7 +147,7 @@ class MarketResolver(BaseModel):
         return row, issue
 
     def _same_date(self, a: MarketObservation, b: MarketObservation) -> bool:
-        return abs((a.as_of_date - b.as_of_date).days) <= self.spec.as_of_tolerance_days
+        return a.as_of_date == b.as_of_date
 
     @staticmethod
     def _distance(a: MarketObservation, b: MarketObservation) -> float:

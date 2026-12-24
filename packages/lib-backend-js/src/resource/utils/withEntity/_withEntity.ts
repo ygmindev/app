@@ -4,7 +4,7 @@ import {
 } from '@lib/backend/resource/utils/withEntity/_withEntity.models';
 import { ENTITY_SCHEMA_TYPE } from '@lib/backend/resource/utils/withEntity/withEntity.constants';
 import { type ClassModel } from '@lib/shared/core/core.models';
-import { Embeddable, Entity, Index } from '@mikro-orm/decorators/legacy';
+import { Embeddable, Entity, Index, Unique } from '@mikro-orm/decorators/legacy';
 import { InputType, ObjectType } from 'type-graphql';
 
 export const _withEntity = <TType extends unknown>({
@@ -39,10 +39,19 @@ export const _withEntity = <TType extends unknown>({
         tableName: nameF,
       })(cls);
       isEmbeddable && (BaseF = Base as TType);
-      for (const { keys, type } of indices) {
-        BaseF = Index({ properties: keys as Array<never>, type })(
-          BaseF as unknown as ClassModel,
-        ) as TType;
+      for (const { isUnique, keys, type } of indices) {
+        const properties = keys as Array<never>;
+        const decorator = isUnique
+          ? Unique({
+              options: {
+                partialFilterExpression: Object.fromEntries(
+                  keys.map((key) => [key, { $exists: true }]),
+                ),
+              },
+              properties,
+            })
+          : Index({ properties, type });
+        BaseF = decorator(BaseF as unknown as ClassModel) as TType;
       }
     }
 

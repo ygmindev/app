@@ -33,7 +33,10 @@ import { PartialArrayModel } from '@lib/shared/core/core.models';
 import { DATA_TYPE } from '@lib/shared/data/data.constants';
 
 @withDatabaseEntity({
-  indices: [{ keys: ['first', 'last', 'email', 'phone'], type: 'text' }],
+  indices: [
+    { keys: ['first', 'last', 'email', 'phone'], type: 'text' },
+    { isUnique: true, keys: ['callingCode', 'phone'] },
+  ],
   name: USER_RESOURCE_NAME,
 })
 export class User extends EntityResource implements UserModel {
@@ -52,7 +55,8 @@ export class User extends EntityResource implements UserModel {
   @withEmbeddedField({ Resource: () => LinkedUser })
   [LINKED_USER_RESOURCE_NAME]?: PartialArrayModel<LinkedUserModel>;
 
-  @withOneToManyField({ Resource: () => Message, root: 'createdBy' })
+  // Messages belong to their chat, so they outlive their author
+  @withOneToManyField({ isCascade: false, Resource: () => Message, root: 'createdBy' })
   [MESSAGE_RESOURCE_NAME]?: PartialArrayModel<MessageModel>;
 
   @withManyToManyField({ Resource: () => Card, root: USER_RESOURCE_NAME })
@@ -76,7 +80,7 @@ export class User extends EntityResource implements UserModel {
   @withRefField({ isDatabase: true, isOptional: true, Resource: () => PaymentMethod })
   paymentMethodPrimary?: RefModel<PaymentMethodModel>;
 
-  @withDatabaseField({ isOptional: true, isUnique: true })
+  @withDatabaseField({ isOptional: true })
   phone?: string;
 }
 

@@ -2,7 +2,7 @@ from lib_quant.market.constants import (
     MarketSourceName,
     PayloadFormat,
 )
-from lib_quant.market.models.data_spec.base_data_spec import BaseDataSpec
+from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
 from lib_quant.market.models.data_spec.sofr_market_spec import SofrMarketSpec
 from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.transport.fred_transport import (
@@ -46,5 +46,5 @@ class SofrMarketService(BaseDataService):
     3. Derivative Logic dashboard (scraped): overnight, 30-day average and Term SOFR
     """
 
-    spec: BaseDataSpec = Field(default_factory=SofrMarketSpec)
+    spec: DatasetSpec = Field(default_factory=SofrMarketSpec)
     sources: list[MarketSource] = Field(default_factory=_default_sofr_sources)

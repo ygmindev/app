@@ -273,7 +273,7 @@ def test_loader_resolve_and_max_age() -> None:
         assert recent.missing_keys == ["5Y"] and recent.has_discrepancies
 
         wide = await MarketDataLoader(
-            spec=TreasuryMarketSpec(), database=database, max_age_days=30
+            spec=TreasuryMarketSpec(max_age_days=30), database=database
         ).resolve(["2Y", "5Y"])
         assert [r.record_key for r in wide.records] == ["2Y", "5Y"]
 

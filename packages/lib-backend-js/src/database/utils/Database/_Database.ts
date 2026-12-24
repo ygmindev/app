@@ -25,6 +25,7 @@ import { isEmpty } from '@lib/shared/core/utils/isEmpty/isEmpty';
 import { ObjectId } from '@lib/shared/data/utils/ObjectId/ObjectId';
 import { type RESOURCE_METHOD_TYPE } from '@lib/shared/resource/resource.models';
 import {
+  type EntityMetadata,
   type EntityName,
   type FilterQuery,
   type FindOptions,
@@ -67,6 +68,34 @@ const ensureObjectId = (id: string | ObjectId): string => {
       ? new ObjectId(id)
       : id
     : new ObjectId()) as unknown as string;
+};
+
+const removeWithChildren = async (
+  em: EntityManager,
+  meta: EntityMetadata,
+  ids: Array<ObjectId>,
+  visited: Set<string> = new Set(),
+): Promise<void> => {
+  const idsF = ids.filter((id) => !visited.has(`${meta.className}.${id.toString()}`));
+  if (!idsF.length) return;
+  idsF.forEach((id) => visited.add(`${meta.className}.${id.toString()}`));
+
+  for (const { kind, mappedBy, orphanRemoval, targetMeta } of meta.relations) {
+    if (kind === ReferenceKind.ONE_TO_MANY && orphanRemoval && targetMeta) {
+      const [field] = targetMeta.properties[mappedBy as string].fieldNames;
+      const children = await em
+        .getCollection<Document>(targetMeta.class)
+        .find({ [field]: { $in: idsF } }, { projection: { _id: 1 } })
+        .toArray();
+      await removeWithChildren(
+        em,
+        targetMeta,
+        children.map((v) => v._id as ObjectId),
+        visited,
+      );
+    }
+  }
+  await em.getCollection<Document>(meta.class).deleteMany({ _id: { $in: idsF } });
 };
 
 export class _Database extends Bootstrappable implements _DatabaseModel {
@@ -232,20 +261,21 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
 
       name,
 
-      remove: async ({ filter, id, options } = {}) => {
+      remove: async ({ filter, id } = {}) => {
+        const filters = mongoFilter<TType>({ filter, id });
+        // An empty filter matches everything, use `clear` to remove a whole collection
+        if (isEmpty(filters)) throw new InvalidArgumentError('remove needs an id or a filter');
         const em = this.getEntityManager();
-        if (id) {
-          const ref = em.getReference(entityName, id as unknown as Primary<NonNullable<TType>>);
-          const result = em.remove(ref);
-          options?.isFlush !== false && (await result.flush());
-        } else {
-          const filterF = mongoFilter<TType>({ filter, id }).reduce(
-            (result, v) => ({ ...result, [v.field]: { [v.condition]: v.value } }),
-            {} as FilterQuery<NoInfer<NonNullable<TType>>>,
-          );
-          await em.getRepository(entityName).nativeDelete(filterF);
-          options?.isFlush !== false && (await implementation.flush());
-        }
+        const filterF = filters.reduce(
+          (result, v) => ({ ...result, [v.field]: { [v.condition]: v.value } }),
+          {} as FilterQuery<NoInfer<NonNullable<TType>>>,
+        );
+        const items = await em.find(entityName, filterF);
+        await removeWithChildren(
+          em,
+          em.getMetadata().get(entityName) as EntityMetadata,
+          items.map((v) => new ObjectId(toString((v as unknown as EntityResourceModel)._id))),
+        );
         return { result: true };
       },
 
@@ -257,12 +287,19 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
       update: async ({ id, options, update } = {}) => {
         const updateF = cleanObject(update);
         const collection = getCollection();
-        const result = await collection.findOneAndUpdate(
-          { _id: new ObjectId(id) } as Filter<TType & Document>,
-          { $set: updateF as MatchKeysAndValues<TType & Document> },
-          { returnDocument: 'after', upsert: options?.isUpsert },
-        );
-        return { result } as ResourceOutputModel<RESOURCE_METHOD_TYPE.UPDATE, TType>;
+        try {
+          const result = await collection.findOneAndUpdate(
+            { _id: new ObjectId(id) } as Filter<TType & Document>,
+            { $set: updateF as MatchKeysAndValues<TType & Document> },
+            { returnDocument: 'after', upsert: options?.isUpsert },
+          );
+          return { result } as ResourceOutputModel<RESOURCE_METHOD_TYPE.UPDATE, TType>;
+        } catch (e) {
+          if (((e as MongoError).code as unknown as number) === 11000) {
+            throw new DuplicateError(toString(name));
+          }
+          throw e;
+        }
       },
       updateMany: async ({ filter, id, options, update } = {}) => {
         const filterF = mongoFilter<TType>({ filter, id }).reduce(

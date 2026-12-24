@@ -1,5 +1,5 @@
 from lib_quant.market.constants import ExtractionTier
-from lib_quant.market.models.data_spec.base_data_spec import BaseDataSpec
+from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
 from lib_quant.market.models.market_record.market_record import MarketRecord
 from lib_quant.market.models.provenance.provenance import ValidationIssue
 from lib_quant.market.models.semantic_block.semantic_block import DistilledDocument
@@ -17,7 +17,7 @@ class BaseExtractor(BaseModel):
     async def extract(
         self,
         doc: DistilledDocument,
-        spec: BaseDataSpec,
+        spec: DatasetSpec,
         *,
         source_name: str,
     ) -> ExtractionResult:

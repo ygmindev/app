@@ -14,6 +14,7 @@ import {
   OneToOne,
   PrimaryKey,
   Property,
+  Unique,
 } from '@mikro-orm/decorators/legacy';
 import { ArrayType, type EntityClass, ObjectId, type PropertyOptions } from '@mikro-orm/mongodb';
 import { GraphQLJSONObject } from 'graphql-type-json';
@@ -24,6 +25,7 @@ export const _withField =
     defaultValue,
     expire,
     isArray,
+    isCascade = true,
     isDatabase = false,
     isOptional,
     isSchema = true,
@@ -87,12 +89,17 @@ export const _withField =
 
     // Database
     if (isDatabase) {
-      if (expire || isUnique) {
-        (
-          Index({
-            options: expire ? { expireAfterSeconds: expire } : {},
-          }) as unknown as PropertyDecorator
-        )(target, propertyKey);
+      if (expire) {
+        (Index({ options: { expireAfterSeconds: expire } }) as unknown as PropertyDecorator)(
+          target,
+          propertyKey,
+        );
+      }
+      if (isUnique) {
+        (Unique({ options: isOptional ? { sparse: true } : {} }) as unknown as PropertyDecorator)(
+          target,
+          propertyKey,
+        );
       }
       const key = String(propertyKey);
       const options: PropertyOptions<object> = { nullable: isOptional, onCreate: defaultValue };
@@ -118,82 +125,17 @@ export const _withField =
                 owner: !root,
               }) as (t: object, k: string) => void
             )(target, key);
-            // if (!Object.prototype.hasOwnProperty.call(target, propertyKey)) {
-            //   const cacheKey = Symbol(propertyKey);
-
-            //   Object.defineProperty(target, propertyKey, {
-            //     configurable: true,
-            //     enumerable: true,
-            //     get() {
-            //       // 1. Check if the ORM has already set a value on this instance
-            //       // This is the key: if the ORM populated the field, use that.
-            //       if (this[cacheKey]) return this[cacheKey];
-
-            //       // 2. Otherwise, return an empty, initialized collection
-            //       // We set isInitialized: true so toJSON() doesn't hide it
-            //       const collection = new Collection(this);
-            //       collection.populated(true);
-
-            //       this[cacheKey] = collection;
-            //       return collection;
-            //     },
-            //     set(value) {
-            //       // 3. Handle incoming values (either from ORM or user)
-            //       if (value instanceof Collection) {
-            //         this[cacheKey] = value;
-            //       } else {
-            //         const collection = new Collection(this, value, Array.isArray(value));
-            //         // If we are setting a value, mark it as populated so toJSON() sees it
-            //         collection.populated(true);
-            //         this[cacheKey] = collection;
-            //       }
-            //     },
-            //   });
-            // }
             break;
           }
           case FIELD_RELATION.ONE_TO_MANY: {
             OneToMany({
               ...options,
-              cascade: [Cascade.ALL],
+              cascade: isCascade ? [Cascade.ALL] : [Cascade.PERSIST, Cascade.MERGE],
               entity,
               mappedBy: root as never,
               nullable: true,
-              orphanRemoval: true,
-              // ref: true,
+              orphanRemoval: isCascade,
             })(target, key);
-            // if (!Object.prototype.hasOwnProperty.call(target, propertyKey)) {
-            //   const cacheKey = Symbol(propertyKey);
-
-            //   Object.defineProperty(target, propertyKey, {
-            //     configurable: true,
-            //     enumerable: true,
-            //     get() {
-            //       // 1. Check if the ORM has already set a value on this instance
-            //       // This is the key: if the ORM populated the field, use that.
-            //       if (this[cacheKey]) return this[cacheKey];
-
-            //       // 2. Otherwise, return an empty, initialized collection
-            //       // We set isInitialized: true so toJSON() doesn't hide it
-            //       const collection = new Collection(this);
-            //       collection.populated(true);
-
-            //       this[cacheKey] = collection;
-            //       return collection;
-            //     },
-            //     set(value) {
-            //       // 3. Handle incoming values (either from ORM or user)
-            //       if (value instanceof Collection) {
-            //         this[cacheKey] = value;
-            //       } else {
-            //         const collection = new Collection(this, value, Array.isArray(value));
-            //         // If we are setting a value, mark it as populated so toJSON() sees it
-            //         collection.populated(true);
-            //         this[cacheKey] = collection;
-            //       }
-            //     },
-            //   });
-            // }
             break;
           }
           case FIELD_RELATION.MANY_TO_ONE: {

@@ -7,7 +7,7 @@ from lib_ai.data.table_data import TableData
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.models.collection.data_collection_graph import DataCollectionGraph
 from lib_quant.market.models.collection.market_collection import MarketCollection
-from lib_quant.market.models.data_spec.base_data_spec import BaseDataSpec
+from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
 from lib_quant.market.models.extractor.base_extractor import BaseExtractor
 from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.resolution.resolved_market import ResolvedMarket
@@ -20,12 +20,11 @@ from lib_shared.database.utils.database.database import Database
 
 
 class BaseDataService(Closeable, BaseModel):
-    spec: BaseDataSpec
+    spec: DatasetSpec
     sources: list[MarketSource] = Field(default_factory=list)
     database: Database | None = Field(default_factory=Database.current)
     extractor: BaseExtractor | list[BaseExtractor] | None = Field(default=None)
     transport: BaseTransport | None = Field(default=None)
-    max_age_days: int = Field(default=7)
 
     _collector: DataCollectionGraph | None = PrivateField(default=None)
 
@@ -56,7 +55,6 @@ class BaseDataService(Closeable, BaseModel):
         kwargs: dict[str, Any] = {
             "spec": self.spec,
             "database": self.database,
-            "max_age_days": self.max_age_days,
         }
         if configured:
             kwargs["sources"] = configured

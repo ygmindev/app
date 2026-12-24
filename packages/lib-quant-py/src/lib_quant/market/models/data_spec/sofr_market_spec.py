@@ -5,7 +5,7 @@ from lib_quant.market.constants import (
     MarketDomain,
     SofrRateType,
 )
-from lib_quant.market.models.data_spec.base_data_spec import BaseDataSpec
+from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
 from lib_quant.market.models.field_definition import (
     FieldDefinition,
     KeyField,
@@ -29,7 +29,7 @@ _DEFAULT_SOFR_FIELDS: tuple[FieldDefinition, ...] = (
 )
 
 
-class SofrMarketSpec(BaseDataSpec):
+class SofrMarketSpec(DatasetSpec):
     """
     Domain specification & deterministic validator for SOFR rates, compounded averages
     and Term SOFR benchmarks.
@@ -40,7 +40,6 @@ class SofrMarketSpec(BaseDataSpec):
     fields: tuple[FieldDefinition, ...] = Field(default=_DEFAULT_SOFR_FIELDS)
     target_keys: list[str] = Field(default_factory=lambda: list(DEFAULT_SOFR_KEYS))
     discrepancy_tolerance: float = Field(default=0.0002)
-    as_of_tolerance_days: int = Field(default=1)
 
     @property
     def signal_keywords(self) -> tuple[str, ...]:

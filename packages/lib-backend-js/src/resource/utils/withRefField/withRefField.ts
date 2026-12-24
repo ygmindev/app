@@ -7,6 +7,7 @@ import {
 export const withRefField =
   <TType extends unknown>({
     isArray = false,
+    isCascade,
     isDatabase = false,
     isOptional = true,
     relation,
@@ -16,6 +17,7 @@ export const withRefField =
   (target, propertyKey) =>
     withField({
       isArray,
+      isCascade,
       isDatabase,
       isOptional,
       relation,

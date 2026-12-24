@@ -2,6 +2,7 @@ import re
 from datetime import date
 from typing import Any
 
+from lib_quant.datetime.constants import Frequency
 from lib_quant.market.constants import ValidationSeverity
 from lib_quant.market.models.field_definition import (
     AS_OF_DATE_FIELD,
@@ -19,14 +20,29 @@ from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 
 
-class BaseDataSpec(BaseModel):
+class DatasetSpec(BaseModel):
+    """
+    Everything about one dataset: what it is (fields, keys, index, how often it updates
+    and how old its latest value may be), then how it's collected (extraction hints,
+    parsing, validation and source-comparison tolerances).
+
+    `Frequency.DAILY` means every business day.
+    """
+
     domain: str
     description: str = Field(default="")
     fields: tuple[FieldDefinition, ...] = Field(default=())
     target_keys: list[str] = Field(default_factory=list)
+    frequency: Frequency = Field(default=Frequency.DAILY)
+    max_age_days: int = Field(default=7)
+
     discrepancy_tolerance: float = Field(default=0.0025)
-    as_of_tolerance_days: int = Field(default=0)
     excluded_keywords: tuple[str, ...] = Field(default=())
+
+    @property
+    def index(self) -> tuple[str, ...]:
+        """Fields that identify one record: its date and its key."""
+        return (AS_OF_DATE_FIELD.name, self.key_field)
 
     @property
     def all_fields(self) -> tuple[FieldDefinition, ...]:

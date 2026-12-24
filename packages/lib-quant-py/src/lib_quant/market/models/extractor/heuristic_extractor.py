@@ -2,7 +2,7 @@ import re
 from typing import Any
 
 from lib_quant.market.constants import ExtractionTier, SemanticBlockType
-from lib_quant.market.models.data_spec.base_data_spec import BaseDataSpec
+from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
 from lib_quant.market.models.extractor.base_extractor import (
     BaseExtractor,
     ExtractionResult,
@@ -35,14 +35,14 @@ class HeuristicExtractor(BaseExtractor):
     Universal zero-configuration semantic extractor.
 
     Automatically maps HTML tables, JSON/XML feeds, embedded `<script>` JSON state,
-    wide-format curve rows, and single-quote KV blocks onto any `BaseDataSpec`
+    wide-format curve rows, and single-quote KV blocks onto any `DatasetSpec`
     using normalized synonym scoring + deterministic domain validation.
     """
 
     async def extract(
         self,
         doc: DistilledDocument,
-        spec: BaseDataSpec,
+        spec: DatasetSpec,
         *,
         source_name: str,
     ) -> ExtractionResult:
@@ -170,7 +170,7 @@ class HeuristicExtractor(BaseExtractor):
         self,
         doc: DistilledDocument,
         blk: SemanticBlock,
-        spec: BaseDataSpec,
+        spec: DatasetSpec,
         source_name: str,
         ctx_date: Any,
     ) -> list[MarketRecord]:
@@ -221,7 +221,7 @@ class HeuristicExtractor(BaseExtractor):
         self,
         doc: DistilledDocument,
         blk: SemanticBlock,
-        spec: BaseDataSpec,
+        spec: DatasetSpec,
         source_name: str,
         ctx_date: Any,
     ) -> list[MarketRecord]:
@@ -294,7 +294,7 @@ class HeuristicExtractor(BaseExtractor):
         self,
         doc: DistilledDocument,
         blk: SemanticBlock,
-        spec: BaseDataSpec,
+        spec: DatasetSpec,
         source_name: str,
         ctx_date: Any,
     ) -> list[MarketRecord]:

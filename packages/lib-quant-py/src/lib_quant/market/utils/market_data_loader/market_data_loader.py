@@ -9,7 +9,7 @@ from lib_model.market.market_data_point.market_data_point import (
 )
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.constants import MarketSourceName
-from lib_quant.market.models.data_spec.base_data_spec import BaseDataSpec
+from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
 from lib_quant.market.models.observation.market_observation import MarketObservation
 from lib_quant.market.models.resolution.market_resolver import MarketResolver
 from lib_quant.market.models.resolution.resolved_market import (
@@ -30,21 +30,20 @@ class MarketDataLoader(BaseModel):
     keys (`"5Y"`) or `Period`s; `None` uses `spec.target_keys`.
 
     - `at`: one row per key (`record_key`, `as_of_date`, `source`, `<field>`, ...);
-      with `as_of_date=None`, each key uses its latest value within `max_age_days`
+      with `as_of_date=None`, each key uses its latest value within `spec.max_age_days`
     - `history`: wide time series, one row per date with `<field>_<key>` columns
     - `resolve`: the full `ResolvedMarket` for one date, with records and issues
     """
 
-    spec: BaseDataSpec
+    spec: DatasetSpec
     database: Database
     sources: list[str] = Field(
         default_factory=lambda: [source.value for source in MarketSourceName]
     )
-    max_age_days: int = Field(default=7)
 
     async def _resolve_points(
         self,
-        spec: BaseDataSpec,
+        spec: DatasetSpec,
         sources: list[str],
         *,
         as_of_date: date | None = None,
@@ -59,7 +58,7 @@ class MarketDataLoader(BaseModel):
             )
             if not newest.result:
                 return MarketResolver(spec=spec).resolve([])
-            oldest_kept = newest.result[0].as_of_date - timedelta(days=self.max_age_days)
+            oldest_kept = newest.result[0].as_of_date - timedelta(days=spec.max_age_days)
             query["as_of_date"] = {"$gte": oldest_kept}
         points = (await self.database.find(query, MarketDataPoint)).result
         return MarketResolver(spec=spec).resolve(self._observations(points, sources))
@@ -120,14 +119,14 @@ class MarketDataLoader(BaseModel):
         points = (await self.database.find(query, MarketDataPoint)).result
         return self._table(spec, resolved_fields, resolved_sources, points)
 
-    def _scoped_spec(self, keys: Sequence[str | Period] | None) -> BaseDataSpec:
+    def _scoped_spec(self, keys: Sequence[str | Period] | None) -> DatasetSpec:
         if keys is None:
             return self.spec
         labels = [key.label if isinstance(key, Period) else key for key in keys]
         return self.spec.clone(target_keys=labels)
 
     @staticmethod
-    def _fields(spec: BaseDataSpec, fields: Sequence[str] | None) -> list[str] | None:
+    def _fields(spec: DatasetSpec, fields: Sequence[str] | None) -> list[str] | None:
         if fields is None:
             return None
         stored = list(spec.stored_fields)
@@ -138,7 +137,7 @@ class MarketDataLoader(BaseModel):
 
     @staticmethod
     def _query(
-        spec: BaseDataSpec,
+        spec: DatasetSpec,
         sources: list[str],
         fields: list[str] | None = None,
     ) -> dict[str, Any]:
@@ -154,7 +153,7 @@ class MarketDataLoader(BaseModel):
 
     @staticmethod
     def _snapshot(
-        spec: BaseDataSpec,
+        spec: DatasetSpec,
         fields: list[str] | None,
         rows: list[ResolvedObservation],
     ) -> TableData:
@@ -199,7 +198,7 @@ class MarketDataLoader(BaseModel):
 
     @staticmethod
     def _table(
-        spec: BaseDataSpec,
+        spec: DatasetSpec,
         fields: list[str] | None,
         sources: list[str],
         points: list[MarketDataPoint],
