@@ -20,16 +20,6 @@ from lib_shared.database.utils.database.database import Database
 
 
 class BaseDataService(Closeable, BaseModel):
-    """
-    Domain facade over `DataCollectionGraph` (extraction DAG) and `MarketDataLoader` (queries).
-
-    - `service.collector` lazily builds the `DataCollectionGraph` (`DirectedAcyclicGraph` /
-      `GraphNode`), so read-only queries (`at`, `history`, `resolve`) never instantiate
-      extractors, transports, or LangGraph state machines, while multi-service workflows
-      compose directly via `ParallelNode(nodes=[s.collector for s in services])`.
-    - `service.loader` returns the `MarketDataLoader` bound to `spec` and `sources`.
-    """
-
     spec: BaseDataSpec
     sources: list[MarketSource] = Field(default_factory=list)
     database: Database | None = Field(default_factory=Database.current)

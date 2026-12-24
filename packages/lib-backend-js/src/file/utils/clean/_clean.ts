@@ -17,11 +17,12 @@ export const _clean = async ({
   const pwd = fromWorking();
   root && process.chdir(root);
   await rimraf(
-    patterns ??
-      CLEAN_PATTERNS.map((pattern) => [resolve(root, pattern), join(root, '**/*', pattern)]).flat(),
+    (patterns ?? CLEAN_PATTERNS)
+      .map((pattern) => [resolve(root, pattern), join(root, '**/*', pattern)])
+      .flat(),
     {
       filter: excludes ? (path) => some(excludes, (exc) => !path.includes(exc)) : undefined,
-      glob: true,
+      glob: { ignore: ['**/.git/**', '**/.venv/**', '**/node_modules/**'] },
       preserveRoot: false,
     },
   );

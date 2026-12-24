@@ -20,14 +20,6 @@ from lib_shared.core.utils.field.field import Field
 
 
 class BaseDataSpec(BaseModel):
-    """
-    Domain contract for one data family (e.g., US Treasurys, SOFR, Swaps, or a filing type).
-
-    Declare `fields` (`KeyField`, `RateField`, `PriceField`, `DateField`, `TextField`)
-    and `normalize_key()`; `BaseDataSpec` derives extraction schemas, generic field
-    parsing, bounds checks, mergeability, and completeness checks automatically.
-    """
-
     domain: str
     description: str = Field(default="")
     fields: tuple[FieldDefinition, ...] = Field(default=())
