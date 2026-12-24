@@ -25,9 +25,6 @@ export class JobRun extends EntityResource implements JobRunModel {
   @withDatabaseField()
   name!: string;
 
-  @withDatabaseField({ isOptional: true })
-  run_url?: string;
-
   @withDatabaseField({ type: DATA_TYPE.DATE })
   started_at!: Date;
 

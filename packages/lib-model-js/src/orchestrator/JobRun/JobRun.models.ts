@@ -10,8 +10,6 @@ export type JobRunModel = EntityResourceModel & {
 
   name: string;
 
-  run_url?: string;
-
   started_at: Date;
 
   status: JOB_RUN_STATUS;

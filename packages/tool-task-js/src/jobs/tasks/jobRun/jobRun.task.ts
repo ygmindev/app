@@ -16,7 +16,6 @@ import { buildTask } from '@tool/task/core/utils/buildTask/buildTask';
 import { runCommand } from '@tool/task/core/utils/runCommand/runCommand';
 import { JOB_RUN } from '@tool/task/jobs/tasks/jobRun/jobRun.constants';
 import {
-  type GetRunMetaModel,
   type JobRunModel,
   type JobRunParamsModel,
   type RunTrackedParamsModel,
@@ -50,16 +49,8 @@ export const selectJobs = ({ jobs, names, schedule }: SelectJobsParamsModel): Se
 };
 
 /** Where a run came from, read from the GitHub Actions environment. */
-export const getRunMeta = (env: Record<string, string | undefined>): GetRunMetaModel => {
-  const { GITHUB_EVENT_NAME, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_SERVER_URL } = env;
-  return {
-    runUrl:
-      GITHUB_SERVER_URL && GITHUB_REPOSITORY && GITHUB_RUN_ID
-        ? `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}`
-        : undefined,
-    trigger: TRIGGERS[GITHUB_EVENT_NAME ?? ''] ?? 'local',
-  };
-};
+export const getTrigger = (env: Record<string, string | undefined>): string =>
+  TRIGGERS[env.GITHUB_EVENT_NAME ?? ''] ?? 'local';
 
 /** Tracking must never stop or fail a job, so errors are only logged. */
 const attempt = async <TType>(
@@ -76,7 +67,6 @@ const attempt = async <TType>(
 
 const MAX_DETAIL_LENGTH = 500;
 
-/** The last non-empty line of a command's output, which for a failure is usually the reason. */
 export const getDetail = (output: string): string | undefined =>
   output
     .split('\n')
@@ -85,17 +75,13 @@ export const getDetail = (output: string): string | undefined =>
     .at(-1)
     ?.slice(0, MAX_DETAIL_LENGTH);
 
-/**
- * Runs one command and records it as a `JobRun`. Exit code 0 is ok, anything else is failed.
- * The command's output is not stored, so it can't leak into the database.
- */
 const runTracked = async ({
   command,
   name,
   repository,
   root,
 }: RunTrackedParamsModel): Promise<boolean> => {
-  const { runUrl, trigger } = getRunMeta(process.env as Record<string, string | undefined>);
+  const trigger = getTrigger(process.env as Record<string, string | undefined>);
   const startedAt = new Date();
 
   const record =
@@ -104,7 +90,6 @@ const runTracked = async ({
       repository.create({
         form: {
           name,
-          run_url: runUrl,
           started_at: startedAt,
           status: JOB_RUN_STATUS.RUNNING,
           trigger,
@@ -155,7 +140,6 @@ export const jobRun = buildTask<JobRunParamsModel, JobRunModel>({
   task: async ({ jobs: names, schedule }) => {
     const selected = selectJobs({ jobs: jobsConfig.params().jobs, names, schedule });
 
-    // one connection for the whole run; if it can't be opened, the jobs still run untracked
     const database = await attempt('connect', async () => {
       const value = new Database({ ...databaseConfig.params(), entities: [JobRun] });
       await value.initialize();

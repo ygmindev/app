@@ -24,12 +24,6 @@ export type SelectJobsParamsModel = {
 
 export type SelectJobsModel = Array<JobScheduleModel>;
 
-export type GetRunMetaModel = {
-  runUrl?: string;
-
-  trigger: string;
-};
-
 export type RunTrackedParamsModel = {
   command: string;
 

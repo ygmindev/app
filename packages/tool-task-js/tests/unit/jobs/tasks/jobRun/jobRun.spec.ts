@@ -1,5 +1,5 @@
 import { withTest } from '@lib/shared/test/utils/withTest/withTest';
-import { getDetail, getRunMeta, selectJobs } from '@tool/task/jobs/tasks/jobRun/jobRun.task';
+import { getDetail, getTrigger, selectJobs } from '@tool/task/jobs/tasks/jobRun/jobRun.task';
 
 const { displayName } = withTest({ selectJobs });
 
@@ -62,22 +62,12 @@ describe(detailName, () => {
   });
 });
 
-const { displayName: runMetaName } = withTest({ getRunMeta });
+const { displayName: triggerName } = withTest({ getTrigger });
 
-describe(runMetaName, () => {
-  test('links scheduled runs to their GitHub run', () => {
-    expect(
-      getRunMeta({
-        GITHUB_EVENT_NAME: 'schedule',
-        GITHUB_REPOSITORY: 'o/r',
-        GITHUB_RUN_ID: '42',
-        GITHUB_SERVER_URL: 'https://github.com',
-      }),
-    ).toStrictEqual({ runUrl: 'https://github.com/o/r/actions/runs/42', trigger: 'schedule' });
-  });
-
-  test('marks manual runs, and anything else as local', () => {
-    expect(getRunMeta({ GITHUB_EVENT_NAME: 'workflow_dispatch' })).toEqual({ trigger: 'manual' });
-    expect(getRunMeta({})).toEqual({ trigger: 'local' });
+describe(triggerName, () => {
+  test('marks scheduled and manual runs, and anything else as local', () => {
+    expect(getTrigger({ GITHUB_EVENT_NAME: 'schedule' })).toBe('schedule');
+    expect(getTrigger({ GITHUB_EVENT_NAME: 'workflow_dispatch' })).toBe('manual');
+    expect(getTrigger({})).toBe('local');
   });
 });
