@@ -11,7 +11,7 @@ import { useStore } from '@lib/frontend/state/hooks/useStore/useStore';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
 import { THEME_SIZE } from '@lib/frontend/style/style.constants';
 import { useCurrentUser } from '@lib/frontend/user/hooks/useCurrentUser/useCurrentUser';
-import { MESSAGE_ROLE } from '@lib/model/ai/LlmPayload/LlmPayload.constants';
+import { MESSAGE_ROLE } from '@lib/model/chat/Message/Message.constants';
 import { type MessageModel } from '@lib/model/chat/Message/Message.models';
 import { isEqual } from '@lib/shared/core/utils/isEqual/isEqual';
 import { cloneElement, useEffect, useRef, useState, type ReactElement } from 'react';

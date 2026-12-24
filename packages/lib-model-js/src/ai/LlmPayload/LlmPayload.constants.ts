@@ -4,10 +4,3 @@ export enum LLM_PAYLOAD_TYPE {
   START = 'start',
   UPDATE = 'update',
 }
-
-export enum MESSAGE_ROLE {
-  ASSISTANT = 'assistant',
-  SYSTEM = 'system',
-  TOOL = 'tool',
-  USER = 'user',
-}

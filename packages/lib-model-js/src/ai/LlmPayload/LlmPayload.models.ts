@@ -1,7 +1,5 @@
-import {
-  type LLM_PAYLOAD_TYPE,
-  type MESSAGE_ROLE,
-} from '@lib/model/ai/LlmPayload/LlmPayload.constants';
+import { type LLM_PAYLOAD_TYPE } from '@lib/model/ai/LlmPayload/LlmPayload.constants';
+import { type MESSAGE_ROLE } from '@lib/model/chat/Message/Message.constants';
 import { type DateTime } from '@lib/shared/datetime/utils/DateTime/DateTime';
 
 export type LlmPayloadModel = {
