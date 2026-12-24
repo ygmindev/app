@@ -1,4 +1,6 @@
+import { type RepositoryModel } from '@lib/backend/database/utils/Database/Database.models';
 import { type JobScheduleModel } from '@lib/config/jobs/jobs.models';
+import { type JobRunModel as JobRunEntityModel } from '@lib/model/orchestrator/JobRun/JobRun.models';
 
 export type JobRunParamsModel = {
   /** comma-separated job names, takes precedence over `schedule` */
@@ -21,3 +23,20 @@ export type SelectJobsParamsModel = {
 };
 
 export type SelectJobsModel = Array<JobScheduleModel>;
+
+export type GetRunMetaModel = {
+  runUrl?: string;
+
+  trigger: string;
+};
+
+export type RunTrackedParamsModel = {
+  command: string;
+
+  name: string;
+
+  /** undefined when the database could not be opened */
+  repository?: RepositoryModel<JobRunEntityModel>;
+
+  root: string;
+};

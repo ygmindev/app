@@ -1,5 +1,5 @@
 import { withTest } from '@lib/shared/test/utils/withTest/withTest';
-import { selectJobs } from '@tool/task/jobs/tasks/jobRun/jobRun.task';
+import { getDetail, getRunMeta, selectJobs } from '@tool/task/jobs/tasks/jobRun/jobRun.task';
 
 const { displayName } = withTest({ selectJobs });
 
@@ -44,5 +44,40 @@ describe(displayName, () => {
   test('rejects an unmatched schedule or empty registry', () => {
     expect(() => selectJobs({ jobs, schedule: '0 0 * * *' })).toThrow('no job is scheduled');
     expect(() => selectJobs({ jobs: [], names: '', schedule: '' })).toThrow('no jobs registered');
+  });
+});
+
+const { displayName: detailName } = withTest({ getDetail });
+
+describe(detailName, () => {
+  test('uses the last non-empty line of the output', () => {
+    expect(getDetail('step 1\nerror: boom\n\n  job treasury failed: timeout  \n\n')).toBe(
+      'job treasury failed: timeout',
+    );
+  });
+
+  test('is undefined when there is no output, and capped in length', () => {
+    expect(getDetail('\n  \n')).toBeUndefined();
+    expect(getDetail('x'.repeat(900))).toHaveLength(500);
+  });
+});
+
+const { displayName: runMetaName } = withTest({ getRunMeta });
+
+describe(runMetaName, () => {
+  test('links scheduled runs to their GitHub run', () => {
+    expect(
+      getRunMeta({
+        GITHUB_EVENT_NAME: 'schedule',
+        GITHUB_REPOSITORY: 'o/r',
+        GITHUB_RUN_ID: '42',
+        GITHUB_SERVER_URL: 'https://github.com',
+      }),
+    ).toStrictEqual({ runUrl: 'https://github.com/o/r/actions/runs/42', trigger: 'schedule' });
+  });
+
+  test('marks manual runs, and anything else as local', () => {
+    expect(getRunMeta({ GITHUB_EVENT_NAME: 'workflow_dispatch' })).toEqual({ trigger: 'manual' });
+    expect(getRunMeta({})).toEqual({ trigger: 'local' });
   });
 });
