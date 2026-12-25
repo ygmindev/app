@@ -7,7 +7,7 @@ from lib_ai.data.table_data import TableData
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.models.collection.data_collection_graph import DataCollectionGraph
 from lib_quant.market.models.collection.market_collection import MarketCollection
-from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
+from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.extractor.base_extractor import BaseExtractor
 from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.resolution.resolved_market import ResolvedMarket
@@ -20,7 +20,7 @@ from lib_shared.database.utils.database.database import Database
 
 
 class BaseDataService(Closeable, BaseModel):
-    spec: DatasetSpec
+    spec: Dataset
     sources: list[MarketSource] = Field(default_factory=list)
     database: Database | None = Field(default_factory=Database.current)
     extractor: BaseExtractor | list[BaseExtractor] | None = Field(default=None)

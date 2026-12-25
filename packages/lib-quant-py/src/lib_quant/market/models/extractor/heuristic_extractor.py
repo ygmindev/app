@@ -1,8 +1,9 @@
 import re
 from typing import Any
 
+from lib_quant.datetime.utils.date_parser.date_parser import DateParser
 from lib_quant.market.constants import ExtractionTier, SemanticBlockType
-from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
+from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.extractor.base_extractor import (
     BaseExtractor,
     ExtractionResult,
@@ -12,7 +13,6 @@ from lib_quant.market.models.semantic_block.semantic_block import (
     DistilledDocument,
     SemanticBlock,
 )
-from lib_quant.market.utils.financial_parser.financial_parser import FinancialParser
 
 _DATE_SUFFIX_RE = re.compile(
     r"(?:as\s+of.*$|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}/\d{1,2}/\d{2,4})",
@@ -35,14 +35,14 @@ class HeuristicExtractor(BaseExtractor):
     Universal zero-configuration semantic extractor.
 
     Automatically maps HTML tables, JSON/XML feeds, embedded `<script>` JSON state,
-    wide-format curve rows, and single-quote KV blocks onto any `DatasetSpec`
+    wide-format curve rows, and single-quote KV blocks onto any `Dataset`
     using normalized synonym scoring + deterministic domain validation.
     """
 
     async def extract(
         self,
         doc: DistilledDocument,
-        spec: DatasetSpec,
+        spec: Dataset,
         *,
         source_name: str,
     ) -> ExtractionResult:
@@ -170,7 +170,7 @@ class HeuristicExtractor(BaseExtractor):
         self,
         doc: DistilledDocument,
         blk: SemanticBlock,
-        spec: DatasetSpec,
+        spec: Dataset,
         source_name: str,
         ctx_date: Any,
     ) -> list[MarketRecord]:
@@ -190,7 +190,7 @@ class HeuristicExtractor(BaseExtractor):
                 col_by_hdr[hdr0] = 0
 
         if spec.primary_field not in field_map:
-            latest = FinancialParser.latest_dated_column(blk.headers)
+            latest = DateParser.latest_dated_column(blk.headers)
             if latest is not None:
                 field_map[spec.primary_field] = blk.headers[latest[0]]
                 col_by_hdr[blk.headers[latest[0]]] = latest[0]
@@ -221,7 +221,7 @@ class HeuristicExtractor(BaseExtractor):
         self,
         doc: DistilledDocument,
         blk: SemanticBlock,
-        spec: DatasetSpec,
+        spec: Dataset,
         source_name: str,
         ctx_date: Any,
     ) -> list[MarketRecord]:
@@ -294,7 +294,7 @@ class HeuristicExtractor(BaseExtractor):
         self,
         doc: DistilledDocument,
         blk: SemanticBlock,
-        spec: DatasetSpec,
+        spec: Dataset,
         source_name: str,
         ctx_date: Any,
     ) -> list[MarketRecord]:

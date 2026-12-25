@@ -16,7 +16,7 @@ from lib_quant.market.constants import (
     TreasurySecurityType,
     ValidationSeverity,
 )
-from lib_quant.market.models.data_spec.tenor_data_spec import TenorDataSpec
+from lib_quant.market.models.dataset.tenor_dataset import TenorDataset
 from lib_quant.market.models.field_definition import (
     DateField,
     FieldDefinition,
@@ -27,7 +27,6 @@ from lib_quant.market.models.field_definition import (
 )
 from lib_quant.market.models.market_record.market_record import MarketRecord
 from lib_quant.market.models.provenance.provenance import ValidationIssue
-from lib_quant.market.utils.financial_parser.financial_parser import FinancialParser
 from lib_shared.core.utils.field.field import Field
 
 _CUSIP_RE = re.compile(r"^[0-9A-Z]{9}$")
@@ -96,7 +95,7 @@ _DEFAULT_TREASURY_FIELDS: tuple[FieldDefinition, ...] = (
 )
 
 
-class TreasuryMarketSpec(TenorDataSpec):
+class TreasuryDataset(TenorDataset):
     domain: str = Field(default=MarketDomain.TREASURY)
     description: str = Field(default="US Treasury market quotes")
     fields: tuple[FieldDefinition, ...] = Field(default=_DEFAULT_TREASURY_FIELDS)
@@ -172,10 +171,9 @@ class TreasuryMarketSpec(TenorDataSpec):
         )
 
         coupon = values.get("coupon")
-        sec_type = FinancialParser.infer_treasury_security_type(
+        sec_type = self._infer_security_type(
             tenor=tenor,
             raw_label=str(values.get("security_type") or ""),
-            coupon=coupon,
         )
         prov.pop("security_type", None)
         if sec_type == TreasurySecurityType.BILL and coupon is None:
@@ -267,6 +265,30 @@ class TreasuryMarketSpec(TenorDataSpec):
         )
 
     @staticmethod
+    def _infer_security_type(
+        tenor: str,
+        raw_label: str = "",
+    ) -> TreasurySecurityType:
+        upper = raw_label.upper()
+        if "TIPS" in upper or "INFLATION" in upper:
+            return TreasurySecurityType.TIPS
+        if "FRN" in upper or "FLOATING" in upper:
+            return TreasurySecurityType.FRN
+        if "BILL" in upper:
+            return TreasurySecurityType.BILL
+        if "NOTE" in upper:
+            return TreasurySecurityType.NOTE
+        if "BOND" in upper and ("20" in upper or "30" in upper or "LONG" in upper):
+            return TreasurySecurityType.BOND
+
+        years = Period.from_label(tenor) / Period(years=1)
+        if years <= 1.05:
+            return TreasurySecurityType.BILL
+        if years <= 10.5:
+            return TreasurySecurityType.NOTE
+        return TreasurySecurityType.BOND
+
+    @staticmethod
     def _implied_clean_price(
         *,
         tenor: str,
@@ -283,12 +305,7 @@ class TreasuryMarketSpec(TenorDataSpec):
             calendar = Calendar(as_of_date=as_of)
             is_bill = security_type == TreasurySecurityType.BILL or coupon == 0.0
             if is_bill:
-                maturity = maturity_date
-                period = FinancialParser.tenor_to_period(tenor)
-                if maturity is None and period is not None:
-                    maturity = calendar.advance(period, as_of)
-                if maturity is None:
-                    return None
+                maturity = maturity_date or calendar.advance(Period.from_label(tenor), as_of)
                 bill = USTreasuryBill(
                     calendar=calendar,
                     issue_date=as_of,

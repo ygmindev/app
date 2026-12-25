@@ -17,12 +17,12 @@ from lib_quant.market import (
     MarketDomain,
     MarketSource,
     PayloadFormat,
+    SofrDataset,
     SofrMarketService,
-    SofrMarketSpec,
+    SwapDataset,
     SwapMarketService,
-    SwapMarketSpec,
+    TreasuryDataset,
     TreasuryMarketService,
-    TreasuryMarketSpec,
 )
 from lib_quant.market.constants import DERIVATIVE_LOGIC_DASHBOARD_URL
 from lib_quant.market.models.extractor.llm_extractor import LlmExtractionOutput
@@ -63,17 +63,17 @@ def test_services_share_cached_transport_and_fallback() -> None:
     shared_cache = CachedTransport(inner=raw_transport, ttl_seconds=60.0)
     services = [
         TreasuryMarketService(
-            spec=TreasuryMarketSpec(target_keys=["2Y"]),
+            spec=TreasuryDataset(target_keys=["2Y"]),
             transport=shared_cache,
             extractor=HeuristicExtractor(),
         ),
         SofrMarketService(
-            spec=SofrMarketSpec(target_keys=["OVERNIGHT"]),
+            spec=SofrDataset(target_keys=["OVERNIGHT"]),
             transport=shared_cache,
             extractor=HeuristicExtractor(),
         ),
         SwapMarketService(
-            spec=SwapMarketSpec(target_keys=["2Y"]),
+            spec=SwapDataset(target_keys=["2Y"]),
             transport=shared_cache,
             extractor=HeuristicExtractor(),
         ),
@@ -98,7 +98,7 @@ def test_services_share_cached_transport_and_fallback() -> None:
         )
 
     llm_service = TreasuryMarketService(
-        spec=TreasuryMarketSpec(target_keys=["2Y"]),
+        spec=TreasuryDataset(target_keys=["2Y"]),
         sources=[MarketSource(name="desk_llm", url=prose_url, format_hint=PayloadFormat.HTML)],
         transport=shared_cache,
         extractor=[

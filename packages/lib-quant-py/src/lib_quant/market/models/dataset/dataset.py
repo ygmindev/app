@@ -3,6 +3,7 @@ from datetime import date
 from typing import Any
 
 from lib_quant.datetime.constants import Frequency
+from lib_quant.datetime.utils.date_parser.date_parser import DateParser
 from lib_quant.market.constants import ValidationSeverity
 from lib_quant.market.models.field_definition import (
     AS_OF_DATE_FIELD,
@@ -15,20 +16,11 @@ from lib_quant.market.models.provenance.provenance import (
     FieldProvenance,
     ValidationIssue,
 )
-from lib_quant.market.utils.financial_parser.financial_parser import FinancialParser
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 
 
-class DatasetSpec(BaseModel):
-    """
-    Everything about one dataset: what it is (fields, keys, index, how often it updates
-    and how old its latest value may be), then how it's collected (extraction hints,
-    parsing, validation and source-comparison tolerances).
-
-    `Frequency.DAILY` means every business day.
-    """
-
+class Dataset(BaseModel):
     domain: str
     description: str = Field(default="")
     fields: tuple[FieldDefinition, ...] = Field(default=())
@@ -38,6 +30,22 @@ class DatasetSpec(BaseModel):
 
     discrepancy_tolerance: float = Field(default=0.0025)
     excluded_keywords: tuple[str, ...] = Field(default=())
+    meta_keywords: tuple[str, ...] = Field(
+        default=(
+            "price",
+            "yield",
+            "coupon",
+            "maturity",
+            "quote",
+            "ticker",
+            "isin",
+            "cusip",
+            "date",
+            "time",
+            "change",
+        ),
+        description="Substrings of the HTML `<meta>` tag names worth extracting from.",
+    )
 
     @property
     def index(self) -> tuple[str, ...]:
@@ -122,6 +130,10 @@ class DatasetSpec(BaseModel):
 
     def normalize_key(self, raw_key: Any) -> str | None:
         raise NotImplementedError
+
+    def is_row_label(self, label: str) -> bool:
+        """True when a table row holding only `label` is a data row, not a section title."""
+        return self.normalize_key(label) is not None
 
     def build_and_validate(
         self,
@@ -249,7 +261,7 @@ class DatasetSpec(BaseModel):
                 if parsed is not None:
                     _track(fname, raw_val)
                 elif context_date is not None:
-                    parsed = FinancialParser.parse_date(context_date)
+                    parsed = DateParser.parse_date(context_date)
                     if parsed is not None:
                         _track(fname, context_date)
                 as_of_date = parsed

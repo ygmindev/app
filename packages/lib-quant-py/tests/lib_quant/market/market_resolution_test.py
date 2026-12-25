@@ -7,9 +7,9 @@ from lib_quant.market import (
     MarketObservation,
     MarketResolver,
     MarketSourceName,
-    SofrMarketSpec,
+    SofrDataset,
+    TreasuryDataset,
     TreasuryMarketService,
-    TreasuryMarketSpec,
 )
 from lib_quant.market.utils.market_service import OPENBB_TREASURY_URL
 
@@ -45,7 +45,7 @@ def _treasury_resolver(
     prefer_latest_as_of: bool = True,
 ) -> MarketResolver:
     return MarketResolver(
-        spec=TreasuryMarketSpec(target_keys=keys or ["2Y"]),
+        spec=TreasuryDataset(target_keys=keys or ["2Y"]),
         prefer_latest_as_of=prefer_latest_as_of,
     )
 
@@ -93,7 +93,7 @@ def test_same_day_discrepancy_and_tolerance() -> None:
     assert any(i.code == "CROSS_SOURCE_DISCREPANCY" for i in resolved.issues)
 
     lenient = MarketResolver(
-        spec=TreasuryMarketSpec(target_keys=["2Y"], discrepancy_tolerance=0.01),
+        spec=TreasuryDataset(target_keys=["2Y"], discrepancy_tolerance=0.01),
     ).resolve(obs)
     assert not lenient.has_discrepancies and lenient.rows[0].n_agreeing == 3
 
@@ -122,7 +122,7 @@ def test_anchor_date_and_latest_as_of_wins() -> None:
         _obs(openbb, "OVERNIGHT", "rate", 0.0391, "2026-11-19", domain=MarketDomain.SOFR),
         _obs(dl, "OVERNIGHT", "rate", 0.0391, "2026-11-20", domain=MarketDomain.SOFR),
     ]
-    sofr_res = MarketResolver(spec=SofrMarketSpec(target_keys=["OVERNIGHT"])).resolve(sofr_obs)
+    sofr_res = MarketResolver(spec=SofrDataset(target_keys=["OVERNIGHT"])).resolve(sofr_obs)
     assert sofr_res.records[0].primary_source == "derivative_logic"
 
 
@@ -138,7 +138,7 @@ def test_collection_survives_failures_and_flattens_observations() -> None:
         )
         collection = await TreasuryMarketService(
             extractor=HeuristicExtractor(),
-            spec=TreasuryMarketSpec(target_keys=["2Y"]),
+            spec=TreasuryDataset(target_keys=["2Y"]),
             transport=transport,
         ).collect()
         by_source = {c.source: c for c in collection.sources}

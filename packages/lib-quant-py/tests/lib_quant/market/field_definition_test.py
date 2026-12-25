@@ -25,7 +25,18 @@ class TestNumberField:
             (RateField(name="x"), "4.23%", 0.0423),
             (RateField(name="x"), 0.0423, 0.0423),
             (RateField(name="x"), "425 bps", 0.0425),
+            (RateField(name="x"), "4.625", 0.04625),
+            (RateField(name="x"), "4 5/8%", 0.04625),
+            (RateField(name="x"), "0 1/8", 0.00125),
+            (RateField(name="x"), float("nan"), None),
+            (RateField(name="x"), "nan", None),
+            (NumberField(name="x"), "4 5/8", 4.625),
             (PriceField(name="x"), "99-16", 99.5),
+            (PriceField(name="x"), "99-16+", 99.515625),
+            (PriceField(name="x"), "99'165", 99.515625),
+            (PriceField(name="x"), "99 8/32", 99.25),
+            (PriceField(name="x"), "+0.80%", None),
+            (PriceField(name="x"), True, None),
         ],
     )
     def test_parse(self, field: NumberField, raw: object, expected: float | None) -> None:

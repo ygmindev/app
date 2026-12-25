@@ -2,8 +2,8 @@ from lib_quant.market.constants import (
     MarketSourceName,
     PayloadFormat,
 )
-from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
-from lib_quant.market.models.data_spec.treasury_market_spec import TreasuryMarketSpec
+from lib_quant.market.models.dataset.dataset import Dataset
+from lib_quant.market.models.dataset.treasury_dataset import TreasuryDataset
 from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.transport.fred_transport import (
     FRED_TREASURY_SERIES,
@@ -51,5 +51,5 @@ class TreasuryMarketService(BaseDataService):
     those.
     """
 
-    spec: DatasetSpec = Field(default_factory=TreasuryMarketSpec)
+    spec: Dataset = Field(default_factory=TreasuryDataset)
     sources: list[MarketSource] = Field(default_factory=_default_treasury_sources)

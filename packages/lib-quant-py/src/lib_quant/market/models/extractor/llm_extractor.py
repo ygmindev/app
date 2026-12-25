@@ -10,7 +10,7 @@ from lib_quant.market.constants import (
     ExtractionTier,
     ValidationSeverity,
 )
-from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
+from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.extractor.base_extractor import (
     BaseExtractor,
     ExtractionResult,
@@ -68,7 +68,7 @@ class LlmExtractor(LlmChargeable, BaseExtractor):
     async def extract(
         self,
         doc: DistilledDocument,
-        spec: DatasetSpec,
+        spec: Dataset,
         *,
         source_name: str,
     ) -> ExtractionResult:

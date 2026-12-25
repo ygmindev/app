@@ -2,8 +2,8 @@ from lib_quant.market.constants import (
     MarketSourceName,
     PayloadFormat,
 )
-from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
-from lib_quant.market.models.data_spec.swap_market_spec import SwapMarketSpec
+from lib_quant.market.models.dataset.dataset import Dataset
+from lib_quant.market.models.dataset.swap_dataset import SwapDataset
 from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.transport.openbb_transport import OPENBB_URL_PREFIX
 from lib_quant.market.utils.data_service.base_data_service import BaseDataService
@@ -34,5 +34,5 @@ class SwapMarketService(BaseDataService):
     3. Derivative Logic dashboard (scraped; same-day, 2Y-10Y)
     """
 
-    spec: DatasetSpec = Field(default_factory=SwapMarketSpec)
+    spec: Dataset = Field(default_factory=SwapDataset)
     sources: list[MarketSource] = Field(default_factory=_default_swap_sources)

@@ -6,7 +6,7 @@ from lib_quant.market import (
     MarketCollection,
     MarketRecord,
     SourceCollection,
-    TreasuryMarketSpec,
+    TreasuryDataset,
 )
 from pymongo.errors import OperationFailure
 from service_job.data.__main__ import DataError, _check, _failure_detail, main
@@ -16,7 +16,7 @@ _TODAY = date(2026, 12, 22)
 
 def _collection(*sources: dict[str, date]) -> MarketCollection:
     return MarketCollection(
-        spec=TreasuryMarketSpec(target_keys=["2Y", "10Y"]),
+        spec=TreasuryDataset(target_keys=["2Y", "10Y"]),
         sources=[
             SourceCollection(
                 domain="TREASURY",

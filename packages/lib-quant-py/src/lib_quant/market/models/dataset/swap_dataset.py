@@ -3,14 +3,14 @@ from typing import Any
 
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.constants import DEFAULT_SWAP_TENORS, MarketDomain
-from lib_quant.market.models.data_spec.tenor_data_spec import TenorDataSpec
+from lib_quant.market.models.dataset.tenor_dataset import TenorDataset
 from lib_quant.market.models.field_definition import (
     FieldDefinition,
     KeyField,
+    NumberField,
     RateField,
 )
 from lib_quant.market.models.market_record.market_record import MarketRecord
-from lib_quant.market.utils.financial_parser.financial_parser import FinancialParser
 from lib_shared.core.utils.field.field import Field
 
 _NON_OIS_LABEL_RE = re.compile(
@@ -54,7 +54,7 @@ _DEFAULT_SWAP_FIELDS: tuple[FieldDefinition, ...] = (
 )
 
 
-class SwapMarketSpec(TenorDataSpec):
+class SwapDataset(TenorDataset):
     """
     Domain specification & validator for SOFR OIS par swap rates keyed by tenor.
     """
@@ -119,7 +119,7 @@ class SwapMarketSpec(TenorDataSpec):
     ) -> MarketRecord | None:
         item = raw_item
         if self.normalize_key(self._extract_raw_key(raw_item)) is None:
-            months = FinancialParser.parse_float(raw_item.get("tenor_months"))
+            months = NumberField.parse_float(raw_item.get("tenor_months"))
             if months is not None and months > 0 and months.is_integer():
                 item = {**raw_item, "tenor": Period(months=int(months)).label}
         return super().build_and_validate(

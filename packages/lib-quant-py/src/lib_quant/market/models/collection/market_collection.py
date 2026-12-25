@@ -6,7 +6,7 @@ from lib_quant.market.constants import (
     TransportStatus,
     ValidationSeverity,
 )
-from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
+from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.market_record.market_record import MarketRecord
 from lib_quant.market.models.observation.market_observation import MarketObservation
 from lib_quant.market.models.provenance.provenance import (
@@ -60,7 +60,7 @@ class SourceCollection(BaseModel):
 
 class MarketCollection(BaseModel):
     run_id: str = Field(default_factory=lambda: str(PydanticObjectId()))
-    spec: DatasetSpec
+    spec: Dataset
     sources: list[SourceCollection] = Field(default_factory=list)
 
     @property

@@ -1,10 +1,15 @@
+import math
+import re
 from typing import Any, ClassVar
 
 from lib_quant.market.models.field_definition.constants import NumberUnit
 from lib_quant.market.models.field_definition.field_definition import FieldDefinition
-from lib_quant.market.utils.financial_parser.financial_parser import FinancialParser
 from lib_shared.core.utils.field.field import Field
 
+_ASSUME_PERCENT_THRESHOLD = 0.25
+_CLEAN_NUM_RE = re.compile(r"[-+]?\d+(?:\.\d+)?")
+_MIXED_FRAC_RE = re.compile(r"^\s*(?P<whole>\d{1,3})\s+(?P<num>\d{1,2})\s*/\s*(?P<den>\d{1,3})\s*$")
+_PLACEHOLDERS: frozenset[str] = frozenset({"", "-", "--", "N/A", "NA", "null", "None"})
 _UNIT_FACTOR: dict[NumberUnit, float] = {
     NumberUnit.RAW: 1.0,
     NumberUnit.PERCENT: 0.01,
@@ -13,15 +18,6 @@ _UNIT_FACTOR: dict[NumberUnit, float] = {
 
 
 class NumberField(FieldDefinition):
-    """
-    Numeric field. Parsed values are canonical: `unit` converts a quoted percent/bps
-    figure to a decimal fraction, `scale` converts e.g. millions to raw units, and
-    `min_value` / `max_value` (in canonical units, either optional) reject implausible values.
-
-    `unit=AUTO` reads each value's own `%` / `bps` suffix, assuming percent for large
-    unlabeled numbers, for sources that quote the same field differently.
-    """
-
     type_label: ClassVar[str] = "number"
 
     unit: NumberUnit = Field(default=NumberUnit.RAW)
@@ -35,10 +31,52 @@ class NumberField(FieldDefinition):
         return self.max_value is not None and value > self.max_value
 
     def parse(self, raw_val: Any) -> float | None:
-        if self.unit == NumberUnit.AUTO:
-            val = FinancialParser.parse_rate(raw_val)
-            return None if val is None else val * self.scale
-        val = FinancialParser.parse_float(raw_val)
+        is_auto = self.unit == NumberUnit.AUTO
+        text = str(raw_val).replace("%", "") if is_auto and isinstance(raw_val, str) else raw_val
+        val = self.parse_float(text)
         if val is None:
             return None
-        return round(val * self.scale * _UNIT_FACTOR[self.unit], 10)
+        unit = self._detect_unit(str(raw_val), val) if is_auto else self.unit
+        return round(val * self.scale * _UNIT_FACTOR[unit], 10)
+
+    @staticmethod
+    def parse_mixed_fraction(text: str) -> float | None:
+        """`"4 5/8"` -> 4.625; None for anything else."""
+        match = _MIXED_FRAC_RE.match(text)
+        if match is None or int(match.group("den")) == 0:
+            return None
+        return int(match.group("whole")) + int(match.group("num")) / int(match.group("den"))
+
+    @classmethod
+    def parse_float(cls, raw: Any) -> float | None:
+        """The number in `raw`, ignoring `,` / `$` and any surrounding text."""
+        if raw is None or isinstance(raw, bool):
+            return None
+        if isinstance(raw, int | float):
+            val = float(raw)
+            return val if math.isfinite(val) else None
+        text = str(raw).strip().replace(",", "").replace("$", "")
+        if text in _PLACEHOLDERS:
+            return None
+        fraction = cls.parse_mixed_fraction(text)
+        if fraction is not None:
+            return fraction
+        try:
+            val = float(text)
+            return val if math.isfinite(val) else None
+        except ValueError:
+            m = _CLEAN_NUM_RE.search(text)
+            return float(m.group(0)) if m else None
+
+    @classmethod
+    def _detect_unit(cls, text: str, val: float) -> NumberUnit:
+        upper = text.strip().upper()
+        if "BPS" in upper or upper.endswith("BP"):
+            return NumberUnit.BPS
+        if (
+            "%" in upper
+            or abs(val) >= _ASSUME_PERCENT_THRESHOLD
+            or cls.parse_mixed_fraction(upper) is not None
+        ):
+            return NumberUnit.PERCENT
+        return NumberUnit.RAW

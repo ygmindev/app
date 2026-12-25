@@ -9,14 +9,14 @@ from lib_quant.market import (
     DocumentDistiller,
     ExtractionTier,
     ExtractSourceNode,
-    FinancialParser,
     HeuristicExtractor,
     MarketSource,
     PayloadFormat,
     RawPayload,
+    SwapDataset,
     SwapMarketService,
-    SwapMarketSpec,
-    TreasuryMarketSpec,
+    TenorDataset,
+    TreasuryDataset,
 )
 from lib_quant.market.constants import DERIVATIVE_LOGIC_DASHBOARD_URL
 from lib_quant.market.utils.market_service import OPENBB_OIS_URL
@@ -114,15 +114,7 @@ def _collector_transport(
     )
 
 
-def test_strict_date_and_widget_section_filtering() -> None:
-    assert FinancialParser.parse_strict_date("20-Nov-26") == date(2026, 11, 20)
-    for bad in ("3M", "Mon", "May", "Yest", "4.52%"):
-        assert FinancialParser.parse_strict_date(bad) is None
-    assert FinancialParser.latest_dated_column(["", "20-Nov-26", "Yest"]) == (
-        1,
-        date(2026, 11, 20),
-    )
-
+def test_widget_section_filtering() -> None:
     doc = DocumentDistiller().distill(_widget_payload().clone(detected_format=PayloadFormat.HTML))
     tables = [b for b in doc.blocks if b.block_id.startswith("html_table")]
     assert [b.title for b in tables] == [
@@ -142,14 +134,14 @@ def test_strict_date_and_widget_section_filtering() -> None:
         transport = MockTransport(responses={DERIVATIVE_LOGIC_DASHBOARD_URL: _widget_payload()})
 
         swaps = await ExtractSourceNode(
-            spec=SwapMarketSpec(target_keys=["1Y", "2Y", "10Y"]),
+            spec=SwapDataset(target_keys=["1Y", "2Y", "10Y"]),
             transport=transport,
             sources=dl,
         ).collect()
         assert {r.record_key: r["rate"] for r in swaps.records} == {"2Y": 0.0452, "10Y": 0.0454}
 
         treasuries = await ExtractSourceNode(
-            spec=TreasuryMarketSpec(target_keys=["3M", "2Y", "30Y"]),
+            spec=TreasuryDataset(target_keys=["3M", "2Y", "30Y"]),
             transport=transport,
             sources=dl,
         ).collect()
@@ -172,7 +164,7 @@ def test_json_envelope_date_and_latest_dated_column() -> None:
             "PreviousDayDate": "2026-11-19",
         }
         res = await ExtractSourceNode(
-            spec=SwapMarketSpec(target_keys=["1Y", "2Y", "10Y"]),
+            spec=SwapDataset(target_keys=["1Y", "2Y", "10Y"]),
             transport=MockTransport(
                 responses={CHATHAM_OIS_URL: json_payload(CHATHAM_OIS_URL, chatham)}
             ),
@@ -187,7 +179,7 @@ def test_json_envelope_date_and_latest_dated_column() -> None:
         }
         assert all(r.as_of_date == date(2026, 11, 19) for r in res.records)
 
-        spec = SwapMarketSpec(target_keys=["2Y", "10Y"])
+        spec = SwapDataset(target_keys=["2Y", "10Y"])
         day2 = DocumentDistiller().distill(
             _widget_payload(day="23-Nov-26", ois_2y="4.60%", ois_10y="4.70%").clone(
                 detected_format=PayloadFormat.HTML
@@ -206,7 +198,7 @@ def test_swap_collector_resolution_and_discrepancies() -> None:
     async def _run() -> None:
         col = await SwapMarketService(
             extractor=HeuristicExtractor(),
-            spec=SwapMarketSpec(target_keys=[Period(years=1), Period(years=2), Period(years=10)]),
+            spec=SwapDataset(target_keys=[Period(years=1), Period(years=2), Period(years=10)]),
             transport=_collector_transport(ois_2y="4.95%"),
         ).collect()
         assert [(c.source, c.n_records) for c in col.sources] == [
@@ -226,7 +218,7 @@ def test_swap_collector_resolution_and_discrepancies() -> None:
         same_day = (
             await SwapMarketService(
                 extractor=HeuristicExtractor(),
-                spec=SwapMarketSpec(target_keys=[Period(years=2), Period(years=10)]),
+                spec=SwapDataset(target_keys=[Period(years=2), Period(years=10)]),
                 transport=_collector_transport(
                     openbb_as_of="2026-11-20", ois_2y="4.95%", ois_10y="4.641%"
                 ),
@@ -242,7 +234,7 @@ def test_swap_collector_resolution_and_discrepancies() -> None:
 
 
 def test_swap_records_bootstrap_ois_curve() -> None:
-    spec = SwapMarketSpec()
+    spec = SwapDataset()
     records = [
         rec
         for t, r in [("1Y", "4.57%"), ("2Y", "4.52%"), ("5Y", "4.45%"), ("10Y", "4.54%")]
@@ -258,7 +250,7 @@ def test_swap_records_bootstrap_ois_curve() -> None:
     quotes = [
         SwapQuote(asset=Ois(tenor=period), value=rec["rate"])
         for rec in records
-        if (period := FinancialParser.tenor_to_period(rec.record_key)) is not None
+        if (period := TenorDataset.parse_tenor(rec.record_key)) is not None
     ]
     calendar = Calendar(as_of_date=date(2026, 11, 20))
     curve = OisCurve(calendar=calendar)

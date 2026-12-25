@@ -7,7 +7,6 @@ from lib_quant.datetime.constants import DATE_UNIT_ALIASES, DateUnit
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from pydantic import ConfigDict
 
-_CANONICAL_DECIMALS = 9
 _LABEL_RE = re.compile(r"^\s*(?P<num>\d+(?:\.\d+)?)\s*[-_]?\s*(?P<unit>[A-Za-z]+)\s*$")
 
 
@@ -16,15 +15,6 @@ def _format_number(value: float) -> str:
 
 
 class Period(BaseModel):
-    """Calendar duration expressed in mixed units.
-
-    Equality and hashing use the canonical duration (months and days folded
-    together), e.g. ``Period(years=1) == Period(months=12)`` and
-    ``Period(weeks=1) == Period(days=7)``. Months and days are not converted into
-    each other, so ``Period(months=1) != Period(days=30)``. Instances are immutable
-    so the hash stays valid.
-    """
-
     model_config = ConfigDict(frozen=True)
 
     days: float | None = None
@@ -34,24 +24,17 @@ class Period(BaseModel):
     years: float | None = None
 
     @property
-    def canonical(self) -> tuple[float, float]:
-        """Return ``(total_months, total_days)`` with all units folded together."""
-        total_months = (self.years or 0) * 12 + (self.quarters or 0) * 3 + (self.months or 0)
+    def _canonical(self) -> tuple[float, float]:
+        total_months: float = (self.years or 0) * 12 + (self.quarters or 0) * 3 + (self.months or 0)
         total_days = (self.weeks or 0) * 7 + (self.days or 0)
         return (
-            round(float(total_months), _CANONICAL_DECIMALS),
-            round(float(total_days), _CANONICAL_DECIMALS),
+            round(float(total_months), 9),
+            round(float(total_days), 9),
         )
 
     @property
     def label(self) -> str:
-        """Canonical tenor label, e.g. ``"3M"``, ``"10Y"``, ``"1W"``, ``"1D"``.
-
-        Whole years are written in years, other month counts in months, and
-        day-only durations in weeks when divisible by 7, else days. Equal periods
-        always share a label.
-        """
-        months, days = self.canonical
+        months, days = self._canonical
         if months and not days:
             if months % 12 == 0:
                 return f"{_format_number(months / 12)}Y"
@@ -66,7 +49,6 @@ class Period(BaseModel):
 
     @classmethod
     def from_label(cls, label: str) -> "Period":
-        """Parse a tenor such as ``"3M"``, ``"10Y"``, ``"2 Weeks"`` or ``"30-Year"``."""
         match = _LABEL_RE.match(label)
         unit = DATE_UNIT_ALIASES.get(match.group("unit").upper()) if match else None
         if match is None or unit is None:
@@ -76,10 +58,10 @@ class Period(BaseModel):
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Period):
             return NotImplemented
-        return self.canonical == other.canonical
+        return self._canonical == other._canonical
 
     def __hash__(self) -> int:
-        return hash(self.canonical)
+        return hash(self._canonical)
 
     def __truediv__(
         self,

@@ -11,12 +11,12 @@ from lib_quant.market import (
     HeuristicExtractor,
     HttpTransport,
     PayloadFormat,
+    SofrDataset,
     SofrMarketService,
-    SofrMarketSpec,
     SofrRateType,
     TransportStatus,
+    TreasuryDataset,
     TreasuryMarketService,
-    TreasuryMarketSpec,
 )
 from lib_quant.market.models.transport.fred_transport import FRED_URL_PREFIX
 from lib_shared.core.utils.field.field import Field
@@ -79,13 +79,13 @@ def test_collectors_map_fred_series() -> None:
     cases = [
         (
             TreasuryMarketService,
-            TreasuryMarketSpec(target_keys=["2Y", "10Y"]),
+            TreasuryDataset(target_keys=["2Y", "10Y"]),
             {"DGS2": 4.61, "DGS10": 4.93},
             {"2Y": 0.0461, "10Y": 0.0493},
         ),
         (
             SofrMarketService,
-            SofrMarketSpec(target_keys=[SofrRateType.OVERNIGHT, SofrRateType.AVG_30D]),
+            SofrDataset(target_keys=[SofrRateType.OVERNIGHT, SofrRateType.AVG_30D]),
             {"SOFR": 3.91, "SOFR30DAYAVG": 3.92},
             {"OVERNIGHT": 0.0391, "AVG_30D": 0.0392},
         ),

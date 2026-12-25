@@ -3,7 +3,7 @@ from datetime import date
 from typing import Any
 
 from lib_quant.market.constants import ValidationSeverity
-from lib_quant.market.models.data_spec.dataset_spec import DatasetSpec
+from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.market_record.market_record import (
     MarketRecord,
     mixed_as_of_dates_issue,
@@ -30,7 +30,7 @@ class MarketResolver(BaseModel):
     Works from `MarketObservation`s alone, so a saved table can be resolved again later.
     """
 
-    spec: DatasetSpec
+    spec: Dataset
     prefer_latest_as_of: bool = Field(default=True)
 
     def resolve(

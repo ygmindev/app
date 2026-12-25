@@ -19,12 +19,12 @@ from .models.collection import (
     MarketCollectionState,
     SourceCollection,
 )
-from .models.data_spec import (
-    DatasetSpec,
-    SofrMarketSpec,
-    SwapMarketSpec,
-    TenorDataSpec,
-    TreasuryMarketSpec,
+from .models.dataset import (
+    Dataset,
+    SofrDataset,
+    SwapDataset,
+    TenorDataset,
+    TreasuryDataset,
 )
 from .models.distiller import DocumentDistiller
 from .models.extractor import (
@@ -72,7 +72,6 @@ from .models.transport import (
     default_market_transport,
 )
 from .utils.data_service import BaseDataService
-from .utils.financial_parser import FinancialParser
 from .utils.market_data_loader import MarketDataLoader
 from .utils.market_data_store import MarketDataStore
 from .utils.market_service import (
@@ -87,7 +86,7 @@ __all__ = [
     "DEFAULT_SWAP_TENORS",
     "DEFAULT_TREASURY_TENORS",
     "BaseDataService",
-    "DatasetSpec",
+    "Dataset",
     "BaseExtractor",
     "BaseTransport",
     "BrowserTransport",
@@ -103,7 +102,6 @@ __all__ = [
     "ExtractionTier",
     "FieldDefinition",
     "FieldProvenance",
-    "FinancialParser",
     "FredTransport",
     "HeuristicExtractor",
     "HttpTransport",
@@ -133,17 +131,17 @@ __all__ = [
     "SemanticBlock",
     "SemanticBlockType",
     "SofrMarketService",
-    "SofrMarketSpec",
+    "SofrDataset",
     "SofrRateType",
     "SourceAttemptTrace",
     "SourceCollection",
     "SwapMarketService",
-    "SwapMarketSpec",
-    "TenorDataSpec",
+    "SwapDataset",
+    "TenorDataset",
     "TextField",
     "TransportStatus",
     "TreasuryMarketService",
-    "TreasuryMarketSpec",
+    "TreasuryDataset",
     "TreasurySecurityType",
     "ValidationIssue",
     "ValidationSeverity",

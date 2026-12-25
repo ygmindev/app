@@ -1,17 +1,17 @@
 import pytest
 from lib_quant.datetime.constants import Frequency
 from lib_quant.market import (
-    DatasetSpec,
+    Dataset,
     KeyField,
     RateField,
-    SofrMarketSpec,
-    SwapMarketSpec,
-    TreasuryMarketSpec,
+    SofrDataset,
+    SwapDataset,
+    TreasuryDataset,
 )
 
 
 def test_defines_a_dataset() -> None:
-    spec = DatasetSpec(
+    spec = Dataset(
         domain="MORTGAGE",
         fields=(RateField(name="rate", required=True), KeyField(name="term")),
         frequency=Frequency.WEEKLY,
@@ -24,8 +24,8 @@ def test_defines_a_dataset() -> None:
 
 @pytest.mark.parametrize(
     ("spec", "key"),
-    [(TreasuryMarketSpec(), "tenor"), (SofrMarketSpec(), "rate_type"), (SwapMarketSpec(), "tenor")],
+    [(TreasuryDataset(), "tenor"), (SofrDataset(), "rate_type"), (SwapDataset(), "tenor")],
 )
-def test_market_specs_are_daily_datasets(spec: DatasetSpec, key: str) -> None:
+def test_market_specs_are_daily_datasets(spec: Dataset, key: str) -> None:
     assert spec.index == ("as_of_date", key)
     assert spec.frequency == Frequency.DAILY

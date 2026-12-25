@@ -4,18 +4,19 @@ import io
 import json
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from html.parser import HTMLParser
 from typing import Any
 
 import lxml.html
 import pandas as pd
+from lib_quant.datetime.utils.date_parser.date_parser import DateParser
 from lib_quant.market.constants import PayloadFormat, SemanticBlockType
 from lib_quant.market.models.semantic_block.semantic_block import (
     DistilledDocument,
     RawPayload,
     SemanticBlock,
 )
-from lib_quant.market.utils.financial_parser.financial_parser import FinancialParser
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 
@@ -54,7 +55,7 @@ _JS_ESCAPE_RE = re.compile(r"\\(u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|.)", re.DOTALL)
 _JS_SIMPLE_ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "b": "", "f": "", "v": ""}
 _SCRIPT_ASSIGN_RE = re.compile(
     r"(?:window\.[A-Za-z0-9_$]+|__INITIAL_STATE__|__PRELOADED_STATE__"
-    r"|chartData|ratesData|bondData|quoteData)\s*=\s*(?=[{\[])"
+    r"|(?<![\w$])[A-Za-z_$][\w$]*Data)\s*=\s*(?=[{\[])"
 )
 _DATE_STRIP_RE = re.compile(
     r"(?:as\s+of.*$|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}/\d{1,2}/\d{2,4})",
@@ -418,7 +419,14 @@ class DocumentDistiller(BaseModel):
         payload: RawPayload,
         *,
         signal_keywords: tuple[str, ...] = (),
+        meta_keywords: tuple[str, ...] = (),
+        is_row_label: Callable[[str], bool] | None = None,
     ) -> DistilledDocument:
+        """
+        `signal_keywords` rank blocks, `meta_keywords` pick the HTML `<meta>` tags to
+        keep, and `is_row_label` tells a data row with only its label filled in from a
+        section title (without it, every such row starts a section).
+        """
         fmt = payload.detected_format
         text = payload.text
 
@@ -430,10 +438,14 @@ class DocumentDistiller(BaseModel):
             case PayloadFormat.CSV:
                 return self._distill_csv(payload.url, text, signal_keywords)
             case PayloadFormat.HTML:
-                return self._distill_html(payload.url, text, signal_keywords)
+                return self._distill_html(
+                    payload.url, text, signal_keywords, meta_keywords, is_row_label
+                )
             case _:
                 if self._embedded_markup_fragments(text):
-                    return self._distill_html(payload.url, text, signal_keywords)
+                    return self._distill_html(
+                        payload.url, text, signal_keywords, meta_keywords, is_row_label
+                    )
                 return self._distill_text(payload.url, text, signal_keywords)
 
     @staticmethod
@@ -555,6 +567,8 @@ class DocumentDistiller(BaseModel):
         url: str,
         text: str,
         signal_keywords: tuple[str, ...],
+        meta_keywords: tuple[str, ...],
+        is_row_label: Callable[[str], bool] | None,
     ) -> DistilledDocument:
         fragments = self._embedded_markup_fragments(text)
         markup = text if text.lstrip().startswith("<") else ""
@@ -567,7 +581,7 @@ class DocumentDistiller(BaseModel):
         page_title = _clean_text(dom.page_title) or None
         visible_lines = dom.visible_lines
         full_visible_sample = "\n".join(visible_lines[:250])
-        page_ctx_date = FinancialParser.extract_context_date(full_visible_sample)
+        page_ctx_date = DateParser.extract_context_date(full_visible_sample)
 
         blocks: list[SemanticBlock] = []
 
@@ -581,10 +595,10 @@ class DocumentDistiller(BaseModel):
                 continue
             header_joined = " ".join(headers)
             tbl_title = raw_tbl.get("title") or None
-            latest_dated = FinancialParser.latest_dated_column(headers)
+            latest_dated = DateParser.latest_dated_column(headers)
             tbl_date = (
-                FinancialParser.extract_context_date(header_joined)
-                or FinancialParser.extract_context_date(tbl_title or "")
+                DateParser.extract_context_date(header_joined)
+                or DateParser.extract_context_date(tbl_title or "")
                 or (latest_dated[1] if latest_dated is not None else None)
                 or page_ctx_date
             )
@@ -597,6 +611,7 @@ class DocumentDistiller(BaseModel):
                 explicit_sections={
                     i - row_offset for i in raw_tbl.get("section_rows", ()) if i >= row_offset
                 },
+                is_row_label=is_row_label,
             )
             for sec_idx, (sec_title, sec_rows) in enumerate(sections):
                 score = self._score_table(headers, sec_rows, signal_keywords)
@@ -646,22 +661,7 @@ class DocumentDistiller(BaseModel):
         combined_kv: dict[str, str] = {}
         for k, v in dom.meta_kv.items():
             kl = k.lower()
-            if any(
-                tok in kl
-                for tok in (
-                    "price",
-                    "yield",
-                    "coupon",
-                    "maturity",
-                    "quote",
-                    "ticker",
-                    "isin",
-                    "cusip",
-                    "date",
-                    "time",
-                    "change",
-                )
-            ):
+            if any(keyword.lower() in kl for keyword in meta_keywords):
                 combined_kv[k] = v
         combined_kv.update(dom.kv_pairs)
         if combined_kv:
@@ -723,7 +723,7 @@ class DocumentDistiller(BaseModel):
         signal_keywords: tuple[str, ...],
     ) -> DistilledDocument:
         lines = [_clean_text(ln) for ln in text.splitlines() if _clean_text(ln)]
-        ctx_date = FinancialParser.extract_context_date("\n".join(lines[:100]))
+        ctx_date = DateParser.extract_context_date("\n".join(lines[:100]))
         snippets = self._extract_high_signal_snippets(
             lines,
             signal_keywords,
@@ -826,13 +826,8 @@ class DocumentDistiller(BaseModel):
     def _split_table_sections(
         rows: list[list[str]],
         explicit_sections: set[int] | None = None,
+        is_row_label: Callable[[str], bool] | None = None,
     ) -> list[tuple[str | None, list[list[str]]]]:
-        """Split at section rows.
-
-        `explicit_sections` are row indices the markup declares as section
-        breaks. Otherwise a row holding only a label ("Treasuries") is a break,
-        but a lone tenor or numeric label ("2-Year" with blank values) stays data.
-        """
         explicit_sections = explicit_sections or set()
         segments: list[tuple[str | None, list[list[str]]]] = [(None, [])]
         for idx, row in enumerate(rows):
@@ -842,10 +837,8 @@ class DocumentDistiller(BaseModel):
                 continue
             if len(row) >= 3 and len(filled) == 1:
                 (label,) = filled
-                if (
-                    not _NUM_TOKEN_RE.search(label)
-                    and FinancialParser.parse_tenor_period(label) is None
-                ):
+                is_row = is_row_label is not None and is_row_label(label)
+                if not is_row and not _NUM_TOKEN_RE.search(label):
                     segments.append((label, []))
                     continue
             segments[-1][1].append(row)
@@ -1001,7 +994,7 @@ class DocumentDistiller(BaseModel):
             for k, v in rec.items():
                 kl = k.lower()
                 if any(tok in kl for tok in ("date", "time", "as_of", "asof", "updated")):
-                    dt = FinancialParser.parse_date(v)
+                    dt = DateParser.parse_date(v)
                     if dt is not None:
                         return dt
         return None
@@ -1079,7 +1072,7 @@ class DocumentDistiller(BaseModel):
                 continue
             norm_headers = [
                 "<date>"
-                if FinancialParser.parse_strict_date(h) is not None
+                if DateParser.parse_strict_date(h) is not None
                 else _clean_text(_DATE_STRIP_RE.sub("", h)).lower()
                 for h in blk.headers
             ]

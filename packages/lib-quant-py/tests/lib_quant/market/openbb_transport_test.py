@@ -5,18 +5,18 @@ from types import SimpleNamespace
 from typing import Any
 
 import pandas as pd
+import pytest
 from lib_quant.market import (
     CompositeTransport,
     ExtractSourceNode,
-    FinancialParser,
     HttpTransport,
     MarketSource,
     OpenBBTransport,
     PayloadFormat,
-    SofrMarketSpec,
-    SwapMarketSpec,
+    SofrDataset,
+    SwapDataset,
     TransportStatus,
-    TreasuryMarketSpec,
+    TreasuryDataset,
 )
 from lib_quant.market.models.transport.openbb_transport import OPENBB_URL_PREFIX
 from lib_quant.market.utils.market_service import (
@@ -64,13 +64,30 @@ def _treasury_frame() -> pd.DataFrame:
     )
 
 
-def test_unit_first_tenor_labels() -> None:
-    assert {
-        raw: FinancialParser.parse_tenor(raw)
-        for raw in ("month_3", "year_10", "year 5", "Month-6", "week_52")
-    } == {"month_3": "3M", "year_10": "10Y", "year 5": "5Y", "Month-6": "6M", "week_52": "1Y"}
-    for raw in ("Y2", "W4", "Mon 20", "date", "maturity_years"):
-        assert FinancialParser.parse_tenor(raw) is None
+@pytest.mark.parametrize(
+    ("raw", "label"),
+    [
+        ("month_3", "3M"),
+        ("year_10", "10Y"),
+        ("year 5", "5Y"),
+        ("Month-6", "6M"),
+        ("week_52", "1Y"),
+        ("3 Month", "3M"),
+        ("26 Weeks", "6M"),
+        ("O/N", "1D"),
+        ("TMUBMUSD10Y", "10Y"),
+        ("BC_30YEAR", "30Y"),
+        ("1.5Y", "18M"),
+        ("1.5 Year Note", "18M"),
+        ("Y2", None),
+        ("W4", None),
+        ("Mon 20", None),
+        ("date", None),
+        ("maturity_years", None),
+    ],
+)
+def test_tenor_labels(raw: str, label: str | None) -> None:
+    assert TreasuryDataset().normalize_key(raw) == label
 
 
 def test_openbb_transport_fetch_nan_empty_and_errors() -> None:
@@ -146,21 +163,21 @@ def test_collectors_read_openbb_curves() -> None:
     )
     cases = [
         (
-            TreasuryMarketSpec(target_keys=["3M", "2Y", "10Y"]),
+            TreasuryDataset(target_keys=["3M", "2Y", "10Y"]),
             OPENBB_TREASURY_URL,
             "fixedincome.government.treasury_rates",
             _treasury_frame(),
             {"3M": 0.0434, "2Y": 0.0476, "10Y": 0.0504},
         ),
         (
-            SofrMarketSpec(target_keys=["OVERNIGHT"]),
+            SofrDataset(target_keys=["OVERNIGHT"]),
             OPENBB_SOFR_URL,
             "fixedincome.rate.sofr",
             sofr_frame,
             {"OVERNIGHT": 0.0391},
         ),
         (
-            SwapMarketSpec(target_keys=["2Y", "10Y"]),
+            SwapDataset(target_keys=["2Y", "10Y"]),
             OPENBB_OIS_URL,
             "cftc.ois_curve",
             ois_frame,
@@ -205,7 +222,7 @@ def test_cross_source_freshness_merging_and_fallback() -> None:
                 OPENBB_TREASURY_URL, [{"date": openbb_day, "year_2": 0.0476}]
             )
         agent = ExtractSourceNode(
-            spec=TreasuryMarketSpec(target_keys=["2Y"]),
+            spec=TreasuryDataset(target_keys=["2Y"]),
             transport=MockTransport(responses=responses),
             sources=sources,
         )

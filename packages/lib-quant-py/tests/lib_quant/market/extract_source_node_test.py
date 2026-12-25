@@ -13,7 +13,6 @@ from lib_quant.market import (
     DocumentDistiller,
     ExtractionTier,
     ExtractSourceNode,
-    FinancialParser,
     FredTransport,
     HeuristicExtractor,
     HttpTransport,
@@ -23,11 +22,12 @@ from lib_quant.market import (
     PayloadFormat,
     RateField,
     RawPayload,
+    SofrDataset,
     SofrRateType,
-    SwapMarketSpec,
+    SwapDataset,
     TransportStatus,
+    TreasuryDataset,
     TreasuryMarketService,
-    TreasuryMarketSpec,
     TreasurySecurityType,
 )
 from lib_quant.market.models.extractor.llm_extractor import LlmExtractionOutput
@@ -35,43 +35,20 @@ from lib_quant.market.models.extractor.llm_extractor import LlmExtractionOutput
 from ._helpers import MockTransport, html_payload
 
 
-def test_financial_parser_prices_rates_tenors_and_dates() -> None:
-    assert FinancialParser.parse_price("99-16") == 99.5
-    assert FinancialParser.parse_price("99-16+") == 99.5 + 0.5 / 32.0
-    assert FinancialParser.parse_price("99'165") == 99.5 + 0.5 / 32.0
-    assert FinancialParser.parse_price("99 8/32") == 99.25
-    assert FinancialParser.parse_price("+0.80%") is None
-    assert FinancialParser.parse_price(True) is None
-
-    assert FinancialParser.parse_rate("4.23%") == 0.0423
-    assert FinancialParser.parse_rate("4.625") == 0.04625
-    assert FinancialParser.parse_rate(0.045) == 0.045
-    assert FinancialParser.parse_rate("425 bps") == 0.0425
-    assert FinancialParser.parse_rate("4 5/8%") == 0.04625
-    assert FinancialParser.parse_rate(float("nan")) is None
-
-    assert FinancialParser.parse_tenor("3 Month") == "3M"
-    assert FinancialParser.parse_tenor("26 Weeks") == "6M"
-    assert FinancialParser.parse_tenor("TMUBMUSD10Y") == "10Y"
-    assert FinancialParser.parse_tenor("BC_30YEAR") == "30Y"
-    assert FinancialParser.as_tenor_label(Period(years=1)) == "1Y"
-    assert FinancialParser.as_tenor_label("O/N") == "1D"
+def test_parses_keys() -> None:
+    assert TreasuryDataset(target_keys=[Period(months=12), "30-Year"]).target_keys == ["1Y", "30Y"]
     with pytest.raises(ValueError):
-        FinancialParser.as_tenor_label("not-a-tenor")
+        TreasuryDataset(target_keys=["not-a-tenor"])
 
-    assert FinancialParser.parse_sofr_rate_type("SOFR") == SofrRateType.OVERNIGHT
-    assert FinancialParser.parse_sofr_rate_type("average30day") == SofrRateType.AVG_30D
-    assert FinancialParser.parse_sofr_rate_type("SOFR Index") is None
-    assert FinancialParser.parse_sofr_rate_type("3M Term SOFR") == SofrRateType.TERM_3M
-
-    assert FinancialParser.parse_date("Yield to Maturity as of 11/20/2026") == date(2026, 11, 20)
-    assert FinancialParser.parse_date("2026-11-20T17:05:00.000-0500") == date(2026, 11, 20)
-    assert FinancialParser.parse_date("5:05 PM EST") is None
+    assert SofrDataset().normalize_key("SOFR") == SofrRateType.OVERNIGHT
+    assert SofrDataset().normalize_key("average30day") == SofrRateType.AVG_30D
+    assert SofrDataset().normalize_key("SOFR Index") is None
+    assert SofrDataset().normalize_key("3M Term SOFR") == SofrRateType.TERM_3M
 
 
 def test_treasury_record_pricing_and_spec_validation() -> None:
     as_of = date(2026, 11, 20)
-    spec = TreasuryMarketSpec(target_keys=["3M", "10Y"])
+    spec = TreasuryDataset(target_keys=["3M", "10Y"])
 
     note = spec.build_and_validate(
         {
@@ -120,11 +97,11 @@ def test_treasury_record_pricing_and_spec_validation() -> None:
         ("yield_rate",),
     )
     assert next(iter(spec.field_synonyms)) == "tenor"
-    assert not SwapMarketSpec(target_keys=["2Y"]).is_record_valid(
+    assert not SwapDataset(target_keys=["2Y"]).is_record_valid(
         MarketRecord(record_key="2Y", values={"rate": 0.04})
     )
 
-    extended_spec = TreasuryMarketSpec(
+    extended_spec = TreasuryDataset(
         target_keys=["10Y"],
         fields=(*spec.fields, RateField(name="bid_yield", synonyms=("bid",))),
     )
@@ -138,7 +115,7 @@ def test_treasury_record_pricing_and_spec_validation() -> None:
 
     col = TreasuryMarketService(
         extractor=HeuristicExtractor(),
-        spec=TreasuryMarketSpec(target_keys=[Period(years=10), "3M", "9M"]),
+        spec=TreasuryDataset(target_keys=[Period(years=10), "3M", "9M"]),
     )
     assert list(dict.fromkeys(s.name for s in col.sources)) == [
         "openbb",
@@ -212,7 +189,7 @@ def test_http_transport_and_distiller_fingerprint_and_shell() -> None:
 
 def test_extractors_and_llm_grounding() -> None:
     async def _run() -> None:
-        spec = TreasuryMarketSpec(target_keys=["2Y", "10Y"])
+        spec = TreasuryDataset(target_keys=["2Y", "10Y"])
         distiller = DocumentDistiller()
         llm_calls = 0
 
@@ -316,7 +293,7 @@ def test_collector_merges_sources_concurrently() -> None:
     )
     result = asyncio.run(
         ExtractSourceNode(
-            spec=TreasuryMarketSpec(target_keys=["3M", "10Y"]),
+            spec=TreasuryDataset(target_keys=["3M", "10Y"]),
             transport=transport,
             sources=[
                 MarketSource(name="marketwatch", url=mw_url),
