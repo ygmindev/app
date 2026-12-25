@@ -29,7 +29,7 @@ class DataError(Exception): ...
 
 
 def _check(collection: MarketCollection, *, today: date) -> list[str]:
-    max_age_days = collection.spec.max_age_days
+    max_age_days = collection.dataset.max_age_days
     dated = [
         (record.record_key, record.as_of_date)
         for source in collection.sources
@@ -45,7 +45,7 @@ def _check(collection: MarketCollection, *, today: date) -> list[str]:
         raise DataError(f"newest data is from {newest}, over {max_age_days} days old")
 
     current = {key for key, as_of in dated if as_of >= oldest_kept}
-    return [key for key in collection.spec.target_keys if key not in current]
+    return [key for key in collection.dataset.target_keys if key not in current]
 
 
 async def _collect(name: str) -> None:

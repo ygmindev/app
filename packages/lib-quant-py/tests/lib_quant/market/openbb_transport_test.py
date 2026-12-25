@@ -8,9 +8,9 @@ import pandas as pd
 import pytest
 from lib_quant.market import (
     CompositeTransport,
+    DataSource,
     ExtractSourceNode,
     HttpTransport,
-    MarketSource,
     OpenBBTransport,
     PayloadFormat,
     SofrDataset,
@@ -184,22 +184,22 @@ def test_collectors_read_openbb_curves() -> None:
             {"2Y": 0.04545, "10Y": 0.0458},
         ),
     ]
-    for spec, url, command, frame, expected in cases:
+    for dataset, url, command, frame, expected in cases:
         result = asyncio.run(
             ExtractSourceNode(
-                spec=spec,
+                dataset=dataset,
                 transport=_FakeOpenBB(obb=_ns(command, _Command(frame))),
-                sources=[MarketSource(name="openbb", url=url, format_hint=PayloadFormat.JSON)],
+                sources=[DataSource(name="openbb", url=url, format_hint=PayloadFormat.JSON)],
             ).collect()
         )
-        assert {r.record_key: r[spec.primary_field] for r in result.records} == expected
+        assert {r.record_key: r[dataset.primary_field] for r in result.records} == expected
 
 
 def test_cross_source_freshness_merging_and_fallback() -> None:
     vendor_url = "https://vendor.example/treasuries.json"
     sources = [
-        MarketSource(name="openbb", url=OPENBB_TREASURY_URL, format_hint=PayloadFormat.JSON),
-        MarketSource(name="vendor", url=vendor_url, format_hint=PayloadFormat.JSON),
+        DataSource(name="openbb", url=OPENBB_TREASURY_URL, format_hint=PayloadFormat.JSON),
+        DataSource(name="vendor", url=vendor_url, format_hint=PayloadFormat.JSON),
     ]
 
     def _run(openbb_day: str | None, vendor_day: str) -> Any:
@@ -222,7 +222,7 @@ def test_cross_source_freshness_merging_and_fallback() -> None:
                 OPENBB_TREASURY_URL, [{"date": openbb_day, "year_2": 0.0476}]
             )
         agent = ExtractSourceNode(
-            spec=TreasuryDataset(target_keys=["2Y"]),
+            dataset=TreasuryDataset(target_keys=["2Y"]),
             transport=MockTransport(responses=responses),
             sources=sources,
         )

@@ -10,6 +10,7 @@ from lib_ai.model.llm.llm import Llm
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market import (
     CompositeTransport,
+    DataSource,
     DocumentDistiller,
     ExtractionTier,
     ExtractSourceNode,
@@ -18,7 +19,6 @@ from lib_quant.market import (
     HttpTransport,
     LlmExtractor,
     MarketRecord,
-    MarketSource,
     PayloadFormat,
     RateField,
     RawPayload,
@@ -48,9 +48,9 @@ def test_parses_keys() -> None:
 
 def test_treasury_record_pricing_and_spec_validation() -> None:
     as_of = date(2026, 11, 20)
-    spec = TreasuryDataset(target_keys=["3M", "10Y"])
+    dataset = TreasuryDataset(target_keys=["3M", "10Y"])
 
-    note = spec.build_and_validate(
+    note = dataset.build_and_validate(
         {
             "tenor": "10Y",
             "yield_rate": "4.92%",
@@ -65,7 +65,7 @@ def test_treasury_record_pricing_and_spec_validation() -> None:
     assert note is not None and not note.issues
     assert note["security_type"] == TreasurySecurityType.NOTE
 
-    mismatched_note = spec.build_and_validate(
+    mismatched_note = dataset.build_and_validate(
         {
             "tenor": "10Y",
             "yield_rate": "4.92%",
@@ -80,7 +80,7 @@ def test_treasury_record_pricing_and_spec_validation() -> None:
     assert mismatched_note is not None
     assert any(i.code == "PRICE_YIELD_MISMATCH" for i in mismatched_note.issues)
 
-    tbill = spec.build_and_validate(
+    tbill = dataset.build_and_validate(
         {"tenor": "US3M", "yield_rate": "4.24%", "price": "4.14", "as_of_date": "2026-11-20"},
         source_name="cnbc",
         source_url="https://quote.cnbc.com",
@@ -89,21 +89,21 @@ def test_treasury_record_pricing_and_spec_validation() -> None:
     assert any(i.code == "PRICE_OUT_OF_RANGE" for i in tbill.issues)
 
     undated = MarketRecord(record_key="10Y", values={"yield_rate": 0.04})
-    assert not spec.is_record_valid(undated)
-    assert spec.is_record_valid(undated.clone(as_of_date=as_of))
-    assert (spec.key_field, spec.primary_field, spec.required_fields) == (
+    assert not dataset.is_record_valid(undated)
+    assert dataset.is_record_valid(undated.clone(as_of_date=as_of))
+    assert (dataset.key_field, dataset.primary_field, dataset.required_fields) == (
         "tenor",
         "yield_rate",
         ("yield_rate",),
     )
-    assert next(iter(spec.field_synonyms)) == "tenor"
+    assert next(iter(dataset.field_synonyms)) == "tenor"
     assert not SwapDataset(target_keys=["2Y"]).is_record_valid(
         MarketRecord(record_key="2Y", values={"rate": 0.04})
     )
 
     extended_spec = TreasuryDataset(
         target_keys=["10Y"],
-        fields=(*spec.fields, RateField(name="bid_yield", synonyms=("bid",))),
+        fields=(*dataset.fields, RateField(name="bid_yield", synonyms=("bid",))),
     )
     extended_rec = extended_spec.build_and_validate(
         {"tenor": "10Y", "yield_rate": "4.50%", "bid_yield": "4.49%", "as_of_date": "2026-11-20"},
@@ -115,7 +115,7 @@ def test_treasury_record_pricing_and_spec_validation() -> None:
 
     col = TreasuryMarketService(
         extractor=HeuristicExtractor(),
-        spec=TreasuryDataset(target_keys=[Period(years=10), "3M", "9M"]),
+        dataset=TreasuryDataset(target_keys=[Period(years=10), "3M", "9M"]),
     )
     assert list(dict.fromkeys(s.name for s in col.sources)) == [
         "openbb",
@@ -123,7 +123,7 @@ def test_treasury_record_pricing_and_spec_validation() -> None:
         "derivative_logic",
     ]
     fred_keys = [FredTransport().record_key_for_url(s.url) for s in col.sources]
-    assert [k for k in fred_keys if k in col.spec.target_keys] == ["3M", "10Y"]
+    assert [k for k in fred_keys if k in col.dataset.target_keys] == ["3M", "10Y"]
 
 
 def test_http_transport_and_distiller_fingerprint_and_shell() -> None:
@@ -189,7 +189,7 @@ def test_http_transport_and_distiller_fingerprint_and_shell() -> None:
 
 def test_extractors_and_llm_grounding() -> None:
     async def _run() -> None:
-        spec = TreasuryDataset(target_keys=["2Y", "10Y"])
+        dataset = TreasuryDataset(target_keys=["2Y", "10Y"])
         distiller = DocumentDistiller()
         llm_calls = 0
 
@@ -223,7 +223,7 @@ def test_extractors_and_llm_grounding() -> None:
                         "https://x.example.com", "<html><body><p>x</p></body></html>"
                     ).clone(detected_format=PayloadFormat.HTML),
                 ),
-                spec,
+                dataset,
                 source_name="desk",
             )
         prose_doc = distiller.distill(
@@ -232,10 +232,10 @@ def test_extractors_and_llm_grounding() -> None:
                 "<html><body><h2>Desk as of 11/20/2026</h2>"
                 "<p>Benchmark 2-Yr Note trading at 99.99 (4.63% YTM).</p></body></html>",
             ).clone(detected_format=PayloadFormat.HTML),
-            signal_keywords=spec.signal_keywords,
+            signal_keywords=dataset.signal_keywords,
         )
         with patch.object(LlmExtractor, "_invoke", mock_llm):
-            res_prose = await llm_extractor.extract(prose_doc, spec, source_name="desk")
+            res_prose = await llm_extractor.extract(prose_doc, dataset, source_name="desk")
         assert llm_calls == 1 and len(res_prose.records) == 1
         assert res_prose.records[0].record_key == "2Y"
         assert any(i.code == "LLM_UNGROUNDED_RECORD" for i in res_prose.issues)
@@ -249,9 +249,9 @@ def test_extractors_and_llm_grounding() -> None:
                 "<tr><td>10 Year</td><td>4.78%</td><td>97.82</td></tr>"
                 "</tbody></table></body></html>",
             ).clone(detected_format=PayloadFormat.HTML),
-            signal_keywords=spec.signal_keywords,
+            signal_keywords=dataset.signal_keywords,
         )
-        res_tbl = await HeuristicExtractor().extract(tbl_doc, spec, source_name="tbl")
+        res_tbl = await HeuristicExtractor().extract(tbl_doc, dataset, source_name="tbl")
         assert res_tbl.tier == ExtractionTier.DETERMINISTIC_TABLE and len(res_tbl.records) == 2
 
     asyncio.run(_run())
@@ -293,12 +293,12 @@ def test_collector_merges_sources_concurrently() -> None:
     )
     result = asyncio.run(
         ExtractSourceNode(
-            spec=TreasuryDataset(target_keys=["3M", "10Y"]),
+            dataset=TreasuryDataset(target_keys=["3M", "10Y"]),
             transport=transport,
             sources=[
-                MarketSource(name="marketwatch", url=mw_url),
-                MarketSource(name="treasury_xml", url=xml_url, format_hint=PayloadFormat.XML),
-                MarketSource(name="fminvest", url=fm_url, format_hint=PayloadFormat.HTML),
+                DataSource(name="marketwatch", url=mw_url),
+                DataSource(name="treasury_xml", url=xml_url, format_hint=PayloadFormat.XML),
+                DataSource(name="fminvest", url=fm_url, format_hint=PayloadFormat.HTML),
             ],
         ).collect()
     )

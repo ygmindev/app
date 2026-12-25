@@ -12,7 +12,7 @@ class CompositeTransport(BaseTransport):
     """
     Multi-tier transport waterfall: tries fast `HttpTransport` first, and automatically
     escalates to `BrowserTransport` (when available) if blocked or unhydrated.
-    Transports that don't `supports` a URL (e.g. `FredTransport` for `fred://`,
+    Transports whose `is_supported` is False for a URL (e.g. `FredTransport` for `fred://`,
     `OpenBBTransport` for `openbb://`) are skipped, so one collector can mix web
     pages and API series.
     """
@@ -29,7 +29,7 @@ class CompositeTransport(BaseTransport):
 
     def record_key_for_url(self, url: str) -> str | None:
         for transport in self.transports:
-            if transport.supports(url):
+            if transport.is_supported(url):
                 key = transport.record_key_for_url(url)
                 if key is not None:
                     return key
@@ -48,7 +48,7 @@ class CompositeTransport(BaseTransport):
     ) -> RawPayload:
         first_failure: RawPayload | None = None
         for transport in self.transports:
-            if not transport.supports(url):
+            if not transport.is_supported(url):
                 continue
             if isinstance(transport, BrowserTransport) and not transport.is_available():
                 continue

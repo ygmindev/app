@@ -23,19 +23,19 @@ from lib_shared.database.utils.database.database import Database
 
 class MarketDataLoader(BaseModel):
     """
-    Domain-bound reader over saved `MarketDataPoint` observations for `spec`.
+    Domain-bound reader over saved `MarketDataPoint` observations for `dataset`.
 
     Choosing among sources happens at read time from the order of `sources`: the
     first is preferred and later ones fill what it doesn't have. Keys are record
-    keys (`"5Y"`) or `Period`s; `None` uses `spec.target_keys`.
+    keys (`"5Y"`) or `Period`s; `None` uses `dataset.target_keys`.
 
     - `at`: one row per key (`record_key`, `as_of_date`, `source`, `<field>`, ...);
-      with `as_of_date=None`, each key uses its latest value within `spec.max_age_days`
+      with `as_of_date=None`, each key uses its latest value within `dataset.max_age_days`
     - `history`: wide time series, one row per date with `<field>_<key>` columns
     - `resolve`: the full `ResolvedMarket` for one date, with records and issues
     """
 
-    spec: Dataset
+    dataset: Dataset
     database: Database
     sources: list[str] = Field(
         default_factory=lambda: [source.value for source in MarketSourceName]
@@ -43,13 +43,13 @@ class MarketDataLoader(BaseModel):
 
     async def _resolve_points(
         self,
-        spec: Dataset,
+        dataset: Dataset,
         sources: list[str],
         *,
         as_of_date: date | None = None,
         fields: list[str] | None = None,
     ) -> ResolvedMarket:
-        query = self._query(spec, sources, fields)
+        query = self._query(dataset, sources, fields)
         if as_of_date is not None:
             query["as_of_date"] = as_of_date
         else:
@@ -57,11 +57,11 @@ class MarketDataLoader(BaseModel):
                 query, MarketDataPoint, limit=1, sort=[("as_of_date", -1)]
             )
             if not newest.result:
-                return MarketResolver(spec=spec).resolve([])
-            oldest_kept = newest.result[0].as_of_date - timedelta(days=spec.max_age_days)
+                return MarketResolver(dataset=dataset).resolve([])
+            oldest_kept = newest.result[0].as_of_date - timedelta(days=dataset.max_age_days)
             query["as_of_date"] = {"$gte": oldest_kept}
         points = (await self.database.find(query, MarketDataPoint)).result
-        return MarketResolver(spec=spec).resolve(self._observations(points, sources))
+        return MarketResolver(dataset=dataset).resolve(self._observations(points, sources))
 
     async def resolve(
         self,
@@ -72,7 +72,7 @@ class MarketDataLoader(BaseModel):
     ) -> ResolvedMarket:
         """Resolve one date's data (the latest by default) into records and issues."""
         return await self._resolve_points(
-            self._scoped_spec(keys),
+            self._scoped_dataset(keys),
             list(sources or self.sources),
             as_of_date=as_of_date,
         )
@@ -89,15 +89,15 @@ class MarketDataLoader(BaseModel):
         Long-format snapshot: one row per key
         (`record_key`, `as_of_date`, `source`, `<field>`, ...).
         """
-        spec = self._scoped_spec(keys)
-        resolved_fields = self._fields(spec, fields)
+        dataset = self._scoped_dataset(keys)
+        resolved_fields = self._fields(dataset, fields)
         resolved = await self._resolve_points(
-            spec,
+            dataset,
             list(sources or self.sources),
             as_of_date=as_of_date,
             fields=resolved_fields,
         )
-        return self._snapshot(spec, resolved_fields, resolved.rows)
+        return self._snapshot(dataset, resolved_fields, resolved.rows)
 
     async def history(
         self,
@@ -109,57 +109,59 @@ class MarketDataLoader(BaseModel):
         sources: Sequence[str] | None = None,
     ) -> TableData:
         """The `fields` (all by default) of each key on every date in `start`..`end`."""
-        spec = self._scoped_spec(keys)
-        resolved_fields = self._fields(spec, fields)
+        dataset = self._scoped_dataset(keys)
+        resolved_fields = self._fields(dataset, fields)
         resolved_sources = list(sources or self.sources)
-        query = self._query(spec, resolved_sources, resolved_fields)
+        query = self._query(dataset, resolved_sources, resolved_fields)
         window = {op: bound for op, bound in (("$gte", start), ("$lte", end)) if bound}
         if window:
             query["as_of_date"] = window
         points = (await self.database.find(query, MarketDataPoint)).result
-        return self._table(spec, resolved_fields, resolved_sources, points)
+        return self._table(dataset, resolved_fields, resolved_sources, points)
 
-    def _scoped_spec(self, keys: Sequence[str | Period] | None) -> Dataset:
+    def _scoped_dataset(self, keys: Sequence[str | Period] | None) -> Dataset:
         if keys is None:
-            return self.spec
+            return self.dataset
         labels = [key.label if isinstance(key, Period) else key for key in keys]
-        return self.spec.clone(target_keys=labels)
+        return self.dataset.clone(target_keys=labels)
 
     @staticmethod
-    def _fields(spec: Dataset, fields: Sequence[str] | None) -> list[str] | None:
+    def _fields(dataset: Dataset, fields: Sequence[str] | None) -> list[str] | None:
         if fields is None:
             return None
-        stored = list(spec.stored_fields)
+        stored = list(dataset.stored_fields)
         unknown = [f for f in fields if f not in stored]
         if not fields or unknown:
-            raise ValueError(f"fields must be among {stored} for {spec.domain}; got {list(fields)}")
+            raise ValueError(
+                f"fields must be among {stored} for {dataset.domain}; got {list(fields)}"
+            )
         return list(fields)
 
     @staticmethod
     def _query(
-        spec: Dataset,
+        dataset: Dataset,
         sources: list[str],
         fields: list[str] | None = None,
     ) -> dict[str, Any]:
         query: dict[str, Any] = {
-            "domain": str(spec.domain),
+            "domain": str(dataset.domain),
             "source": {"$in": sources},
         }
-        if spec.target_keys:
-            query["record_key"] = {"$in": list(spec.target_keys)}
+        if dataset.target_keys:
+            query["record_key"] = {"$in": list(dataset.target_keys)}
         if fields is not None:
             query["field_name"] = {"$in": fields}
         return query
 
     @staticmethod
     def _snapshot(
-        spec: Dataset,
+        dataset: Dataset,
         fields: list[str] | None,
         rows: list[ResolvedObservation],
     ) -> TableData:
         if fields is None:
             present = {row.field_name for row in rows}
-            fields = [f for f in spec.stored_fields if f in present]
+            fields = [f for f in dataset.stored_fields if f in present]
         if not rows:
             return TableData.from_dict(
                 {
@@ -170,7 +172,7 @@ class MarketDataLoader(BaseModel):
                 }
             )
 
-        target_keys = list(spec.target_keys) or sorted({row.record_key for row in rows})
+        target_keys = list(dataset.target_keys) or sorted({row.record_key for row in rows})
         chosen = {(row.record_key, row.field_name): row for row in rows}
         dates_by_key: dict[str, date] = {}
         source_by_key: dict[str, tuple[int, str]] = {}
@@ -198,14 +200,14 @@ class MarketDataLoader(BaseModel):
 
     @staticmethod
     def _table(
-        spec: Dataset,
+        dataset: Dataset,
         fields: list[str] | None,
         sources: list[str],
         points: list[MarketDataPoint],
     ) -> TableData:
         if fields is None:
             present = {point.field_name for point in points}
-            fields = [f for f in spec.stored_fields if f in present]
+            fields = [f for f in dataset.stored_fields if f in present]
         rank = {source: position for position, source in enumerate(sources, 1)}
         best: dict[tuple[date, str, str], MarketDataPoint] = {}
         for point in points:
@@ -215,7 +217,7 @@ class MarketDataLoader(BaseModel):
                 best[slot] = point
 
         dates = sorted({as_of for as_of, _, _ in best})
-        target_keys = list(spec.target_keys) or sorted({key for _, key, _ in best})
+        target_keys = list(dataset.target_keys) or sorted({key for _, key, _ in best})
         columns: dict[str, list[Any]] = {"as_of_date": dates}
         for field_name in fields:
             for key in target_keys:

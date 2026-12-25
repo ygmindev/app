@@ -6,6 +6,7 @@ from lib_quant.market.models.collection.market_collection import SourceCollectio
 from lib_quant.market.models.collection.market_collection_state import (
     MarketCollectionState,
 )
+from lib_quant.market.models.data_source.data_source import DataSource
 from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.distiller.document_distiller import DocumentDistiller
 from lib_quant.market.models.extractor.base_extractor import BaseExtractor
@@ -14,7 +15,6 @@ from lib_quant.market.models.market_record.market_record import (
     MarketRecord,
     mixed_as_of_dates_issue,
 )
-from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.provenance.provenance import (
     SourceAttemptTrace,
     ValidationIssue,
@@ -28,7 +28,7 @@ from lib_shared.core.utils.logger.logger import logger
 class ExtractSourceNode(GraphNode[MarketCollectionState]):
     """
     Leaf graph node that concurrently fetches, distills, extracts, validates, and merges
-    records across a group of `MarketSource` endpoints using a single `extractor`.
+    records across a group of `DataSource` endpoints using a single `extractor`.
 
     Exposes `extractor` via `node` so `Chargeable` and `Closeable` on composite
     parents (`FallbackNode`, `ParallelNode`, `DirectedAcyclicGraph`) walk straight
@@ -36,8 +36,8 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
     """
 
     name: str = Field(default="extract_source")
-    spec: Dataset = Field()
-    sources: list[MarketSource] = Field(default_factory=list)
+    dataset: Dataset = Field()
+    sources: list[DataSource] = Field(default_factory=list)
     rank: int = Field(default=1)
     transport: BaseTransport = Field(default_factory=CompositeTransport)
     distiller: DocumentDistiller = Field(default_factory=DocumentDistiller)
@@ -55,25 +55,25 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
         self,
         records_by_key: dict[str, MarketRecord],
     ) -> tuple[list[str], list[str]]:
-        if not self.spec.target_keys:
+        if not self.dataset.target_keys:
             return [], []
         missing: list[str] = []
         incomplete: list[str] = []
-        for k in self.spec.target_keys:
+        for k in self.dataset.target_keys:
             rec = records_by_key.get(k)
             if rec is None:
                 missing.append(k)
-            elif not self.spec.is_record_valid(rec):
+            elif not self.dataset.is_record_valid(rec):
                 incomplete.append(k)
         return missing, incomplete
 
     async def _fetch_and_extract(
         self,
-        endpoint: MarketSource,
+        endpoint: DataSource,
     ) -> tuple[SourceAttemptTrace, list[MarketRecord]]:
         logger.info(
             "extract_source.collect domain=%s source=%s url=%s",
-            self.spec.domain,
+            self.dataset.domain,
             endpoint.name,
             endpoint.url,
         )
@@ -97,9 +97,9 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
 
         doc = self.distiller.distill(
             payload,
-            signal_keywords=self.spec.signal_keywords,
-            meta_keywords=self.spec.meta_keywords,
-            is_row_label=self.spec.is_row_label,
+            signal_keywords=self.dataset.signal_keywords,
+            meta_keywords=self.dataset.meta_keywords,
+            is_row_label=self.dataset.is_row_label,
         )
         if doc.is_unhydrated_shell:
             trace = SourceAttemptTrace(
@@ -116,7 +116,7 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
 
         extraction = await self.extractor.extract(
             doc,
-            self.spec,
+            self.dataset,
             source_name=endpoint.name,
         )
         attempt_issues = list(extraction.issues)
@@ -150,7 +150,7 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
         accepted = 0
         fields_contributed = 0
         for candidate in candidates:
-            if not self.spec.is_record_valid(candidate):
+            if not self.dataset.is_record_valid(candidate):
                 continue
             accepted += 1
             key = candidate.record_key
@@ -172,7 +172,7 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
                     leader, follower = existing, candidate
                 merged, filled = leader.merge_missing_from(
                     follower,
-                    fields=self.spec.mergeable_fields,
+                    fields=self.dataset.mergeable_fields,
                 )
                 records_by_key[key] = merged
                 fields_contributed += len(filled)
@@ -195,12 +195,12 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
             and existing.as_of_date != candidate.as_of_date
         ):
             return
-        m1 = self.spec.primary_metric(existing)
-        m2 = self.spec.primary_metric(candidate)
+        m1 = self.dataset.primary_metric(existing)
+        m2 = self.dataset.primary_metric(candidate)
         if m1 is None or m2 is None:
             return
         diff = abs(m1 - m2)
-        if diff > self.spec.discrepancy_tolerance:
+        if diff > self.dataset.discrepancy_tolerance:
             cross_issues.append(
                 ValidationIssue(
                     field_name=existing.record_key,
@@ -214,9 +214,9 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
                 )
             )
 
-    def _is_wanted(self, source: MarketSource) -> bool:
+    def _is_wanted(self, source: DataSource) -> bool:
         key = self.transport.record_key_for_url(source.url)
-        return not (self.spec.target_keys and key and key not in self.spec.target_keys)
+        return not (self.dataset.target_keys and key and key not in self.dataset.target_keys)
 
     async def collect(self) -> SourceCollection:
         records_map: dict[str, MarketRecord] = {}
@@ -231,8 +231,8 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
 
         missing, incomplete = self._incomplete_or_missing_keys(records_map)
         ordered_records = (
-            [records_map[k] for k in self.spec.target_keys if k in records_map]
-            if self.spec.target_keys
+            [records_map[k] for k in self.dataset.target_keys if k in records_map]
+            if self.dataset.target_keys
             else list(records_map.values())
         )
         mixed_dates = mixed_as_of_dates_issue(ordered_records)
@@ -240,11 +240,11 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
             cross_issues.append(mixed_dates)
 
         return SourceCollection(
-            domain=self.spec.domain,
+            domain=self.dataset.domain,
             source=self._source_name,
             rank=self.rank,
             records=ordered_records,
-            target_keys=list(self.spec.target_keys),
+            target_keys=list(self.dataset.target_keys),
             missing_keys=missing,
             incomplete_keys=incomplete,
             attempts=attempts,
@@ -257,11 +257,11 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
         except Exception as exc:
             logger.warn("extract_source_node.failed source=%s error=%r", self._source_name, exc)
             collected = SourceCollection(
-                domain=self.spec.domain,
+                domain=self.dataset.domain,
                 source=self._source_name,
                 rank=self.rank,
-                target_keys=list(self.spec.target_keys),
-                missing_keys=list(self.spec.target_keys),
+                target_keys=list(self.dataset.target_keys),
+                missing_keys=list(self.dataset.target_keys),
                 error=f"{type(exc).__name__}: {exc}"[:300],
             )
         return params.clone(sources=[*params.sources, collected])

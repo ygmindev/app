@@ -63,7 +63,7 @@ class HttpTransport(BaseTransport):
     _client: httpx.AsyncClient | None = PrivateField(default=None)
     _loop: asyncio.AbstractEventLoop | None = PrivateField(default=None)
 
-    def supports(self, url: str) -> bool:
+    def is_supported(self, url: str) -> bool:
         return url.startswith(("http://", "https://"))
 
     def _ensure_client(self) -> httpx.AsyncClient:
@@ -147,7 +147,7 @@ class HttpTransport(BaseTransport):
                 text=body[:2000],
                 error_message="Anti-bot challenge detected in HTML body",
             )
-        detected_format = self.sniff_format(body, payload.content_type, format_hint)
+        detected_format = self.infer_format(body, payload.content_type, format_hint)
         if detected_format == PayloadFormat.HTML and _is_unhydrated_html(body):
             return payload.clone(
                 status=TransportStatus.UNHYDRATED_SHELL,

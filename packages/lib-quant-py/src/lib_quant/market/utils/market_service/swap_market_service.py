@@ -2,9 +2,9 @@ from lib_quant.market.constants import (
     MarketSourceName,
     PayloadFormat,
 )
+from lib_quant.market.models.data_source.data_source import DataSource
 from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.dataset.swap_dataset import SwapDataset
-from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.transport.openbb_transport import OPENBB_URL_PREFIX
 from lib_quant.market.utils.data_service.base_data_service import BaseDataService
 from lib_quant.market.utils.market_service.derivative_logic_source import (
@@ -15,9 +15,9 @@ from lib_shared.core.utils.field.field import Field
 OPENBB_OIS_URL = OPENBB_URL_PREFIX + "cftc.ois_curve?provider=cftc"
 
 
-def _default_swap_sources() -> list[MarketSource]:
+def _default_swap_sources() -> list[DataSource]:
     return [
-        MarketSource(
+        DataSource(
             name=MarketSourceName.OPENBB,
             url=OPENBB_OIS_URL,
             format_hint=PayloadFormat.JSON,
@@ -34,5 +34,5 @@ class SwapMarketService(BaseDataService):
     3. Derivative Logic dashboard (scraped; same-day, 2Y-10Y)
     """
 
-    spec: Dataset = Field(default_factory=SwapDataset)
-    sources: list[MarketSource] = Field(default_factory=_default_swap_sources)
+    dataset: Dataset = Field(default_factory=SwapDataset)
+    sources: list[DataSource] = Field(default_factory=_default_swap_sources)

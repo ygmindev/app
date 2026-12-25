@@ -90,18 +90,18 @@ def test_collectors_map_fred_series() -> None:
             {"OVERNIGHT": 0.0391, "AVG_30D": 0.0392},
         ),
     ]
-    for service_cls, spec, values, expected in cases:
+    for service_cls, dataset, values, expected in cases:
         transport = _FakeFredTransport(
             api_key="k", series={sid: pd.Series([v], index=idx) for sid, v in values.items()}
         )
-        service = service_cls(extractor=HeuristicExtractor(), spec=spec, transport=transport)
+        service = service_cls(extractor=HeuristicExtractor(), dataset=dataset, transport=transport)
         result = asyncio.run(
             ExtractSourceNode(
-                spec=spec,
+                dataset=dataset,
                 transport=transport,
                 sources=[s for s in service.sources if s.name == "fred"],
             ).collect()
         )
         assert sorted(transport.call_log) == sorted(values)
-        assert {r.record_key: r[spec.primary_field] for r in result.records} == expected
+        assert {r.record_key: r[dataset.primary_field] for r in result.records} == expected
         assert all(r.as_of_date == date(2026, 11, 19) for r in result.records)

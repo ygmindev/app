@@ -25,7 +25,7 @@ class BrowserTransport(BaseTransport):
     _loop: asyncio.AbstractEventLoop | None = PrivateField(default=None)
     _lock: asyncio.Lock | None = PrivateField(default=None)
 
-    def supports(self, url: str) -> bool:
+    def is_supported(self, url: str) -> bool:
         return url.startswith(("http://", "https://"))
 
     @staticmethod
@@ -109,7 +109,7 @@ class BrowserTransport(BaseTransport):
                 status=TransportStatus.SUCCESS if http_status < 400 else TransportStatus.BLOCKED,
                 http_status=http_status,
                 content_type="text/html",
-                detected_format=self.sniff_format(html, "text/html", format_hint),
+                detected_format=self.infer_format(html, "text/html", format_hint),
                 text=html,
                 latency_ms=latency_ms,
             )

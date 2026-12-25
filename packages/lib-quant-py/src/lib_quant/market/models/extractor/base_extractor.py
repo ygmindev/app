@@ -17,7 +17,7 @@ class BaseExtractor(BaseModel):
     async def extract(
         self,
         doc: DistilledDocument,
-        spec: Dataset,
+        dataset: Dataset,
         *,
         source_name: str,
     ) -> ExtractionResult:

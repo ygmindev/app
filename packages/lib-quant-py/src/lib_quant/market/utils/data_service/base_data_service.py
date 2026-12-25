@@ -7,9 +7,9 @@ from lib_ai.data.table_data import TableData
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.models.collection.data_collection_graph import DataCollectionGraph
 from lib_quant.market.models.collection.market_collection import MarketCollection
+from lib_quant.market.models.data_source.data_source import DataSource
 from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.extractor.base_extractor import BaseExtractor
-from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.resolution.resolved_market import ResolvedMarket
 from lib_quant.market.models.transport.base_transport import BaseTransport
 from lib_quant.market.utils.market_data_loader.market_data_loader import MarketDataLoader
@@ -20,8 +20,8 @@ from lib_shared.database.utils.database.database import Database
 
 
 class BaseDataService(Closeable, BaseModel):
-    spec: Dataset
-    sources: list[MarketSource] = Field(default_factory=list)
+    dataset: Dataset
+    sources: list[DataSource] = Field(default_factory=list)
     database: Database | None = Field(default_factory=Database.current)
     extractor: BaseExtractor | list[BaseExtractor] | None = Field(default=None)
     transport: BaseTransport | None = Field(default=None)
@@ -30,13 +30,13 @@ class BaseDataService(Closeable, BaseModel):
 
     @property
     def domain(self) -> str:
-        return self.spec.domain
+        return self.dataset.domain
 
     @property
     def collector(self) -> DataCollectionGraph:
         if self._collector is None:
             kwargs: dict[str, Any] = {
-                "spec": self.spec,
+                "dataset": self.dataset,
                 "sources": self.sources,
                 "database": self.database,
             }
@@ -53,7 +53,7 @@ class BaseDataService(Closeable, BaseModel):
             raise ValueError(f"{type(self).__name__} requires `database` to read saved market data")
         configured = list(dict.fromkeys(source.name for source in self.sources))
         kwargs: dict[str, Any] = {
-            "spec": self.spec,
+            "dataset": self.dataset,
             "database": self.database,
         }
         if configured:

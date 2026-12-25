@@ -11,11 +11,11 @@ from lib_ai.model.llm.constants import LLM_PROVIDER
 from lib_ai.model.llm.llm import Llm
 from lib_quant.market import (
     CachedTransport,
+    DataSource,
     HeuristicExtractor,
     LlmExtractor,
     MarketCollectionState,
     MarketDomain,
-    MarketSource,
     PayloadFormat,
     SofrDataset,
     SofrMarketService,
@@ -63,17 +63,17 @@ def test_services_share_cached_transport_and_fallback() -> None:
     shared_cache = CachedTransport(inner=raw_transport, ttl_seconds=60.0)
     services = [
         TreasuryMarketService(
-            spec=TreasuryDataset(target_keys=["2Y"]),
+            dataset=TreasuryDataset(target_keys=["2Y"]),
             transport=shared_cache,
             extractor=HeuristicExtractor(),
         ),
         SofrMarketService(
-            spec=SofrDataset(target_keys=["OVERNIGHT"]),
+            dataset=SofrDataset(target_keys=["OVERNIGHT"]),
             transport=shared_cache,
             extractor=HeuristicExtractor(),
         ),
         SwapMarketService(
-            spec=SwapDataset(target_keys=["2Y"]),
+            dataset=SwapDataset(target_keys=["2Y"]),
             transport=shared_cache,
             extractor=HeuristicExtractor(),
         ),
@@ -98,8 +98,8 @@ def test_services_share_cached_transport_and_fallback() -> None:
         )
 
     llm_service = TreasuryMarketService(
-        spec=TreasuryDataset(target_keys=["2Y"]),
-        sources=[MarketSource(name="desk_llm", url=prose_url, format_hint=PayloadFormat.HTML)],
+        dataset=TreasuryDataset(target_keys=["2Y"]),
+        sources=[DataSource(name="desk_llm", url=prose_url, format_hint=PayloadFormat.HTML)],
         transport=shared_cache,
         extractor=[
             HeuristicExtractor(),

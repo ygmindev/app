@@ -94,7 +94,7 @@ class Dataset(BaseModel):
         return {f.name: f.synonyms for f in self.all_fields}
 
     def is_context_relevant(self, text: Any) -> bool:
-        """False when a block title or row label names a product outside this spec."""
+        """False when a block title or row label names a product outside this dataset."""
         if text is None:
             return True
         label = str(text)

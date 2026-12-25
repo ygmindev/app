@@ -42,7 +42,7 @@ class HeuristicExtractor(BaseExtractor):
     async def extract(
         self,
         doc: DistilledDocument,
-        spec: Dataset,
+        dataset: Dataset,
         *,
         source_name: str,
     ) -> ExtractionResult:
@@ -54,13 +54,13 @@ class HeuristicExtractor(BaseExtractor):
         for blk in ranked_blocks:
             if blk.block_type == SemanticBlockType.TEXT_SNIPPET:
                 continue
-            if not spec.is_context_relevant(blk.title):
+            if not dataset.is_context_relevant(blk.title):
                 continue
 
             ctx_date = blk.context_date or doc.context_date
 
             if blk.block_type == SemanticBlockType.TABLE:
-                recs = self._extract_from_table(doc, blk, spec, source_name, ctx_date)
+                recs = self._extract_from_table(doc, blk, dataset, source_name, ctx_date)
                 tier = ExtractionTier.DETERMINISTIC_TABLE
             elif blk.block_type in {
                 SemanticBlockType.STRUCTURED_FEED,
@@ -71,10 +71,10 @@ class HeuristicExtractor(BaseExtractor):
                     if blk.block_type == SemanticBlockType.STRUCTURED_FEED
                     else ExtractionTier.DETERMINISTIC_SCRIPT_JSON
                 )
-                recs = self._extract_from_records(doc, blk, spec, source_name, ctx_date)
+                recs = self._extract_from_records(doc, blk, dataset, source_name, ctx_date)
             elif blk.block_type == SemanticBlockType.KEY_VALUE:
                 tier = ExtractionTier.DETERMINISTIC_KV
-                recs = self._extract_from_kv(doc, blk, spec, source_name, ctx_date)
+                recs = self._extract_from_kv(doc, blk, dataset, source_name, ctx_date)
             else:
                 continue
 
@@ -87,7 +87,7 @@ class HeuristicExtractor(BaseExtractor):
                     else:
                         merged, _ = best_records[r.record_key].merge_missing_from(
                             r,
-                            fields=spec.mergeable_fields,
+                            fields=dataset.mergeable_fields,
                         )
                         best_records[r.record_key] = merged
 
@@ -170,29 +170,31 @@ class HeuristicExtractor(BaseExtractor):
         self,
         doc: DistilledDocument,
         blk: SemanticBlock,
-        spec: Dataset,
+        dataset: Dataset,
         source_name: str,
         ctx_date: Any,
     ) -> list[MarketRecord]:
         if not blk.rows:
             return []
 
-        synonyms = spec.field_synonyms
+        synonyms = dataset.field_synonyms
         key_field = next(iter(synonyms.keys()))
         field_map = self._match_field_map(blk.headers, synonyms)
         col_by_hdr = {h: idx for idx, h in enumerate(blk.headers)}
 
         if key_field not in field_map and blk.rows:
-            col0_hits = sum(1 for r in blk.rows[:10] if r and spec.normalize_key(r[0]) is not None)
+            col0_hits = sum(
+                1 for r in blk.rows[:10] if r and dataset.normalize_key(r[0]) is not None
+            )
             if col0_hits >= 1:
                 hdr0 = blk.headers[0] if blk.headers and blk.headers[0] else "__col_0"
                 field_map[key_field] = hdr0
                 col_by_hdr[hdr0] = 0
 
-        if spec.primary_field not in field_map:
+        if dataset.primary_field not in field_map:
             latest = DateParser.latest_dated_column(blk.headers)
             if latest is not None:
-                field_map[spec.primary_field] = blk.headers[latest[0]]
+                field_map[dataset.primary_field] = blk.headers[latest[0]]
                 col_by_hdr[blk.headers[latest[0]]] = latest[0]
 
         records: list[MarketRecord] = []
@@ -204,13 +206,13 @@ class HeuristicExtractor(BaseExtractor):
                 if col_idx is not None and 0 <= col_idx < len(row):
                     item[canonical] = row[col_idx]
 
-            rec = spec.build_and_validate(
+            rec = dataset.build_and_validate(
                 item,
                 source_name=source_name,
                 source_url=doc.url,
                 context_date=ctx_date,
             )
-            if rec is not None and spec.is_record_valid(rec):
+            if rec is not None and dataset.is_record_valid(rec):
                 if rec.record_key not in seen:
                     seen.add(rec.record_key)
                     records.append(rec)
@@ -221,7 +223,7 @@ class HeuristicExtractor(BaseExtractor):
         self,
         doc: DistilledDocument,
         blk: SemanticBlock,
-        spec: Dataset,
+        dataset: Dataset,
         source_name: str,
         ctx_date: Any,
     ) -> list[MarketRecord]:
@@ -236,7 +238,7 @@ class HeuristicExtractor(BaseExtractor):
                     seen_k.add(k)
                     all_keys.append(k)
 
-        synonyms = spec.field_synonyms
+        synonyms = dataset.field_synonyms
         field_map = self._match_field_map(all_keys, synonyms)
 
         records_by_key: dict[str, MarketRecord] = {}
@@ -247,27 +249,29 @@ class HeuristicExtractor(BaseExtractor):
                 if src_key in raw_rec:
                     item[canonical] = raw_rec[src_key]
 
-            rec = spec.build_and_validate(
+            rec = dataset.build_and_validate(
                 item,
                 source_name=source_name,
                 source_url=doc.url,
                 context_date=ctx_date,
             )
-            if rec is not None and spec.is_record_valid(rec):
+            if rec is not None and dataset.is_record_valid(rec):
                 if rec.record_key not in records_by_key:
                     records_by_key[rec.record_key] = rec
 
             wide_key_cols: dict[str, str] = {}
             for k in raw_rec:
-                norm_k = spec.normalize_key(k)
-                if norm_k is not None and (not spec.target_keys or norm_k in spec.target_keys):
+                norm_k = dataset.normalize_key(k)
+                if norm_k is not None and (
+                    not dataset.target_keys or norm_k in dataset.target_keys
+                ):
                     wide_key_cols[norm_k] = k
 
             if wide_key_cols:
                 row_date = (
                     raw_rec.get(field_map["as_of_date"]) if "as_of_date" in field_map else ctx_date
                 )
-                primary_val_field = spec.primary_field
+                primary_val_field = dataset.primary_field
                 for key_id, src_col in wide_key_cols.items():
                     if key_id in records_by_key:
                         continue
@@ -279,13 +283,13 @@ class HeuristicExtractor(BaseExtractor):
                         primary_val_field: val,
                         "as_of_date": row_date,
                     }
-                    w_rec = spec.build_and_validate(
+                    w_rec = dataset.build_and_validate(
                         w_item,
                         source_name=source_name,
                         source_url=doc.url,
                         context_date=ctx_date,
                     )
-                    if w_rec is not None and spec.is_record_valid(w_rec):
+                    if w_rec is not None and dataset.is_record_valid(w_rec):
                         records_by_key[w_rec.record_key] = w_rec
 
         return list(records_by_key.values())
@@ -294,30 +298,30 @@ class HeuristicExtractor(BaseExtractor):
         self,
         doc: DistilledDocument,
         blk: SemanticBlock,
-        spec: Dataset,
+        dataset: Dataset,
         source_name: str,
         ctx_date: Any,
     ) -> list[MarketRecord]:
         if not blk.kv_pairs:
             return []
 
-        field_map = self._match_field_map(list(blk.kv_pairs.keys()), spec.field_synonyms)
+        field_map = self._match_field_map(list(blk.kv_pairs.keys()), dataset.field_synonyms)
         item: dict[str, Any] = {}
         if "record_key" not in item and doc.page_title:
-            inferred = spec.normalize_key(doc.page_title)
+            inferred = dataset.normalize_key(doc.page_title)
             if inferred:
                 item["record_key"] = inferred
 
         for canonical, src_key in field_map.items():
             item[canonical] = blk.kv_pairs[src_key]
 
-        rec = spec.build_and_validate(
+        rec = dataset.build_and_validate(
             item,
             source_name=source_name,
             source_url=doc.url,
             context_date=ctx_date,
         )
-        if rec is None or not spec.is_record_valid(rec):
+        if rec is None or not dataset.is_record_valid(rec):
             return []
 
         return [rec]

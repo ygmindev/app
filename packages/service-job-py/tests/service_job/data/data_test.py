@@ -16,7 +16,7 @@ _TODAY = date(2026, 12, 22)
 
 def _collection(*sources: dict[str, date]) -> MarketCollection:
     return MarketCollection(
-        spec=TreasuryDataset(target_keys=["2Y", "10Y"]),
+        dataset=TreasuryDataset(target_keys=["2Y", "10Y"]),
         sources=[
             SourceCollection(
                 domain="TREASURY",

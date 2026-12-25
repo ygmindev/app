@@ -27,7 +27,7 @@ class MockTransport(BaseTransport):
                 error_message="down",
             )
         payload = self.responses[url]
-        fmt = self.sniff_format(payload.text, payload.content_type, format_hint)
+        fmt = self.infer_format(payload.text, payload.content_type, format_hint)
         return payload.clone(detected_format=fmt)
 
 

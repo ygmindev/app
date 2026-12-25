@@ -33,7 +33,7 @@ class OpenBBTransport(BaseTransport):
     timeout_seconds: float = Field(default=90.0)
     lookback_days: int = Field(default=14)
 
-    def supports(self, url: str) -> bool:
+    def is_supported(self, url: str) -> bool:
         return url.startswith(OPENBB_URL_PREFIX)
 
     async def fetch(

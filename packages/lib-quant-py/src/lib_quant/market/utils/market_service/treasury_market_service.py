@@ -2,9 +2,9 @@ from lib_quant.market.constants import (
     MarketSourceName,
     PayloadFormat,
 )
+from lib_quant.market.models.data_source.data_source import DataSource
 from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.dataset.treasury_dataset import TreasuryDataset
-from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.transport.fred_transport import (
     FRED_TREASURY_SERIES,
     FRED_URL_PREFIX,
@@ -21,15 +21,15 @@ OPENBB_TREASURY_URL = (
 )
 
 
-def _default_treasury_sources() -> list[MarketSource]:
+def _default_treasury_sources() -> list[DataSource]:
     return [
-        MarketSource(
+        DataSource(
             name=MarketSourceName.OPENBB,
             url=OPENBB_TREASURY_URL,
             format_hint=PayloadFormat.JSON,
         ),
         *[
-            MarketSource(
+            DataSource(
                 name=MarketSourceName.FRED,
                 url=f"{FRED_URL_PREFIX}{symbol}",
                 format_hint=PayloadFormat.JSON,
@@ -41,15 +41,5 @@ def _default_treasury_sources() -> list[MarketSource]:
 
 
 class TreasuryMarketService(BaseDataService):
-    """
-    US Treasury market service collecting par yields from three ranked sources:
-    1. OpenBB (Federal Reserve constant-maturity yields, prior day's close)
-    2. FRED (`DGS*` series via `fredapi`; needs `SERVER_FRED_API_KEY`)
-    3. Derivative Logic dashboard (scraped; same-day, 2Y-30Y)
-
-    None of them quote prices, coupons or CUSIPs; add a custom `MarketSource` for
-    those.
-    """
-
-    spec: Dataset = Field(default_factory=TreasuryDataset)
-    sources: list[MarketSource] = Field(default_factory=_default_treasury_sources)
+    dataset: Dataset = Field(default_factory=TreasuryDataset)
+    sources: list[DataSource] = Field(default_factory=_default_treasury_sources)

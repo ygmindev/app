@@ -12,12 +12,12 @@ from lib_quant.market.models.collection.market_collection import MarketCollectio
 from lib_quant.market.models.collection.market_collection_state import (
     MarketCollectionState,
 )
+from lib_quant.market.models.data_source.data_source import DataSource
 from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.distiller.document_distiller import DocumentDistiller
 from lib_quant.market.models.extractor.base_extractor import BaseExtractor
 from lib_quant.market.models.extractor.heuristic_extractor import HeuristicExtractor
 from lib_quant.market.models.extractor.llm_extractor import LlmExtractor
-from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.transport.base_transport import BaseTransport
 from lib_quant.market.models.transport.cached_transport import (
     CachedTransport,
@@ -34,13 +34,13 @@ def _default_extractors() -> list[BaseExtractor]:
 
 
 class _FinalizeCollectionNode(GraphNode[MarketCollectionState]):
-    spec: Dataset = Field()
+    dataset: Dataset = Field()
     database: Database | None = Field(default=None)
 
     async def run(self, params: MarketCollectionState) -> MarketCollectionState:
         collection = MarketCollection(
-            spec=self.spec,
-            sources=params.sources_for(self.spec.domain),
+            dataset=self.dataset,
+            sources=params.sources_for(self.dataset.domain),
         )
         if self.database is not None:
             await MarketDataStore(database=self.database).save(collection)
@@ -56,8 +56,8 @@ class DataCollectionGraph(DirectedAcyclicGraph[MarketCollectionState]):
     inside a parent `DirectedAcyclicGraph` / `ParallelNode`.
     """
 
-    spec: Dataset = Field()
-    sources: list[MarketSource] = Field(default_factory=list)
+    dataset: Dataset = Field()
+    sources: list[DataSource] = Field(default_factory=list)
     database: Database | None = Field(default=None)
     extractor: BaseExtractor | list[BaseExtractor] = Field(default_factory=_default_extractors)
     transport: BaseTransport = Field(default_factory=default_market_transport)
@@ -66,7 +66,7 @@ class DataCollectionGraph(DirectedAcyclicGraph[MarketCollectionState]):
 
     def model_post_init(self, __context: Any) -> None:
         if not self.name:
-            self.name = self.spec.domain.lower()
+            self.name = self.dataset.domain.lower()
         if not self.nodes:
             self.nodes = list(self._build_nodes())
         super().model_post_init(__context)
@@ -79,18 +79,18 @@ class DataCollectionGraph(DirectedAcyclicGraph[MarketCollectionState]):
         if not extractors:
             raise ValueError(f"{type(self).__name__} requires `extractor` to collect market data")
         distiller = DocumentDistiller()
-        grouped: dict[str, list[MarketSource]] = {}
+        grouped: dict[str, list[DataSource]] = {}
         for source in self.sources:
             grouped.setdefault(source.name, []).append(source)
 
-        domain = self.spec.domain
+        domain = self.dataset.domain
         return [
             FallbackNode[MarketCollectionState](
                 name=source_name,
                 nodes=[
                     ExtractSourceNode(
                         name=type(ext).__name__,
-                        spec=self.spec,
+                        dataset=self.dataset,
                         sources=group,
                         rank=rank,
                         transport=transport,
@@ -114,15 +114,15 @@ class DataCollectionGraph(DirectedAcyclicGraph[MarketCollectionState]):
         )
         branches = self._source_nodes(resolved_transport)
         finalize = _FinalizeCollectionNode(
-            name=f"{self.spec.domain.lower()}_finalize",
-            spec=self.spec,
+            name=f"{self.dataset.domain.lower()}_finalize",
+            dataset=self.dataset,
             database=self.database,
         )
         if not branches:
             return [finalize]
         return [
             ParallelNode[MarketCollectionState](
-                name=f"{self.spec.domain.lower()}_sources",
+                name=f"{self.dataset.domain.lower()}_sources",
                 nodes=branches,
             ),
             finalize,
@@ -135,7 +135,7 @@ class DataCollectionGraph(DirectedAcyclicGraph[MarketCollectionState]):
             cost = self.cost
             logger.info(
                 "llm_usage domain=%s total_tokens=%d cost=%s",
-                self.spec.domain,
+                self.dataset.domain,
                 self.total_tokens,
                 f"${cost:.6f}" if cost is not None else "n/a",
             )

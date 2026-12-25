@@ -28,8 +28,8 @@ class CachedTransport(BaseTransport):
     def node(self) -> BaseTransport:
         return self.inner
 
-    def supports(self, url: str) -> bool:
-        return self.inner.supports(url)
+    def is_supported(self, url: str) -> bool:
+        return self.inner.is_supported(url)
 
     def record_key_for_url(self, url: str) -> str | None:
         return self.inner.record_key_for_url(url)

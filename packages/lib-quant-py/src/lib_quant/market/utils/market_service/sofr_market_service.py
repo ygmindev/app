@@ -2,9 +2,9 @@ from lib_quant.market.constants import (
     MarketSourceName,
     PayloadFormat,
 )
+from lib_quant.market.models.data_source.data_source import DataSource
 from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.dataset.sofr_dataset import SofrDataset
-from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.transport.fred_transport import (
     FRED_SOFR_SERIES,
     FRED_URL_PREFIX,
@@ -19,15 +19,15 @@ from lib_shared.core.utils.field.field import Field
 OPENBB_SOFR_URL = OPENBB_URL_PREFIX + "fixedincome.rate.sofr?provider=federal_reserve&latest=1"
 
 
-def _default_sofr_sources() -> list[MarketSource]:
+def _default_sofr_sources() -> list[DataSource]:
     return [
-        MarketSource(
+        DataSource(
             name=MarketSourceName.OPENBB,
             url=OPENBB_SOFR_URL,
             format_hint=PayloadFormat.JSON,
         ),
         *[
-            MarketSource(
+            DataSource(
                 name=MarketSourceName.FRED,
                 url=f"{FRED_URL_PREFIX}{symbol}",
                 format_hint=PayloadFormat.JSON,
@@ -46,5 +46,5 @@ class SofrMarketService(BaseDataService):
     3. Derivative Logic dashboard (scraped): overnight, 30-day average and Term SOFR
     """
 
-    spec: Dataset = Field(default_factory=SofrDataset)
-    sources: list[MarketSource] = Field(default_factory=_default_sofr_sources)
+    dataset: Dataset = Field(default_factory=SofrDataset)
+    sources: list[DataSource] = Field(default_factory=_default_sofr_sources)

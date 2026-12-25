@@ -95,7 +95,7 @@ async def _collect_and_save(
     collection = await TreasuryMarketService(
         database=None,
         extractor=HeuristicExtractor(),
-        spec=TreasuryDataset(target_keys=["2Y"]),
+        dataset=TreasuryDataset(target_keys=["2Y"]),
         transport=transport,
     ).collect()
     return await MarketDataStore(database=database).save(collection)
@@ -122,7 +122,7 @@ def test_empty_sources_and_run_source_conversion() -> None:
         )
         collection = await TreasuryMarketService(
             extractor=HeuristicExtractor(),
-            spec=TreasuryDataset(target_keys=["2Y"]),
+            dataset=TreasuryDataset(target_keys=["2Y"]),
             transport=transport,
         ).collect()
         run_sources = [
@@ -176,7 +176,7 @@ def test_loader_at_history_and_source_priority() -> None:
             MarketDataPoint,
             MARKET_DATA_POINT_KEYS,
         )
-        loader = MarketDataLoader(spec=TreasuryDataset(), database=database)
+        loader = MarketDataLoader(dataset=TreasuryDataset(), database=database)
 
         latest = await loader.at(["2Y", Period(years=5)], fields=["yield_rate"])
         assert _rows(latest) == [
@@ -266,14 +266,14 @@ def test_loader_resolve_and_max_age() -> None:
             MarketDataPoint,
             MARKET_DATA_POINT_KEYS,
         )
-        recent = await MarketDataLoader(spec=TreasuryDataset(), database=database).resolve(
+        recent = await MarketDataLoader(dataset=TreasuryDataset(), database=database).resolve(
             ["2Y", "5Y"]
         )
         assert [r.record_key for r in recent.records] == ["2Y"]
         assert recent.missing_keys == ["5Y"] and recent.has_discrepancies
 
         wide = await MarketDataLoader(
-            spec=TreasuryDataset(max_age_days=30), database=database
+            dataset=TreasuryDataset(max_age_days=30), database=database
         ).resolve(["2Y", "5Y"])
         assert [r.record_key for r in wide.records] == ["2Y", "5Y"]
 
@@ -296,13 +296,13 @@ def test_service_collect_then_read() -> None:
         treasury = TreasuryMarketService(
             database=database,
             extractor=HeuristicExtractor(),
-            spec=TreasuryDataset(target_keys=["2Y"]),
+            dataset=TreasuryDataset(target_keys=["2Y"]),
             transport=transport,
         )
         sofr = SofrMarketService(
             database=database,
             extractor=HeuristicExtractor(),
-            spec=SofrDataset(target_keys=["OVERNIGHT"]),
+            dataset=SofrDataset(target_keys=["OVERNIGHT"]),
             transport=transport,
         )
         await asyncio.gather(treasury.collect(), sofr.collect())
@@ -321,7 +321,7 @@ def test_service_collect_then_read() -> None:
         resolved = await treasury.resolve()
         assert [r.record_key for r in resolved.records] == ["2Y"]
 
-        read_only = TreasuryMarketService(spec=TreasuryDataset(target_keys=["2Y"]))
+        read_only = TreasuryMarketService(dataset=TreasuryDataset(target_keys=["2Y"]))
         assert _rows(await read_only.at(fields=["yield_rate"]))[0]["yield_rate"] == 0.0476
         assert read_only._collector is None
         assert _rows(await sofr.at(fields=["rate"]))[0]["rate"] == 0.0430

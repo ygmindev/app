@@ -30,7 +30,7 @@ class MarketResolver(BaseModel):
     Works from `MarketObservation`s alone, so a saved table can be resolved again later.
     """
 
-    spec: Dataset
+    dataset: Dataset
     prefer_latest_as_of: bool = Field(default=True)
 
     def resolve(
@@ -53,22 +53,22 @@ class MarketResolver(BaseModel):
         records, build_issues = self._build_records(rows)
         issues.extend(build_issues)
         by_key = {rec.record_key: rec for rec in records}
-        missing = [k for k in self.spec.target_keys if k not in by_key]
+        missing = [k for k in self.dataset.target_keys if k not in by_key]
         incomplete = [
             k
-            for k in self.spec.target_keys
-            if k in by_key and not self.spec.is_record_valid(by_key[k])
+            for k in self.dataset.target_keys
+            if k in by_key and not self.dataset.is_record_valid(by_key[k])
         ]
         mixed = mixed_as_of_dates_issue(records)
         if mixed is not None:
             issues.append(mixed)
 
         return ResolvedMarket(
-            domain=self.spec.domain,
+            domain=self.dataset.domain,
             rows=rows,
             records=records,
             observations=observations,
-            target_keys=list(self.spec.target_keys),
+            target_keys=list(self.dataset.target_keys),
             missing_keys=missing,
             incomplete_keys=incomplete,
             issues=issues,
@@ -95,7 +95,7 @@ class MarketResolver(BaseModel):
 
         others = [o for o in group if o is not selected]
         same_date = [o for o in others if self._same_date(o, selected)]
-        tolerance = self.spec.discrepancy_tolerance
+        tolerance = self.dataset.discrepancy_tolerance
         diffs = [(o, self._distance(selected, o)) for o in same_date]
         discrepant = [(o, d) for o, d in diffs if d > tolerance]
         has_mismatch = any(o.as_of_date != selected.as_of_date for o in others)
@@ -156,7 +156,7 @@ class MarketResolver(BaseModel):
         return 0.0 if a.value_text == b.value_text and a.value == b.value else float("inf")
 
     def _ordered(self, rows: list[ResolvedObservation]) -> list[ResolvedObservation]:
-        order = {key: idx for idx, key in enumerate(self.spec.target_keys)}
+        order = {key: idx for idx, key in enumerate(self.dataset.target_keys)}
         return sorted(
             rows,
             key=lambda r: (
@@ -168,7 +168,7 @@ class MarketResolver(BaseModel):
 
     def _anchor_date(self, key_rows: list[ResolvedObservation]) -> date:
         """The date of the headline quote, else the date most fields share."""
-        headline = next((r for r in key_rows if r.field_name == self.spec.primary_field), None)
+        headline = next((r for r in key_rows if r.field_name == self.dataset.primary_field), None)
         if headline is not None:
             return headline.as_of_date
         counts = Counter(r.as_of_date for r in key_rows)
@@ -177,7 +177,7 @@ class MarketResolver(BaseModel):
     def _build_records(
         self, rows: list[ResolvedObservation]
     ) -> tuple[list[MarketRecord], list[ValidationIssue]]:
-        """Records from the chosen values, through the spec's own validation."""
+        """Records from the chosen values, through the dataset's own validation."""
         by_key: dict[str, list[ResolvedObservation]] = {}
         for row in rows:
             by_key.setdefault(row.record_key, []).append(row)
@@ -210,7 +210,7 @@ class MarketResolver(BaseModel):
             }
             for row in usable:
                 raw_item[row.field_name] = row.selected.typed_value
-            record = self.spec.build_and_validate(
+            record = self.dataset.build_and_validate(
                 raw_item,
                 source_name=lead.source,
                 source_url=lead.selected.source_url,
@@ -221,7 +221,7 @@ class MarketResolver(BaseModel):
                         field_name=record_key,
                         severity=ValidationSeverity.WARNING,
                         code="RESOLVED_RECORD_REJECTED",
-                        message=f"{record_key}: chosen values failed spec validation",
+                        message=f"{record_key}: chosen values failed dataset validation",
                     )
                 )
                 continue
@@ -240,6 +240,6 @@ class MarketResolver(BaseModel):
                 )
             )
 
-        order = {key: idx for idx, key in enumerate(self.spec.target_keys)}
+        order = {key: idx for idx, key in enumerate(self.dataset.target_keys)}
         records.sort(key=lambda r: (order.get(r.record_key, len(order)), r.record_key))
         return records, issues

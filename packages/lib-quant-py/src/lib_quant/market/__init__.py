@@ -19,6 +19,7 @@ from .models.collection import (
     MarketCollectionState,
     SourceCollection,
 )
+from .models.data_source import DataSource
 from .models.dataset import (
     Dataset,
     SofrDataset,
@@ -47,7 +48,6 @@ from .models.field_definition import (
     TextField,
 )
 from .models.market_record import MarketRecord, mixed_as_of_dates_issue
-from .models.market_source import MarketSource
 from .models.observation import MarketObservation
 from .models.provenance import (
     FieldProvenance,
@@ -116,7 +116,7 @@ __all__ = [
     "MarketObservation",
     "MarketRecord",
     "MarketResolver",
-    "MarketSource",
+    "DataSource",
     "MarketSourceName",
     "NumberField",
     "NumberUnit",

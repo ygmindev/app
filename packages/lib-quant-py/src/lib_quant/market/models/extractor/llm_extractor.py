@@ -41,7 +41,7 @@ class LlmExtractor(LlmChargeable, BaseExtractor):
     1. Receives ONLY distilled `SemanticBlock`s (tables/JSON/snippets), never MB HTML.
     2. Requires verbatim `raw_evidence` per record and deterministically verifies that
        evidence or numeric tokens exist in the source text (anti-hallucination gate).
-    3. Passes every extracted field through `spec.build_and_validate()`.
+    3. Passes every extracted field through `dataset.build_and_validate()`.
     """
 
     def _credentialed_llm(self) -> Llm:
@@ -68,7 +68,7 @@ class LlmExtractor(LlmChargeable, BaseExtractor):
     async def extract(
         self,
         doc: DistilledDocument,
-        spec: Dataset,
+        dataset: Dataset,
         *,
         source_name: str,
     ) -> ExtractionResult:
@@ -82,8 +82,8 @@ class LlmExtractor(LlmChargeable, BaseExtractor):
             "You are a precision quantitative market-data extraction engine.\n"
             "Extract ONLY values explicitly present in the provided document blocks. "
             "NEVER guess, interpolate, or fabricate numbers or dates.\n"
-            f"\nTarget keys requested: {spec.target_keys}\n\n"
-            f"{spec.llm_schema_description}"
+            f"\nTarget keys requested: {dataset.target_keys}\n\n"
+            f"{dataset.llm_schema_description}"
         )
 
         try:
@@ -105,10 +105,10 @@ class LlmExtractor(LlmChargeable, BaseExtractor):
         issues: list[ValidationIssue] = []
         seen_keys: set[str] = set()
 
-        key_field = spec.key_field
+        key_field = dataset.key_field
         for item in output.records:
             rec_label = item.get(key_field) or item.get("record_key")
-            if not self._check_grounding(item, norm_doc_text, spec.required_fields):
+            if not self._check_grounding(item, norm_doc_text, dataset.required_fields):
                 issues.append(
                     ValidationIssue(
                         severity=ValidationSeverity.WARNING,
@@ -118,13 +118,13 @@ class LlmExtractor(LlmChargeable, BaseExtractor):
                 )
                 continue
 
-            rec = spec.build_and_validate(
+            rec = dataset.build_and_validate(
                 item,
                 source_name=source_name,
                 source_url=doc.url,
                 context_date=doc.context_date,
             )
-            if rec is not None and spec.is_record_valid(rec):
+            if rec is not None and dataset.is_record_valid(rec):
                 if rec.record_key not in seen_keys:
                     seen_keys.add(rec.record_key)
                     records.append(rec)

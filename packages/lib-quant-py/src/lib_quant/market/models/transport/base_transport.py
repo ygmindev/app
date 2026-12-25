@@ -23,12 +23,10 @@ class BaseTransport(Closeable, BaseModel):
     timeout_seconds: float = Field(default=15.0)
     default_headers: dict[str, str] = Field(default_factory=lambda: dict(DEFAULT_BROWSER_HEADERS))
 
-    def supports(self, url: str) -> bool:
-        """Whether this transport can fetch `url` (checked by `CompositeTransport`)."""
+    def is_supported(self, url: str) -> bool:
         return True
 
     def record_key_for_url(self, url: str) -> str | None:
-        """Domain key for a single-series URL, if known (lets the collector skip unneeded URLs)."""
         return None
 
     async def fetch(
@@ -41,7 +39,7 @@ class BaseTransport(Closeable, BaseModel):
         raise NotImplementedError
 
     @staticmethod
-    def sniff_format(
+    def infer_format(
         text: str,
         content_type: str | None = None,
         hint: PayloadFormat = PayloadFormat.AUTO,

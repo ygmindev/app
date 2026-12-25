@@ -57,11 +57,11 @@ class FredTransport(BaseTransport):
     lookback_days: int = Field(default=30)
     _clients: dict[str, Fred] = Field(is_private=True, default_factory=dict)
 
-    def supports(self, url: str) -> bool:
+    def is_supported(self, url: str) -> bool:
         return url.startswith(FRED_URL_PREFIX)
 
     def record_key_for_url(self, url: str) -> str | None:
-        if not self.supports(url):
+        if not self.is_supported(url):
             return None
         return FRED_RECORD_KEY_BY_SERIES.get(urlparse(url).path.strip("/"))
 
