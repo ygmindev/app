@@ -1,9 +1,9 @@
 import { withContainer } from '@lib/backend/core/utils/withContainer/withContainer';
-import { RequestContextModel } from '@lib/config/api/api.models';
-import { LogMessageModel } from '@lib/model/logging/LogMessage/LogMessage.models';
+import { type RequestContextModel } from '@lib/config/api/api.models';
+import { type LogMessageModel } from '@lib/model/logging/LogMessage/LogMessage.models';
 import { type LogMessageImplementationModel } from '@lib/model/logging/LogMessage/LogMessageImplementation/LogMessageImplementation.models';
-import { ResourceInputModel } from '@lib/model/resource/ResourceInput/ResourceInput.models';
-import { ResourceOutputModel } from '@lib/model/resource/ResourceOutput/ResourceOutput.models';
+import { type ResourceInputModel } from '@lib/model/resource/ResourceInput/ResourceInput.models';
+import { type ResourceOutputModel } from '@lib/model/resource/ResourceOutput/ResourceOutput.models';
 import { RESOURCE_METHOD_TYPE } from '@lib/shared/resource/resource.models';
 
 @withContainer()

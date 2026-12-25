@@ -10,12 +10,12 @@ import {
   STORAGE_RESOURCE_NAME,
 } from '@lib/model/data/Storage/Storage.constants';
 import { Storage } from '@lib/model/data/Storage/Storage.entity';
-import { StorageModel } from '@lib/model/data/Storage/Storage.models';
+import { type StorageModel } from '@lib/model/data/Storage/Storage.models';
 import { StorageImplementation } from '@lib/model/data/Storage/StorageImplementation/StorageImplementation';
-import { StorageImplementationModel } from '@lib/model/data/Storage/StorageImplementation/StorageImplementation.models';
+import { type StorageImplementationModel } from '@lib/model/data/Storage/StorageImplementation/StorageImplementation.models';
 import { type StorageResolverModel } from '@lib/model/data/Storage/StorageResolver/StorageResolver.models';
 import { BooleanValue } from '@lib/model/resource/BooleanValue/BooleanValue';
-import { BooleanValueModel } from '@lib/model/resource/BooleanValue/BooleanValue.models';
+import { type BooleanValueModel } from '@lib/model/resource/BooleanValue/BooleanValue.models';
 import { withInject } from '@lib/shared/core/utils/withInject/withInject';
 import { RESOURCE_METHOD_TYPE } from '@lib/shared/resource/resource.models';
 

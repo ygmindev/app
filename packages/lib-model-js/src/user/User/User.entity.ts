@@ -7,7 +7,7 @@ import { withOneToManyField } from '@lib/backend/resource/utils/withOneToManyFie
 import { withRefField } from '@lib/backend/resource/utils/withRefField/withRefField';
 import { ACCESS_RESOURCE_NAME } from '@lib/model/auth/Access/Access.constants';
 import { Access } from '@lib/model/auth/Access/Access.entity';
-import { AccessModel } from '@lib/model/auth/Access/Access.models';
+import { type AccessModel } from '@lib/model/auth/Access/Access.models';
 import { BANK_RESOURCE_NAME } from '@lib/model/billing/Bank/Bank.constants';
 import { Bank } from '@lib/model/billing/Bank/Bank.entity';
 import { type BankModel } from '@lib/model/billing/Bank/Bank.models';
@@ -16,20 +16,20 @@ import { Card } from '@lib/model/billing/Card/Card.entity';
 import { type CardModel } from '@lib/model/billing/Card/Card.models';
 import { PaymentMethod } from '@lib/model/billing/PaymentMethod/PaymentMethod';
 import { PAYMENT_METHOD_RESOURCE_NAME } from '@lib/model/billing/PaymentMethod/PaymentMethod.constants';
-import { PaymentMethodModel } from '@lib/model/billing/PaymentMethod/PaymentMethod.models';
+import { type PaymentMethodModel } from '@lib/model/billing/PaymentMethod/PaymentMethod.models';
 import { CHAT_RESOURCE_NAME } from '@lib/model/chat/Chat/Chat.constants';
 import { Chat } from '@lib/model/chat/Chat/Chat.entity';
-import { ChatModel } from '@lib/model/chat/Chat/Chat.models';
+import { type ChatModel } from '@lib/model/chat/Chat/Chat.models';
 import { MESSAGE_RESOURCE_NAME } from '@lib/model/chat/Message/Message.constants';
 import { Message } from '@lib/model/chat/Message/Message.entity';
-import { MessageModel } from '@lib/model/chat/Message/Message.models';
+import { type MessageModel } from '@lib/model/chat/Message/Message.models';
 import { EntityResource } from '@lib/model/resource/EntityResource/EntityResource';
 import { LINKED_USER_RESOURCE_NAME } from '@lib/model/user/LinkedUser/LinkedUser.constants';
 import { LinkedUser } from '@lib/model/user/LinkedUser/LinkedUser.entity';
 import { type LinkedUserModel } from '@lib/model/user/LinkedUser/LinkedUser.models';
 import { USER_RESOURCE_NAME } from '@lib/model/user/User/User.constants';
 import { type UserModel } from '@lib/model/user/User/User.models';
-import { PartialArrayModel } from '@lib/shared/core/core.models';
+import { type PartialArrayModel } from '@lib/shared/core/core.models';
 import { DATA_TYPE } from '@lib/shared/data/data.constants';
 
 @withDatabaseEntity({

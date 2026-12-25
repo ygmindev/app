@@ -1,6 +1,6 @@
 import { withEntity } from '@lib/backend/resource/utils/withEntity/withEntity';
 import { FUTURE_RESOURCE_NAME } from '@lib/model/quant/Future/Future.constants';
-import { FutureModel } from '@lib/model/quant/Future/Future.models';
+import { type FutureModel } from '@lib/model/quant/Future/Future.models';
 import { Security } from '@lib/model/quant/Security/Security';
 
 @withEntity({

@@ -7,7 +7,7 @@ import { EntityResource } from '@lib/model/resource/EntityResource/EntityResourc
 import { USER_RESOURCE_NAME } from '@lib/model/user/User/User.constants';
 import { User } from '@lib/model/user/User/User.entity';
 import { type UserModel } from '@lib/model/user/User/User.models';
-import { PartialArrayModel } from '@lib/shared/core/core.models';
+import { type PartialArrayModel } from '@lib/shared/core/core.models';
 import { DATA_TYPE } from '@lib/shared/data/data.constants';
 
 @withDatabaseEntity({ indices: [{ keys: ['fingerprint'] }], name: CARD_RESOURCE_NAME })

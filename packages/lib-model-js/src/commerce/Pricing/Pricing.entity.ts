@@ -9,7 +9,7 @@ import {
 import { type PricingModel } from '@lib/model/commerce/Pricing/Pricing.models';
 import { PRODUCT_RESOURCE_NAME } from '@lib/model/commerce/Product/Product.constants';
 import { Product } from '@lib/model/commerce/Product/Product.entity';
-import { ProductModel } from '@lib/model/commerce/Product/Product.models';
+import { type ProductModel } from '@lib/model/commerce/Product/Product.models';
 import { EmbeddedResource } from '@lib/model/resource/EmbeddedResource/EmbeddedResource';
 import { DATA_TYPE } from '@lib/shared/data/data.constants';
 

@@ -9,7 +9,7 @@ import { type AccessModel } from '@lib/model/auth/Access/Access.models';
 import { AccessImplementation } from '@lib/model/auth/Access/AccessImplementation/AccessImplementation';
 import { type AccessResolverModel } from '@lib/model/auth/Access/AccessResolver/AccessResolver.models';
 import User from '@lib/model/user/User/User.entity';
-import { UserModel } from '@lib/model/user/User/User.models';
+import { type UserModel } from '@lib/model/user/User/User.models';
 
 @withContainer()
 @withResolver({ Resource: () => Access })

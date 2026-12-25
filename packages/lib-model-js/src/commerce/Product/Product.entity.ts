@@ -7,8 +7,7 @@ import { type PricingModel } from '@lib/model/commerce/Pricing/Pricing.models';
 import { PRODUCT_RESOURCE_NAME } from '@lib/model/commerce/Product/Product.constants';
 import { type ProductModel } from '@lib/model/commerce/Product/Product.models';
 import { EntityResource } from '@lib/model/resource/EntityResource/EntityResource';
-import { PartialArrayModel } from '@lib/shared/core/core.models';
-
+import { type PartialArrayModel } from '@lib/shared/core/core.models';
 @withDatabaseEntity({ name: PRODUCT_RESOURCE_NAME })
 export class Product extends EntityResource implements ProductModel {
   @withEmbeddedField({ Resource: () => Pricing })

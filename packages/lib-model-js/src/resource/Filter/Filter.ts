@@ -4,7 +4,7 @@ import { withField } from '@lib/backend/resource/utils/withField/withField';
 import { FILTER_CONDITION } from '@lib/model/resource/Filter/Filter.constants';
 import { type FilterModel } from '@lib/model/resource/Filter/Filter.models';
 import {
-  PartialArrayModel,
+  type PartialArrayModel,
   type PartialModel,
   type PrimitiveModel,
   type StringKeyModel,

@@ -1,9 +1,9 @@
 import { withContainer } from '@lib/backend/core/utils/withContainer/withContainer';
 import { StorageClient } from '@lib/backend/data/utils/StorageClient/StorageClient';
-import { StorageClientModel } from '@lib/backend/data/utils/StorageClient/StorageClient.models';
-import { StorageModel } from '@lib/model/data/Storage/Storage.models';
+import { type StorageClientModel } from '@lib/backend/data/utils/StorageClient/StorageClient.models';
+import { type StorageModel } from '@lib/model/data/Storage/Storage.models';
 import { type StorageImplementationModel } from '@lib/model/data/Storage/StorageImplementation/StorageImplementation.models';
-import { BooleanValueModel } from '@lib/model/resource/BooleanValue/BooleanValue.models';
+import { type BooleanValueModel } from '@lib/model/resource/BooleanValue/BooleanValue.models';
 import { NotFoundError } from '@lib/shared/core/errors/NotFoundError/NotFoundError';
 import { withInject } from '@lib/shared/core/utils/withInject/withInject';
 

@@ -2,7 +2,7 @@ import { withDatabaseEntity } from '@lib/backend/resource/utils/withDatabaseEnti
 import { withDatabaseField } from '@lib/backend/resource/utils/withDatabaseField/withDatabaseField';
 import { DATABASE_CONFIG } from '@lib/config/database/database.constants';
 import { EntityResource } from '@lib/model/resource/EntityResource/EntityResource';
-import { TestableResourceModel } from '@lib/model/test/TestableResource/TestableResource.models';
+import { type TestableResourceModel } from '@lib/model/test/TestableResource/TestableResource.models';
 import { DATA_TYPE } from '@lib/shared/data/data.constants';
 
 @withDatabaseEntity({ isAbstract: true })

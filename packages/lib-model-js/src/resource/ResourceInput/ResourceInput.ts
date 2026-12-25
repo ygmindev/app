@@ -5,18 +5,18 @@ import { withField } from '@lib/backend/resource/utils/withField/withField';
 import { Filter } from '@lib/model/resource/Filter/Filter';
 import { type FilterModel } from '@lib/model/resource/Filter/Filter.models';
 import { GetManyOptions } from '@lib/model/resource/GetManyOptions/GetManyOptions';
-import { GetManyOptionsModel } from '@lib/model/resource/GetManyOptions/GetManyOptions.models';
+import { type GetManyOptionsModel } from '@lib/model/resource/GetManyOptions/GetManyOptions.models';
 import { GetOptions } from '@lib/model/resource/GetOptions/GetOptions';
-import { GetOptionsModel } from '@lib/model/resource/GetOptions/GetOptions.models';
+import { type GetOptionsModel } from '@lib/model/resource/GetOptions/GetOptions.models';
 import { Inputtable } from '@lib/model/resource/Inputtable/Inputtable';
-import { InputtableModel } from '@lib/model/resource/Inputtable/Inputtable.models';
+import { type InputtableModel } from '@lib/model/resource/Inputtable/Inputtable.models';
 import {
   type ResourceInputModel,
-  ResourceInputParamsModel,
+  type ResourceInputParamsModel,
 } from '@lib/model/resource/ResourceInput/ResourceInput.models';
 import { type RootInputModel } from '@lib/model/resource/Root/Root.models';
-import { SearchOptionsModel } from '@lib/model/resource/SearchOptions/SearchOptions.models';
-import { PartialArrayModel, StringKeyModel } from '@lib/shared/core/core.models';
+import { type SearchOptionsModel } from '@lib/model/resource/SearchOptions/SearchOptions.models';
+import { type PartialArrayModel, type StringKeyModel } from '@lib/shared/core/core.models';
 import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentError/InvalidArgumentError';
 import { RESOURCE_METHOD_TYPE } from '@lib/shared/resource/resource.models';
 

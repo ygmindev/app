@@ -4,9 +4,9 @@ import { withDatabaseEntity } from '@lib/backend/resource/utils/withDatabaseEnti
 import { withDatabaseField } from '@lib/backend/resource/utils/withDatabaseField/withDatabaseField';
 import { withManyToOneField } from '@lib/backend/resource/utils/withManyToOneField/withManyToOneField';
 import { Chat } from '@lib/model/chat/Chat/Chat.entity';
-import { ChatModel } from '@lib/model/chat/Chat/Chat.models';
+import { type ChatModel } from '@lib/model/chat/Chat/Chat.models';
 import { Content } from '@lib/model/chat/Content/Content';
-import { ContentModel } from '@lib/model/chat/Content/Content.models';
+import { type ContentModel } from '@lib/model/chat/Content/Content.models';
 import {
   MESSAGE_RESOURCE_NAME,
   MESSAGE_ROLE,

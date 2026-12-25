@@ -1,4 +1,4 @@
-import { ResourceClassModel } from '@lib/backend/resource/resource.models';
+import { type ResourceClassModel } from '@lib/backend/resource/resource.models';
 import { withEntity } from '@lib/backend/resource/utils/withEntity/withEntity';
 import { ENTITY_SCHEMA_TYPE } from '@lib/backend/resource/utils/withEntity/withEntity.constants';
 import {

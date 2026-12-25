@@ -7,7 +7,7 @@ import { type AccessModel } from '@lib/model/auth/Access/Access.models';
 import { ROLE_RESOURCE_NAME } from '@lib/model/auth/Role/Role.constants';
 import { GROUP_RESOURCE_NAME } from '@lib/model/group/Group/Group.constants';
 import { Group } from '@lib/model/group/Group/Group.entity';
-import { GroupModel } from '@lib/model/group/Group/Group.models';
+import { type GroupModel } from '@lib/model/group/Group/Group.models';
 import { EntityResource } from '@lib/model/resource/EntityResource/EntityResource';
 import { USER_RESOURCE_NAME } from '@lib/model/user/User/User.constants';
 import { User } from '@lib/model/user/User/User.entity';

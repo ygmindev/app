@@ -2,9 +2,9 @@ import { withEntity } from '@lib/backend/resource/utils/withEntity/withEntity';
 import { withField } from '@lib/backend/resource/utils/withField/withField';
 import {
   type ResourceModel,
-  ResourceParamsModel,
+  type ResourceParamsModel,
 } from '@lib/model/resource/Resource/Resource.models';
-import { ClassModel } from '@lib/shared/core/core.models';
+import { type ClassModel } from '@lib/shared/core/core.models';
 import { PROPERTY_TYPE } from '@lib/shared/data/data.constants';
 
 export const Resource = (

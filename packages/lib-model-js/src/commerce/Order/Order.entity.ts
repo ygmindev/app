@@ -5,8 +5,7 @@ import { ORDER_RESOURCE_NAME, ORDER_STATUS } from '@lib/model/commerce/Order/Ord
 import { type OrderModel } from '@lib/model/commerce/Order/Order.models';
 import { type ProductItemModel } from '@lib/model/commerce/ProductItem/ProductItem.models';
 import { EntityResource } from '@lib/model/resource/EntityResource/EntityResource';
-import { PartialArrayModel } from '@lib/shared/core/core.models';
-
+import { type PartialArrayModel } from '@lib/shared/core/core.models';
 @withDatabaseEntity({ name: ORDER_RESOURCE_NAME })
 export class Order extends EntityResource implements OrderModel {
   @withDatabaseField({

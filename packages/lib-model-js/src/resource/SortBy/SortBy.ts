@@ -1,7 +1,7 @@
 import { withEntity } from '@lib/backend/resource/utils/withEntity/withEntity';
 import { ENTITY_SCHEMA_TYPE } from '@lib/backend/resource/utils/withEntity/withEntity.constants';
 import { withField } from '@lib/backend/resource/utils/withField/withField';
-import { SortByModel } from '@lib/model/resource/SortBy/SortBy.models';
+import { type SortByModel } from '@lib/model/resource/SortBy/SortBy.models';
 import { type StringKeyModel } from '@lib/shared/core/core.models';
 import { DATA_TYPE } from '@lib/shared/data/data.constants';
 

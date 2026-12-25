@@ -8,7 +8,7 @@ import { Workflow } from '@lib/model/orchestrator/Workflow/Workflow';
 import { WORKFLOW_RESOURCE_NAME } from '@lib/model/orchestrator/Workflow/Workflow.constants';
 import { type WorkflowModel } from '@lib/model/orchestrator/Workflow/Workflow.models';
 import { type WorkflowImplementationModel } from '@lib/model/orchestrator/Workflow/WorkflowImplementation/WorkflowImplementation.models';
-import { FilterModel } from '@lib/model/resource/Filter/Filter.models';
+import { type FilterModel } from '@lib/model/resource/Filter/Filter.models';
 import { filterArray } from '@lib/shared/core/utils/filterArray/filterArray';
 import { type BuildWorkflowParamsModel } from '@tool/task/orchestrator/utils/buildWorkflow/buildWorkflow.models';
 

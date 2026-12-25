@@ -3,12 +3,11 @@ import { withDatabaseEntity } from '@lib/backend/resource/utils/withDatabaseEnti
 import { withManyToManyField } from '@lib/backend/resource/utils/withManyToManyField/withManyToManyField';
 import { withManyToOneField } from '@lib/backend/resource/utils/withManyToOneField/withManyToOneField';
 import { TestableEntityResource } from '@lib/model/test/TestableEntityResource/TestableEntityResource.entity';
-import { TestableEntityResourceModel } from '@lib/model/test/TestableEntityResource/TestableEntityResource.models';
+import { type TestableEntityResourceModel } from '@lib/model/test/TestableEntityResource/TestableEntityResource.models';
 import { TESTABLE_RELATED_RESOURCE_NAME } from '@lib/model/test/TestableRelatedResource/TestableRelatedResource.constants';
 import { type TestableRelatedResourceModel } from '@lib/model/test/TestableRelatedResource/TestableRelatedResource.models';
 import { TestableResource } from '@lib/model/test/TestableResource/TestableResource';
-import { PartialArrayModel } from '@lib/shared/core/core.models';
-
+import { type PartialArrayModel } from '@lib/shared/core/core.models';
 @withDatabaseEntity({ name: TESTABLE_RELATED_RESOURCE_NAME })
 export class TestableRelatedResource
   extends TestableResource

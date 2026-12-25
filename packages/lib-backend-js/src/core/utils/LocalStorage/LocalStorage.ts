@@ -1,9 +1,9 @@
 import {
-  LocalContextModel,
-  LocalStorageModel,
+  type LocalContextModel,
+  type LocalStorageModel,
 } from '@lib/backend/core/utils/LocalStorage/LocalStorage.models';
 import { withContainer } from '@lib/backend/core/utils/withContainer/withContainer';
-import { StringKeyModel } from '@lib/shared/core/core.models';
+import { type StringKeyModel } from '@lib/shared/core/core.models';
 import { GlobalRegistry } from '@lib/shared/core/utils/GlobalRegistry/GlobalRegistry';
 import { AsyncLocalStorage } from 'async_hooks';
 

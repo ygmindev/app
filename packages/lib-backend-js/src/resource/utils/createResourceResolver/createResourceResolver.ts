@@ -10,7 +10,7 @@ import { withResourceOutput } from '@lib/backend/resource/utils/withResourceOutp
 import { withRoot } from '@lib/backend/resource/utils/withRoot/withRoot';
 import { type RequestContextModel } from '@lib/config/api/api.models';
 import { ACCESS_LEVEL } from '@lib/model/auth/Access/Access.constants';
-import { ResourceModel } from '@lib/model/resource/Resource/Resource.models';
+import { type ResourceModel } from '@lib/model/resource/Resource/Resource.models';
 import { type ResourceInputModel } from '@lib/model/resource/ResourceInput/ResourceInput.models';
 import { type ResourceOutputModel } from '@lib/model/resource/ResourceOutput/ResourceOutput.models';
 import { type PrototypeModel } from '@lib/shared/core/core.models';

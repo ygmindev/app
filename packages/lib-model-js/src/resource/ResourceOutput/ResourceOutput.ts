@@ -1,12 +1,12 @@
-import { ResourceClassModel } from '@lib/backend/resource/resource.models';
+import { type ResourceClassModel } from '@lib/backend/resource/resource.models';
 import { withEntity } from '@lib/backend/resource/utils/withEntity/withEntity';
 import { withField } from '@lib/backend/resource/utils/withField/withField';
 import { Paginatable } from '@lib/model/resource/Paginatable/Paginatable';
-import { PaginatableModel } from '@lib/model/resource/Paginatable/Paginatable.models';
+import { type PaginatableModel } from '@lib/model/resource/Paginatable/Paginatable.models';
 import {
   type ResourceOutputModel,
-  ResourceOutputParamsModel,
-  ResultModel,
+  type ResourceOutputParamsModel,
+  type ResultModel,
 } from '@lib/model/resource/ResourceOutput/ResourceOutput.models';
 import { Root } from '@lib/model/resource/Root/Root';
 import { RESOURCE_METHOD_TYPE } from '@lib/shared/resource/resource.models';

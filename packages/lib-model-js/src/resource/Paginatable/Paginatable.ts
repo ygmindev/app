@@ -1,14 +1,13 @@
-import { ResourceClassModel } from '@lib/backend/resource/resource.models';
+import { type ResourceClassModel } from '@lib/backend/resource/resource.models';
 import { withEntity } from '@lib/backend/resource/utils/withEntity/withEntity';
 import { withField } from '@lib/backend/resource/utils/withField/withField';
 import { PageInfo } from '@lib/model/resource/PageInfo/PageInfo';
 import { type PageInfoModel } from '@lib/model/resource/PageInfo/PageInfo.models';
 import {
-  PaginatableModel,
-  PaginatableParamsModel,
+  type PaginatableModel,
+  type PaginatableParamsModel,
 } from '@lib/model/resource/Paginatable/Paginatable.models';
-import { PartialArrayModel } from '@lib/shared/core/core.models';
-
+import { type PartialArrayModel } from '@lib/shared/core/core.models';
 export const Paginatable = <TType extends unknown>({
   name,
   Resource,

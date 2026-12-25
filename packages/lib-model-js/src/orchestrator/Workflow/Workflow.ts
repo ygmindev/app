@@ -1,16 +1,16 @@
 import { withEntity } from '@lib/backend/resource/utils/withEntity/withEntity';
 import { withField } from '@lib/backend/resource/utils/withField/withField';
 import { ExecutionContext } from '@lib/model/orchestrator/ExecutionContext/ExecutionContext';
-import { ExecutionContextModel } from '@lib/model/orchestrator/ExecutionContext/ExecutionContext.models';
+import { type ExecutionContextModel } from '@lib/model/orchestrator/ExecutionContext/ExecutionContext.models';
 import { Prompt } from '@lib/model/orchestrator/Prompt/Prompt';
-import { PromptArrayModel } from '@lib/model/orchestrator/Prompt/Prompt.models';
+import { type PromptArrayModel } from '@lib/model/orchestrator/Prompt/Prompt.models';
 import {
   WORKFLOW_EXECUTION,
   WORKFLOW_RESOURCE_NAME,
 } from '@lib/model/orchestrator/Workflow/Workflow.constants';
 import { type WorkflowModel } from '@lib/model/orchestrator/Workflow/Workflow.models';
 import { WorkflowStep } from '@lib/model/orchestrator/WorkflowStep/WorkflowStep';
-import { WorkflowStepModel } from '@lib/model/orchestrator/WorkflowStep/WorkflowStep.models';
+import { type WorkflowStepModel } from '@lib/model/orchestrator/WorkflowStep/WorkflowStep.models';
 import { Resource } from '@lib/model/resource/Resource/Resource';
 import { DATA_TYPE } from '@lib/shared/data/data.constants';
 

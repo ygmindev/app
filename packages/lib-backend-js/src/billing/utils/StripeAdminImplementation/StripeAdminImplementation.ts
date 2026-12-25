@@ -4,7 +4,7 @@ import {
 } from '@lib/backend/billing/utils/StripeAdminImplementation/StripeAdminImplementation.models';
 import { withContainer } from '@lib/backend/core/utils/withContainer/withContainer';
 import { Environment } from '@lib/backend/environment/utils/Environment/Environment';
-import { EnvironmentModel } from '@lib/backend/environment/utils/Environment/Environment.models';
+import { type EnvironmentModel } from '@lib/backend/environment/utils/Environment/Environment.models';
 import { PAYMENT_METHOD_TYPE } from '@lib/model/billing/PaymentMethod/PaymentMethod.models';
 import { ExternalError } from '@lib/shared/core/errors/ExternalError/ExternalError';
 import { Container } from '@lib/shared/core/utils/Container/Container';

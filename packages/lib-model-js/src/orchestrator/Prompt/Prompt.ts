@@ -2,7 +2,7 @@ import { withEntity } from '@lib/backend/resource/utils/withEntity/withEntity';
 import { withField } from '@lib/backend/resource/utils/withField/withField';
 import { PROMPT_RESOURCE_NAME } from '@lib/model/orchestrator/Prompt/Prompt.constants';
 import { Option } from '@lib/model/resource/Option/Option';
-import { OptionModel } from '@lib/model/resource/Option/Option.models';
+import { type OptionModel } from '@lib/model/resource/Option/Option.models';
 import { DATA_TYPE } from '@lib/shared/data/data.constants';
 import { PROMPT_TYPE } from '@tool/task/core/utils/prompt/prompt.constants';
 

@@ -1,4 +1,4 @@
-import { RefModel } from '@lib/backend/resource/utils/RefModel/RefModel.models';
+import { type RefModel } from '@lib/backend/resource/utils/RefModel/RefModel.models';
 import { withDatabaseEntity } from '@lib/backend/resource/utils/withDatabaseEntity/withDatabaseEntity';
 import { withManyToOneField } from '@lib/backend/resource/utils/withManyToOneField/withManyToOneField';
 import InterestRateFuture from '@lib/model/quant/InterestRateFuture/InterestRateFuture';
