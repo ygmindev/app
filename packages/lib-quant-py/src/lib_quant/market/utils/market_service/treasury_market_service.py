@@ -10,7 +10,7 @@ from lib_quant.market.models.transport.fred_transport import (
     FRED_URL_PREFIX,
 )
 from lib_quant.market.models.transport.openbb_transport import OPENBB_URL_PREFIX
-from lib_quant.market.utils.data_service.base_data_service import BaseDataService
+from lib_quant.market.utils.data_service.time_series_data_service import TimeSeriesDataService
 from lib_quant.market.utils.market_service.derivative_logic_source import (
     derivative_logic_source,
 )
@@ -40,6 +40,6 @@ def _default_treasury_sources() -> list[DataSource]:
     ]
 
 
-class TreasuryMarketService(BaseDataService):
+class TreasuryMarketService(TimeSeriesDataService):
     dataset: Dataset = Field(default_factory=TreasuryDataset)
     sources: list[DataSource] = Field(default_factory=_default_treasury_sources)

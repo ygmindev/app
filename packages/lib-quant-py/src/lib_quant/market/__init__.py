@@ -71,7 +71,11 @@ from .models.transport import (
     OpenBBTransport,
     default_market_transport,
 )
-from .utils.data_service import BaseDataService
+from .utils.data_service import (
+    BaseDataService,
+    TableDataService,
+    TimeSeriesDataService,
+)
 from .utils.market_data_loader import MarketDataLoader
 from .utils.market_data_store import MarketDataStore
 from .utils.market_service import (
@@ -137,8 +141,10 @@ __all__ = [
     "SourceCollection",
     "SwapMarketService",
     "SwapDataset",
+    "TableDataService",
     "TenorDataset",
     "TextField",
+    "TimeSeriesDataService",
     "TransportStatus",
     "TreasuryMarketService",
     "TreasuryDataset",

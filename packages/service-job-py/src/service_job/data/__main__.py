@@ -4,6 +4,7 @@ import os
 import sys
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
+from typing import Any
 
 from lib_config.database.database import database_config
 from lib_model.market.market_collection_run.market_collection_run import MarketCollectionRun
@@ -18,7 +19,7 @@ from lib_quant.market import (
 from lib_shared.core.utils.logger.logger import logger
 from lib_shared.database.utils.database.database import Database
 
-SERVICES: dict[str, Callable[[], BaseDataService]] = {
+SERVICES: dict[str, Callable[[], BaseDataService[Any]]] = {
     "treasury": TreasuryMarketService,
     "sofr": SofrMarketService,
     "swap": SwapMarketService,

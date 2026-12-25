@@ -6,7 +6,7 @@ from lib_quant.market.models.data_source.data_source import DataSource
 from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.dataset.swap_dataset import SwapDataset
 from lib_quant.market.models.transport.openbb_transport import OPENBB_URL_PREFIX
-from lib_quant.market.utils.data_service.base_data_service import BaseDataService
+from lib_quant.market.utils.data_service.time_series_data_service import TimeSeriesDataService
 from lib_quant.market.utils.market_service.derivative_logic_source import (
     derivative_logic_source,
 )
@@ -26,7 +26,7 @@ def _default_swap_sources() -> list[DataSource]:
     ]
 
 
-class SwapMarketService(BaseDataService):
+class SwapMarketService(TimeSeriesDataService):
     """
     USD SOFR OIS par swap market service collecting from:
     1. OpenBB CFTC OIS curve (DTCC-derived, 1W-30Y)

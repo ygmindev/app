@@ -1,16 +1,14 @@
+from abc import ABC, abstractmethod
 from collections.abc import Sequence
-from datetime import date
 from typing import Any
 
 from lib_ai.agent.utils.closeable.closeable import Closeable
-from lib_ai.data.table_data import TableData
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.models.collection.data_collection_graph import DataCollectionGraph
 from lib_quant.market.models.collection.market_collection import MarketCollection
 from lib_quant.market.models.data_source.data_source import DataSource
 from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.extractor.base_extractor import BaseExtractor
-from lib_quant.market.models.resolution.resolved_market import ResolvedMarket
 from lib_quant.market.models.transport.base_transport import BaseTransport
 from lib_quant.market.utils.market_data_loader.market_data_loader import MarketDataLoader
 from lib_shared.core.utils.base_model.base_model import BaseModel
@@ -19,7 +17,7 @@ from lib_shared.core.utils.private_field.private_field import PrivateField
 from lib_shared.database.utils.database.database import Database
 
 
-class BaseDataService(Closeable, BaseModel):
+class BaseDataService[TData](Closeable, BaseModel, ABC):
     dataset: Dataset
     sources: list[DataSource] = Field(default_factory=list)
     database: Database | None = Field(default_factory=Database.current)
@@ -63,35 +61,15 @@ class BaseDataService(Closeable, BaseModel):
     async def collect(self) -> MarketCollection:
         return await self.collector.collect()
 
-    async def resolve(
-        self,
-        keys: Sequence[str | Period] | None = None,
-        *,
-        as_of_date: date | None = None,
-        sources: Sequence[str] | None = None,
-    ) -> ResolvedMarket:
-        return await self.loader.resolve(keys, as_of_date=as_of_date, sources=sources)
-
-    async def at(
+    @abstractmethod
+    async def load(
         self,
         keys: Sequence[str | Period] | None = None,
         *,
         fields: Sequence[str] | None = None,
-        as_of_date: date | None = None,
         sources: Sequence[str] | None = None,
-    ) -> TableData:
-        return await self.loader.at(keys, fields=fields, as_of_date=as_of_date, sources=sources)
-
-    async def history(
-        self,
-        keys: Sequence[str | Period] | None = None,
-        *,
-        fields: Sequence[str] | None = None,
-        start: date | None = None,
-        end: date | None = None,
-        sources: Sequence[str] | None = None,
-    ) -> TableData:
-        return await self.loader.history(keys, fields=fields, start=start, end=end, sources=sources)
+    ) -> TData:
+        """The saved data of `keys` (all by default), in the shape this service returns."""
 
     async def aclose(self) -> None:
         if self._collector is not None:

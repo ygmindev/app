@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from lib_ai.data.table_data import TableData
+from lib_ai.data.time_series_data import TimeSeriesData
 from lib_model.market.market_data_point.market_data_point import (
     MarketDataPoint,
     MarketObservationBase,
@@ -107,7 +108,7 @@ class MarketDataLoader(BaseModel):
         start: date | None = None,
         end: date | None = None,
         sources: Sequence[str] | None = None,
-    ) -> TableData:
+    ) -> TimeSeriesData:
         """The `fields` (all by default) of each key on every date in `start`..`end`."""
         dataset = self._scoped_dataset(keys)
         resolved_fields = self._fields(dataset, fields)
@@ -117,7 +118,7 @@ class MarketDataLoader(BaseModel):
         if window:
             query["as_of_date"] = window
         points = (await self.database.find(query, MarketDataPoint)).result
-        return self._table(dataset, resolved_fields, resolved_sources, points)
+        return self._time_series(dataset, resolved_fields, resolved_sources, points)
 
     def _scoped_dataset(self, keys: Sequence[str | Period] | None) -> Dataset:
         if keys is None:
@@ -199,12 +200,12 @@ class MarketDataLoader(BaseModel):
         return TableData.from_dict(columns)
 
     @staticmethod
-    def _table(
+    def _time_series(
         dataset: Dataset,
         fields: list[str] | None,
         sources: list[str],
         points: list[MarketDataPoint],
-    ) -> TableData:
+    ) -> TimeSeriesData:
         if fields is None:
             present = {point.field_name for point in points}
             fields = [f for f in dataset.stored_fields if f in present]
@@ -226,7 +227,7 @@ class MarketDataLoader(BaseModel):
                     point = best.get((as_of, key, field_name))
                     column.append(None if point is None else point.typed_value)
                 columns[f"{field_name}_{key}"] = column
-        return TableData.from_dict(columns)
+        return TimeSeriesData.from_dict(columns, time_column="as_of_date")
 
     @staticmethod
     def _observations(points: list[MarketDataPoint], sources: list[str]) -> list[MarketObservation]:

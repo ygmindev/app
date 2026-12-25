@@ -10,7 +10,7 @@ from lib_quant.market.models.transport.fred_transport import (
     FRED_URL_PREFIX,
 )
 from lib_quant.market.models.transport.openbb_transport import OPENBB_URL_PREFIX
-from lib_quant.market.utils.data_service.base_data_service import BaseDataService
+from lib_quant.market.utils.data_service.time_series_data_service import TimeSeriesDataService
 from lib_quant.market.utils.market_service.derivative_logic_source import (
     derivative_logic_source,
 )
@@ -38,7 +38,7 @@ def _default_sofr_sources() -> list[DataSource]:
     ]
 
 
-class SofrMarketService(BaseDataService):
+class SofrMarketService(TimeSeriesDataService):
     """
     SOFR market service collecting fixings from three ranked sources:
     1. OpenBB (Federal Reserve): overnight rate
