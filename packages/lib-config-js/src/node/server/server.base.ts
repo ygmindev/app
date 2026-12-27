@@ -24,7 +24,7 @@ export const serverConfig = new Config<ServerConfigModel, _ServerConfigModel>({
     let plugins = [
       [corsPlugin, { headers: ['*'], origins: ['*'] }],
 
-      [cookiesPlugin, { secret: environment.variables.SERVER_APP_SECRET }],
+      [cookiesPlugin, { secret: environment.variables.SERVER_SECRET }],
     ] as Array<[ServerPluginModel<unknown>, unknown]>;
 
     if (prev?.graphqlConfig) {

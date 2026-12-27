@@ -63,7 +63,7 @@ jobs:
           LITELLM_PROXY_URL: ${{ secrets.LITELLM_PROXY_URL }}
           LITELLM_SECRET: ${{ secrets.LITELLM_SECRET }}
           MODEL: ${{ inputs.model }}
-          SERVER_APP_OPENROUTER_SECRET: ${{ secrets.SERVER_APP_OPENROUTER_SECRET }}
+          SERVER_OPENROUTER_SECRET: ${{ secrets.SERVER_APP_OPENROUTER_SECRET }}
         run: |
           pnpm run run solveIssue \
             --issuePathname="$RUNNER_TEMP/issue.json" \

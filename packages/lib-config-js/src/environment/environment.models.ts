@@ -45,12 +45,10 @@ export type EnvironmentConfigModel = {
   SERVERLESS_RUNTIME: `${SERVERLESS_RUNTIME}`;
   SERVER_APP_GOOGLE_API_KEY: string;
   SERVER_APP_HOST: string;
-  SERVER_APP_OPENROUTER_SECRET: string;
   SERVER_APP_OTP_LENGTH: string;
   SERVER_APP_PORT?: string;
   SERVER_APP_PYTHON_HOST: string;
   SERVER_APP_PYTHON_PORT?: string;
-  SERVER_APP_SECRET: string;
   SERVER_APP_SSR_HOST: string;
   SERVER_APP_SSR_PORT?: string;
   SERVER_APP_STATIC_HOST: string;
@@ -73,12 +71,14 @@ export type EnvironmentConfigModel = {
   SERVER_IS_DISABLE_HOT_RELOAD?: string;
   SERVER_IV_LENGTH: string;
   SERVER_KEY_LENGTH: string;
+  SERVER_OPENROUTER_SECRET: string;
   SERVER_OTP_STATIC?: string;
   SERVER_PLAID_CLIENT_ID: string;
   SERVER_PLAID_SECRET: string;
   SERVER_PUBSUB_HOST: string;
   SERVER_PUBSUB_PORT: string;
   SERVER_SALT_LENGTH: string;
+  SERVER_SECRET: string;
   SERVER_SERVERLESS_REGION: string;
   SERVER_SSL_CA_FILENAME: string;
   SERVER_SSL_PRIVATE_KEY: string;

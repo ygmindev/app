@@ -11,6 +11,7 @@ export const props: LibraryPropsModel<TitlePropsModel> = {
   },
   variants: [
     { props: { description: 'description' } },
+    { props: { description: 'description', icon: 'analytics' } },
     ...cartesianObject({
       color: Object.values(THEME_COLOR),
     }).map((props) => ({ props })),

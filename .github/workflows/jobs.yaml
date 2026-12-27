@@ -12,12 +12,12 @@ jobs:
       - env:
           JOBS: ${{ inputs.jobs }}
           SCHEDULE: ${{ github.event.schedule }}
-          SERVER_APP_OPENROUTER_SECRET: ${{ secrets.SERVER_APP_OPENROUTER_SECRET }}
           SERVER_DB_MONGO_NAME: ${{ secrets.SERVER_DB_MONGO_NAME }}
           SERVER_DB_MONGO_PASSWORD: ${{ secrets.SERVER_DB_MONGO_PASSWORD }}
           SERVER_DB_MONGO_URL: ${{ secrets.SERVER_DB_MONGO_URL }}
           SERVER_DB_MONGO_USERNAME: ${{ secrets.SERVER_DB_MONGO_USERNAME }}
           SERVER_FRED_API_KEY: ${{ secrets.SERVER_FRED_API_KEY }}
+          SERVER_OPENROUTER_SECRET: ${{ secrets.SERVER_APP_OPENROUTER_SECRET }}
         name: Run jobs
         run: |
           pnpm run run jobRun \

@@ -12,7 +12,7 @@ import { type DatasetResolverModel } from '@lib/model/quant/Dataset/DatasetResol
 @withResolver({ Resource: () => Dataset })
 export class DatasetResolver
   extends createEntityResourceResolver<DatasetModel>({
-    access: { default: ACCESS_LEVEL.PUBLIC },
+    access: { read: ACCESS_LEVEL.PUBLIC },
     name: DATASET_RESOURCE_NAME,
     Resource: () => Dataset,
     ResourceImplementation: DatasetImplementation,

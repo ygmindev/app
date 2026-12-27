@@ -10,7 +10,12 @@ import { type LFCModel } from '@lib/frontend/core/core.models';
 import { isAsyncText } from '@lib/frontend/core/utils/isAsyncText/isAsyncText';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
 import { useTheme } from '@lib/frontend/style/hooks/useTheme/useTheme';
-import { THEME_SIZE, THEME_SIZE_MORE } from '@lib/frontend/style/style.constants';
+import {
+  THEME_COLOR,
+  THEME_ROLE,
+  THEME_SIZE,
+  THEME_SIZE_MORE,
+} from '@lib/frontend/style/style.constants';
 import { FLEX_JUSTIFY } from '@lib/frontend/style/utils/styler/flexStyler/flexStyler.constants';
 
 export const Title: LFCModel<TitlePropsModel> = ({
@@ -38,8 +43,10 @@ export const Title: LFCModel<TitlePropsModel> = ({
       justify={FLEX_JUSTIFY.SPACE_BETWEEN}
       p={isSmall ? THEME_SIZE.SMALL : fontSize}>
       <Wrapper
+        flex
         isAlign
         isRow
+        minWidth={0}
         opacity={
           elementState === ELEMENT_STATE.DISABLED ? theme.opaque[THEME_SIZE.MEDIUM] : undefined
         }>
@@ -59,18 +66,28 @@ export const Title: LFCModel<TitlePropsModel> = ({
 
           {icon && (
             <Skeleton elementState={elementState}>
-              <Icon
-                color={color}
-                fontSize={fontSize}
-                fontStyle={fontStyle}
-                icon={icon}
-                width={theme.shape.size[isSmall ? THEME_SIZE_MORE.XSMALL : THEME_SIZE.SMALL]}
-              />
+              <Wrapper
+                backgroundColor={THEME_COLOR.PRIMARY}
+                backgroundRole={THEME_ROLE.MUTED}
+                height={theme.shape.size[isSmall ? THEME_SIZE.SMALL : THEME_SIZE.MEDIUM]}
+                isCenter
+                round={THEME_SIZE.SMALL}
+                width={theme.shape.size[isSmall ? THEME_SIZE.SMALL : THEME_SIZE.MEDIUM]}>
+                <Icon
+                  color={THEME_COLOR.PRIMARY}
+                  fontSize={isSmall ? THEME_SIZE_MORE.XSMALL : THEME_SIZE.SMALL}
+                  fontStyle={fontStyle}
+                  icon={icon}
+                />
+              </Wrapper>
             </Skeleton>
           )}
         </Wrapper>
 
-        <Wrapper s={THEME_SIZE_MORE.XSMALL}>
+        <Wrapper
+          flex
+          minWidth={0}
+          s={THEME_SIZE_MORE.XSMALL}>
           {title && (
             <Skeleton
               elementState={elementState}
