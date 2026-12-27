@@ -16,5 +16,11 @@ export const props: LibraryPropsModel<TilePropsModel> = {
         children: <WrapperFixture />,
       },
     },
+    {
+      props: {
+        children: <WrapperFixture />,
+        onPress: () => undefined,
+      },
+    },
   ],
 };

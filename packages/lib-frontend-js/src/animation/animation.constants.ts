@@ -95,3 +95,17 @@ export const ANIMATION_STATES_FOCUSABLE = ({
     },
   };
 };
+
+export const ANIMATION_STATES_SHADOWABLE = ({
+  theme,
+}: {
+  theme: ThemeModel;
+}): AnimationStatesModel<StyleModel> => {
+  const { elevation, opacity, size } = theme.shape.shadow;
+  return {
+    [ELEMENT_STATE.ACTIVE]: {
+      boxShadow: `0px ${elevation * 2}px ${size * 2}px rgba(0, 0, 0, ${opacity})`,
+    },
+    [ELEMENT_STATE.INACTIVE]: { boxShadow: '0px 0px 0px rgba(0, 0, 0, 0)' },
+  };
+};

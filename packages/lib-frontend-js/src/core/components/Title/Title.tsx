@@ -70,7 +70,7 @@ export const Title: LFCModel<TitlePropsModel> = ({
           )}
         </Wrapper>
 
-        <Wrapper s={THEME_SIZE.SMALL}>
+        <Wrapper s={THEME_SIZE_MORE.XSMALL}>
           {title && (
             <Skeleton
               elementState={elementState}
