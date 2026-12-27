@@ -254,11 +254,11 @@ export const Table = <TType,>({
     <Wrapper
       border={DIRECTION.TOP}
       borderColor={theme.color.border}
+      height={rowHeight ?? theme.shape.size[THEME_SIZE.SMALL]}
       isAlign
       isOverflowHidden
       isRow
-      key={row.id}
-      pVertical={THEME_SIZE.SMALL}>
+      key={row.id}>
       {row.cells.map((cell) => {
         if (cell.isHidden || (cell.isFrozen ?? false) !== (isFrozenTable ?? false)) {
           return null;
@@ -409,7 +409,7 @@ export const Table = <TType,>({
           ref={rowsWrapperRef}>
           <VirtualizedList
             isVerticalScrollable
-            itemSize={theme.shape.size[THEME_SIZE.SMALL]}
+            itemSize={rowHeight ?? theme.shape.size[THEME_SIZE.SMALL]}
             items={rows}
             onScroll={(position) => handleScrollSync(position, 'y', TABLE_COMPONENT_ID_ROWS_LIST)}
             ref={rowsListRef}

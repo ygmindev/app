@@ -9,8 +9,6 @@ from lib_quant.market.utils.data_service.base_data_service import BaseDataServic
 
 
 class TimeSeriesDataService(BaseDataService[TimeSeriesData]):
-    """Data indexed by date: `load` returns every date, `history` a range, `at` one date."""
-
     async def load(
         self,
         keys: Sequence[str | Period] | None = None,

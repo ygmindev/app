@@ -1,4 +1,3 @@
-import argparse
 import asyncio
 import os
 import sys
@@ -9,11 +8,15 @@ from typing import Any
 from lib_config.database.database import database_config
 from lib_model.market.market_collection_run.market_collection_run import MarketCollectionRun
 from lib_model.market.market_data_point.market_data_point import MarketDataPoint
+from lib_model.market.market_dataset.constants import DatasetRunStatus
+from lib_model.market.market_dataset.market_dataset import MarketDataset
 from lib_quant.market import (
     BaseDataService,
     MarketCollection,
     SofrMarketService,
     SwapMarketService,
+    TableDataService,
+    TimeSeriesDataService,
     TreasuryMarketService,
 )
 from lib_shared.core.utils.logger.logger import logger
@@ -27,6 +30,35 @@ SERVICES: dict[str, Callable[[], BaseDataService[Any]]] = {
 
 
 class DataError(Exception): ...
+
+
+def _service_data_type(service: BaseDataService[Any]) -> str:
+    if isinstance(service, TimeSeriesDataService):
+        return "TIME_SERIES"
+    if isinstance(service, TableDataService):
+        return "TABLE"
+    return "UNKNOWN"
+
+
+def _dataset_record(
+    name: str,
+    service: BaseDataService[Any],
+    *,
+    status: DatasetRunStatus | None = None,
+    ran_at: datetime | None = None,
+    error: str | None = None,
+) -> MarketDataset:
+    dataset = service.dataset
+    return MarketDataset(
+        data_type=_service_data_type(service),
+        description=dataset.description,
+        domain=str(dataset.domain),
+        frequency=str(dataset.frequency),
+        last_run_at=ran_at,
+        last_run_error=error,
+        last_run_status=status,
+        name=name,
+    )
 
 
 def _check(collection: MarketCollection, *, today: date) -> list[str]:
@@ -49,17 +81,37 @@ def _check(collection: MarketCollection, *, today: date) -> list[str]:
     return [key for key in collection.dataset.target_keys if key not in current]
 
 
-async def _collect(name: str) -> None:
-    config = database_config.clone(resources=[MarketCollectionRun, MarketDataPoint])
-    async with Database(config=config):
-        service = SERVICES[name]()
+async def _collect(name: str, database: Database) -> None:
+    service = SERVICES[name]()
+    try:
         try:
             collection = await service.collect()
         finally:
             await service.aclose()
 
-    today = datetime.now(UTC).date()
-    missing = _check(collection, today=today)
+        now = datetime.now(UTC)
+        missing = _check(collection, today=now.date())
+        await database.upsert(
+            _dataset_record(name, service, status=DatasetRunStatus.SUCCESS, ran_at=now),
+            {},
+            MarketDataset,
+            index_field="domain",
+        )
+    except Exception as exc:
+        await database.upsert(
+            _dataset_record(
+                name,
+                service,
+                status=DatasetRunStatus.FAILURE,
+                ran_at=datetime.now(UTC),
+                error=_failure_detail(exc),
+            ),
+            {},
+            MarketDataset,
+            index_field="domain",
+        )
+        raise
+
     if missing:
         # partial data still counts as a success, the gap is only flagged
         message = f"no current data from any source for: {', '.join(missing)}"
@@ -82,24 +134,23 @@ def _failure_detail(exc: Exception) -> str:
     return " ".join(parts)
 
 
+async def _run() -> list[str]:
+    config = database_config.clone(resources=[MarketCollectionRun, MarketDataPoint, MarketDataset])
+    failed: list[str] = []
+    async with Database(config=config) as database:
+        for name in SERVICES:
+            try:
+                await _collect(name, database)
+            except Exception as exc:
+                logger.error("job %s failed: %s", name, _failure_detail(exc))
+                failed.append(name)
+    return failed
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        prog="service_job.data",
-        description="Run a market data collection job.",
-    )
-    parser.add_argument(
-        "--service",
-        required=True,
-        choices=sorted(SERVICES),
-        help="market data service to collect",
-    )
-    args = parser.parse_args(argv)
-    try:
-        asyncio.run(_collect(args.service))
-    except Exception as exc:
-        logger.error("job %s failed: %s", args.service, _failure_detail(exc))
-        return 1
-    return 0
+    if argv:
+        raise SystemExit(f"usage: service_job.data (no arguments); got {argv!r}")
+    return 1 if asyncio.run(_run()) else 0
 
 
 if __name__ == "__main__":

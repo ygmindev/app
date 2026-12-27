@@ -68,8 +68,7 @@ class BaseDataService[TData](Closeable, BaseModel, ABC):
         *,
         fields: Sequence[str] | None = None,
         sources: Sequence[str] | None = None,
-    ) -> TData:
-        """The saved data of `keys` (all by default), in the shape this service returns."""
+    ) -> TData: ...
 
     async def aclose(self) -> None:
         if self._collector is not None:

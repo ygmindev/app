@@ -6,8 +6,6 @@ from lib_quant.market.utils.data_service.base_data_service import BaseDataServic
 
 
 class TableDataService(BaseDataService[TableData]):
-    """Data without a history to read: `load` returns the latest row of each key."""
-
     async def load(
         self,
         keys: Sequence[str | Period] | None = None,

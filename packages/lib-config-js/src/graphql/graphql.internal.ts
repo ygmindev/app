@@ -5,10 +5,12 @@ import { LogMessageResolver } from '@lib/model/logging/LogMessage/LogMessageReso
 import { JobResolver } from '@lib/model/orchestrator/Job/JobResolver/JobResolver';
 import { PipelineResolver } from '@lib/model/orchestrator/Pipeline/PipelineResolver/PipelineResolver';
 import { WorkflowResolver } from '@lib/model/orchestrator/Workflow/WorkflowResolver/WorkflowResolver';
+import { DatasetResolver } from '@lib/model/quant/Dataset/DatasetResolver/DatasetResolver';
 import { filterNil } from '@lib/shared/core/utils/filterNil/filterNil';
 
 export const graphqlConfig = configBase.extend(() => ({
   resolvers: filterNil([
+    DatasetResolver,
     JobResolver,
     LogMessageResolver,
     PipelineResolver,

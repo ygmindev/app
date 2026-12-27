@@ -9,7 +9,14 @@ from lib_quant.market import (
     TreasuryDataset,
 )
 from pymongo.errors import OperationFailure
-from service_job.data.__main__ import DataError, _check, _failure_detail, main
+from service_job.data.__main__ import (
+    SERVICES,
+    DataError,
+    _check,
+    _failure_detail,
+    _service_data_type,
+    main,
+)
 
 _TODAY = date(2026, 12, 22)
 
@@ -33,7 +40,6 @@ def _collection(*sources: dict[str, date]) -> MarketCollection:
     ("sources", "missing"),
     [
         ([{"2Y": _TODAY, "10Y": _TODAY}], []),
-        # one source filling another's gap is not a problem
         ([{"2Y": _TODAY}, {"10Y": _TODAY}, {}], []),
         ([{"2Y": _TODAY}], ["10Y"]),
         ([{"2Y": _TODAY, "10Y": _TODAY - timedelta(days=8)}], ["10Y"]),
@@ -66,20 +72,25 @@ def test_other_errors_only_show_their_type() -> None:
 
 
 def test_exit_code_follows_the_outcome(monkeypatch: pytest.MonkeyPatch) -> None:
-    async def _succeed(name: str) -> None:
-        return None
+    async def _succeed() -> list[str]:
+        return []
 
-    async def _fail(name: str) -> None:
-        raise DataError("no source returned records")
+    async def _fail() -> list[str]:
+        return ["sofr"]
 
-    monkeypatch.setattr(module, "_collect", _succeed)
-    assert main(["--service=sofr"]) == 0
-    monkeypatch.setattr(module, "_collect", _fail)
-    assert main(["--service=sofr"]) == 1
+    monkeypatch.setattr(module, "_run", _succeed)
+    assert main([]) == 0
+    monkeypatch.setattr(module, "_run", _fail)
+    assert main([]) == 1
 
 
-@pytest.mark.parametrize("argv", [[], ["--service=nope"]])
-def test_cli_rejects_invalid_service(argv: list[str]) -> None:
-    with pytest.raises(SystemExit) as error:
-        main(argv)
-    assert error.value.code == 2
+def test_cli_rejects_arguments() -> None:
+    with pytest.raises(SystemExit):
+        main(["--service=sofr"])
+
+
+def test_service_data_type_for_registered_services() -> None:
+    for factory in SERVICES.values():
+        service = factory()
+        assert _service_data_type(service) == "TIME_SERIES"
+        assert str(service.dataset.frequency) == "DAILY"
