@@ -11,7 +11,7 @@ import { VirtualizedList } from '@lib/frontend/core/components/VirtualizedList/V
 import { type VirtualizedListRefModel } from '@lib/frontend/core/components/VirtualizedList/VirtualizedList.models';
 import { Wrapper } from '@lib/frontend/core/components/Wrapper/Wrapper';
 import { type WrapperRefModel } from '@lib/frontend/core/components/Wrapper/Wrapper.models';
-import { DIRECTION } from '@lib/frontend/core/core.constants';
+import { DIRECTION, ELEMENT_STATE } from '@lib/frontend/core/core.constants';
 import { type PositionModel, type RLFCPropsModel } from '@lib/frontend/core/core.models';
 import { CheckboxInput } from '@lib/frontend/data/components/CheckboxInput/CheckboxInput';
 import {
@@ -73,6 +73,7 @@ export const Table = <TType,>({
   isRemovable,
   onChange,
   onRemove,
+  onRowPress,
   onSelect,
   ref,
   rowHeight,
@@ -118,6 +119,34 @@ export const Table = <TType,>({
         },
 
         select && {
+          headerRenderer:
+            select === TABLE_SELECT_TYPE.MULTIPLE
+              ? () => {
+                  const isAllSelected = Boolean(
+                    data?.length && data.every((row) => selected[row[idField] as string]),
+                  );
+                  return (
+                    <Wrapper
+                      flex
+                      isCenter>
+                      <CheckboxInput
+                        isCenter
+                        onChange={(v) => {
+                          const selectedNew: Record<string, true> = {};
+                          if (v && data) {
+                            for (const row of data) {
+                              selectedNew[row[idField] as string] = true;
+                            }
+                          }
+                          selectedSet(selectedNew);
+                          onSelect?.(v ? data : []);
+                        }}
+                        value={isAllSelected}
+                      />
+                    </Wrapper>
+                  );
+                }
+              : undefined,
           id: 'select' as StringKeyModel<TType>,
           isFilterDisabled: false,
           isFrozen: true,
@@ -145,7 +174,7 @@ export const Table = <TType,>({
           width: theme.shape.size[THEME_SIZE.SMALL],
         },
       ]),
-    [columns, isRemovable, select, selected],
+    [columns, data, idField, isRemovable, onSelect, select, selected],
   );
 
   const [sortingF, sortingSet] = useState<Array<TableSortModel<TType>>>(sorting ?? []);
@@ -209,39 +238,44 @@ export const Table = <TType,>({
         isAlign
         isRow
         key={id}
-        onPress={() =>
-          sortingSet(
-            isSorted
-              ? sortingF[sortIndex]?.isDescending
-                ? remove(sortingF, sortIndex)
-                : updateArray(sortingF, sortIndex, (v) =>
-                    v ? { ...v, isDescending: !v.isDescending } : undefined,
-                  )
-              : [{ id }],
-          )
+        onPress={
+          headerRenderer
+            ? undefined
+            : () =>
+                sortingSet(
+                  isSorted
+                    ? sortingF[sortIndex]?.isDescending
+                      ? remove(sortingF, sortIndex)
+                      : updateArray(sortingF, sortIndex, (v) =>
+                          v ? { ...v, isDescending: !v.isDescending } : undefined,
+                        )
+                    : [{ id }],
+                )
         }
         position={SHAPE_POSITION.RELATIVE}
         width={width || TABLE_CELL_WIDTH_DEFAULT}>
         {headerRenderer ? (
           headerRenderer()
         ) : (
-          <Text
-            align={align}
-            casing={TEXT_CASING.CAPITALIZE}
-            isBold
-            isEllipsis>
-            {label}
-          </Text>
-        )}
+          <>
+            <Text
+              align={align}
+              casing={TEXT_CASING.CAPITALIZE}
+              isBold
+              isEllipsis>
+              {label}
+            </Text>
 
-        <Appearable
-          isActive={isSorted}
-          isCenter
-          zIndex>
-          <Rotatable isActive={!isSorted || sortingF[sortIndex]?.isDescending}>
-            <Icon icon="arrowUp" />
-          </Rotatable>
-        </Appearable>
+            <Appearable
+              isActive={isSorted}
+              isCenter
+              zIndex>
+              <Rotatable isActive={!isSorted || sortingF[sortIndex]?.isDescending}>
+                <Icon icon="arrowUp" />
+              </Rotatable>
+            </Appearable>
+          </>
+        )}
       </Wrapper>
     );
   };
@@ -258,7 +292,13 @@ export const Table = <TType,>({
       isAlign
       isOverflowHidden
       isRow
-      key={row.id}>
+      key={row.id}
+      onPress={
+        // frozen cells hold their own controls (checkbox, edit, remove), so they never open the row
+        onRowPress && !isFrozenTable && elementState !== ELEMENT_STATE.LOADING
+          ? () => onRowPress(row.value)
+          : undefined
+      }>
       {row.cells.map((cell) => {
         if (cell.isHidden || (cell.isFrozen ?? false) !== (isFrozenTable ?? false)) {
           return null;

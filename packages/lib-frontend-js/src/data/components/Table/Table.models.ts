@@ -15,6 +15,7 @@ export type TablePropsModel<TType> = UseTableParamsModel<TType> & {
   validators?: FormValidatorsModel<TType>;
   onChange?(data?: Array<TType>): void;
   onRemove?(row: TType): Promise<void>;
+  onRowPress?(row: TType): void;
   onSelect?(rows?: Array<TType>): void;
 };
 

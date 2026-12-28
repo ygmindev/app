@@ -5,7 +5,7 @@ import { type ResourceParamsModel } from '@lib/frontend/resource/resource.models
 import { type FilterModel } from '@lib/model/resource/Filter/Filter.models';
 import { type ResourceModel } from '@lib/model/resource/Resource/Resource.models';
 import { type RootInputModel } from '@lib/model/resource/Root/Root.models';
-import { type StringKeyModel } from '@lib/shared/core/core.models';
+import { type PartialModel, type StringKeyModel } from '@lib/shared/core/core.models';
 import { type ReactElement } from 'react';
 
 export type ResourceTablePropsModel<
@@ -20,6 +20,7 @@ export type ResourceTablePropsModel<
     isDeletable?: boolean;
     isEditable?: boolean;
     limit?: number;
+    onRowPress?(row: PartialModel<TType>): void;
   };
 
 export type ResourceTableFieldModel<TType> = {

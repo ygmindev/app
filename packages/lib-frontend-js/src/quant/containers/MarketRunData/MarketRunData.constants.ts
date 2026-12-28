@@ -1,0 +1,1 @@
+export const MARKET_RUN_DATA_LIMIT = 5000;

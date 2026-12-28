@@ -22,7 +22,6 @@ def derivative_logic_source(section: DerivativeLogicSection) -> MarketSource:
 
 
 def derivative_logic_scraped_source() -> MarketSource:
-    """LLM only: the rule-based extractor takes the page's "Last Week" column for the rate."""
     return MarketSource(
         name=MarketSourceName.DERIVATIVE_LOGIC_SCRAPED,
         endpoints=[

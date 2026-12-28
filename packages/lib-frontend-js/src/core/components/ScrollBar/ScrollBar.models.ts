@@ -5,5 +5,5 @@ export type ScrollBarPropsModel = {
   isHorizontal?: boolean;
   size?: number;
   value?: number;
-  onScrollTo?(params: PositionModel): void;
+  onScrollTo?(params: PositionModel & { isAnimated?: boolean }): void;
 };

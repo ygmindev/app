@@ -7,6 +7,7 @@ import { PipelineResolver } from '@lib/model/orchestrator/Pipeline/PipelineResol
 import { WorkflowResolver } from '@lib/model/orchestrator/Workflow/WorkflowResolver/WorkflowResolver';
 import { DatasetResolver } from '@lib/model/quant/Dataset/DatasetResolver/DatasetResolver';
 import { MarketCollectionRunResolver } from '@lib/model/quant/MarketCollectionRun/MarketCollectionRunResolver/MarketCollectionRunResolver';
+import { MarketDataPointResolver } from '@lib/model/quant/MarketDataPoint/MarketDataPointResolver/MarketDataPointResolver';
 import { filterNil } from '@lib/shared/core/utils/filterNil/filterNil';
 
 export const graphqlConfig = configBase.extend(() => ({
@@ -15,6 +16,7 @@ export const graphqlConfig = configBase.extend(() => ({
     JobResolver,
     LogMessageResolver,
     MarketCollectionRunResolver,
+    MarketDataPointResolver,
     PipelineResolver,
     UtilityResolver,
     VendorResolver,

@@ -1,0 +1,13 @@
+{
+  "as_of_date": "as of",
+  "collectedAt": "Collected {{value}}",
+  "emptyMessage": "This run collected no records.",
+  "field_name": "field",
+  "limitedMessage": "Showing the first {{value}} of {{total}} records.",
+  "raw_value": "raw value",
+  "record_key": "key",
+  "replacedMessage": "{{value}} of the {{total}} records this run collected are still stored under it. A later run replaces records with the same source and date.",
+  "source": "source",
+  "source_url": "source URL",
+  "value": "value"
+}
