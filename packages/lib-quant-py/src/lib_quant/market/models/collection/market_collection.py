@@ -21,7 +21,7 @@ from lib_shared.core.utils.field.field import Field
 
 class SourceCollection(BaseModel):
     """
-    Output of one `ExtractSourceNode` run over a group of `DataSource`s,
+    Output of one `ExtractSourceNode` run over a group of `MarketSource`s,
     carrying canonical records, completeness diagnostics, and audit traces.
     """
 

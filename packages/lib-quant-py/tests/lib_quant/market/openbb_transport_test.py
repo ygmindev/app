@@ -8,9 +8,10 @@ import pandas as pd
 import pytest
 from lib_quant.market import (
     CompositeTransport,
-    DataSource,
+    Endpoint,
     ExtractSourceNode,
     HttpTransport,
+    MarketSource,
     OpenBBTransport,
     PayloadFormat,
     SofrDataset,
@@ -189,7 +190,11 @@ def test_collectors_read_openbb_curves() -> None:
             ExtractSourceNode(
                 dataset=dataset,
                 transport=_FakeOpenBB(obb=_ns(command, _Command(frame))),
-                sources=[DataSource(name="openbb", url=url, format_hint=PayloadFormat.JSON)],
+                sources=[
+                    MarketSource(
+                        name="openbb", endpoints=[Endpoint(url=url, format_hint=PayloadFormat.JSON)]
+                    )
+                ],
             ).collect()
         )
         assert {r.record_key: r[dataset.primary_field] for r in result.records} == expected
@@ -198,8 +203,13 @@ def test_collectors_read_openbb_curves() -> None:
 def test_cross_source_freshness_merging_and_fallback() -> None:
     vendor_url = "https://vendor.example/treasuries.json"
     sources = [
-        DataSource(name="openbb", url=OPENBB_TREASURY_URL, format_hint=PayloadFormat.JSON),
-        DataSource(name="vendor", url=vendor_url, format_hint=PayloadFormat.JSON),
+        MarketSource(
+            name="openbb",
+            endpoints=[Endpoint(url=OPENBB_TREASURY_URL, format_hint=PayloadFormat.JSON)],
+        ),
+        MarketSource(
+            name="vendor", endpoints=[Endpoint(url=vendor_url, format_hint=PayloadFormat.JSON)]
+        ),
     ]
 
     def _run(openbb_day: str | None, vendor_day: str) -> Any:

@@ -6,11 +6,12 @@ from lib_quant.datetime.models.calendar.calendar import Calendar
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.derivs.models.swap.ois.ois import Ois
 from lib_quant.market import (
-    DataSource,
     DocumentDistiller,
+    Endpoint,
     ExtractionTier,
     ExtractSourceNode,
     HeuristicExtractor,
+    MarketSource,
     PayloadFormat,
     RawPayload,
     SwapDataset,
@@ -137,7 +138,11 @@ def test_widget_section_filtering() -> None:
     ]
 
     async def _run() -> None:
-        dl = [DataSource(name="dl", url=WIDGET_URL, format_hint=PayloadFormat.HTML)]
+        dl = [
+            MarketSource(
+                name="dl", endpoints=[Endpoint(url=WIDGET_URL, format_hint=PayloadFormat.HTML)]
+            )
+        ]
         transport = MockTransport(responses={WIDGET_URL: _widget_payload()})
 
         swaps = await ExtractSourceNode(
@@ -176,7 +181,10 @@ def test_json_envelope_date_and_latest_dated_column() -> None:
                 responses={CHATHAM_OIS_URL: json_payload(CHATHAM_OIS_URL, chatham)}
             ),
             sources=[
-                DataSource(name="chatham", url=CHATHAM_OIS_URL, format_hint=PayloadFormat.JSON)
+                MarketSource(
+                    name="chatham",
+                    endpoints=[Endpoint(url=CHATHAM_OIS_URL, format_hint=PayloadFormat.JSON)],
+                )
             ],
         ).collect()
         assert {r.record_key: r["rate"] for r in res.records} == {

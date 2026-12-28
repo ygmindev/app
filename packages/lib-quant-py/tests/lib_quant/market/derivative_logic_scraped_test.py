@@ -42,9 +42,10 @@ _PAGE = (
 
 def test_scraped_source_is_read_by_the_llm_only() -> None:
     source = derivative_logic_scraped_source()
-    assert BrowserTransport().is_supported(source.url)
-    assert not HttpTransport().is_supported(source.url)
-    assert isinstance(SwapMarketService().source_extractors[source.name], LlmExtractor)
+    (url,) = [endpoint.url for endpoint in source.endpoints]
+    assert BrowserTransport().is_supported(url)
+    assert not HttpTransport().is_supported(url)
+    assert [type(ext) for ext in source.extractors or []] == [LlmExtractor]
     prompts: list[str] = []
 
     async def _invoke(self: Any, system_prompt: str, user_prompt: str) -> LlmExtractionOutput:
@@ -70,14 +71,15 @@ def test_scraped_source_is_read_by_the_llm_only() -> None:
         database=None,
         dataset=SwapDataset(target_keys=["2Y", "5Y"]),
         extractor=HeuristicExtractor(),
-        source_extractors={
-            source.name: LlmExtractor(llm=Llm(secrets={LLM_PROVIDER.OPENROUTER: "test-key"}))
-        },
-        sources=[source],
+        sources=[
+            source.clone(
+                extractors=[LlmExtractor(llm=Llm(secrets={LLM_PROVIDER.OPENROUTER: "test-key"}))]
+            )
+        ],
         transport=MockTransport(
             responses={
-                source.url: RawPayload(
-                    url=source.url,
+                url: RawPayload(
+                    url=url,
                     status=TransportStatus.SUCCESS,
                     detected_format=PayloadFormat.HTML,
                     text=_PAGE,

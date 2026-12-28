@@ -11,11 +11,12 @@ from lib_ai.model.llm.constants import LLM_PROVIDER
 from lib_ai.model.llm.llm import Llm
 from lib_quant.market import (
     CachedTransport,
-    DataSource,
+    Endpoint,
     HeuristicExtractor,
     LlmExtractor,
     MarketCollectionState,
     MarketDomain,
+    MarketSource,
     PayloadFormat,
     SofrDataset,
     SofrMarketService,
@@ -101,7 +102,11 @@ def test_services_share_cached_transport_and_fallback() -> None:
 
     llm_service = TreasuryMarketService(
         dataset=TreasuryDataset(target_keys=["2Y"]),
-        sources=[DataSource(name="desk_llm", url=prose_url, format_hint=PayloadFormat.HTML)],
+        sources=[
+            MarketSource(
+                name="desk_llm", endpoints=[Endpoint(url=prose_url, format_hint=PayloadFormat.HTML)]
+            )
+        ],
         transport=shared_cache,
         extractor=[
             HeuristicExtractor(),
@@ -164,6 +169,10 @@ def test_cached_transport_ttl_failure_bypass_and_guards() -> None:
 
         with pytest.raises(ValueError, match="requires `extractor`"):
             await TreasuryMarketService(extractor=[], transport=raw).collect()
+
+        with pytest.raises(ValueError, match="unique source names"):
+            source = MarketSource(name="desk", endpoints=[Endpoint(url=url)])
+            await TreasuryMarketService(sources=[source, source], transport=raw).collect()
 
         with pytest.raises(ValueError, match="requires `database`"):
             await TreasuryMarketService().at()
