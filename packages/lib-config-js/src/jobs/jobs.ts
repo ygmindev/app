@@ -11,7 +11,7 @@ export const jobsConfig = new Config<JobsConfigModel, _JobsConfigModel>({
       {
         app: 'service_job',
         command: 'uv run python -u -m service_job.data',
-        cron: '00 12 * * 1-5',
+        cron: '10 12 * * 1-5',
         name: 'market-data',
       },
     ],

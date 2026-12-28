@@ -24,6 +24,7 @@ dependencies = [
     "openbb-federal-reserve>=2.0.0",
     "openbb-fixedincome>=2.0.0",
     "pandas>=2.2,<2.4",
+    "playwright>=1.55",
     "quantlib>=1.43",
     "xlwings>=0.36.17",
 ]

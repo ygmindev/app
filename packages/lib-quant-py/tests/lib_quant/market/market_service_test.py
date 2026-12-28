@@ -24,13 +24,14 @@ from lib_quant.market import (
     TreasuryDataset,
     TreasuryMarketService,
 )
-from lib_quant.market.constants import DERIVATIVE_LOGIC_DASHBOARD_URL
 from lib_quant.market.models.extractor.llm_extractor import LlmExtractionOutput
+from lib_quant.market.models.transport.derivative_logic_transport import derivative_logic_url
 from lib_quant.market.utils.market_service import (
     OPENBB_OIS_URL,
     OPENBB_SOFR_URL,
     OPENBB_TREASURY_URL,
 )
+from lib_quant.market.utils.market_service.derivative_logic_source import DerivativeLogicSection
 
 from ._helpers import MockTransport, html_payload, json_payload
 
@@ -50,9 +51,10 @@ def test_services_share_cached_transport_and_fallback() -> None:
                 OPENBB_OIS_URL,
                 [{"as_of_date": "2026-11-19", "tenor": "2Y", "rate": 4.50}],
             ),
-            DERIVATIVE_LOGIC_DASHBOARD_URL: html_payload(
-                DERIVATIVE_LOGIC_DASHBOARD_URL, "<html><body><table></table></body></html>"
-            ),
+            **{
+                derivative_logic_url(section): json_payload(derivative_logic_url(section), [])
+                for section in DerivativeLogicSection
+            },
             prose_url: html_payload(
                 prose_url,
                 "<html><body><h2>Desk 11/20/2026</h2>"
@@ -135,7 +137,8 @@ def test_services_share_cached_transport_and_fallback() -> None:
         MarketDomain.SOFR,
         MarketDomain.SWAP,
     }
-    assert raw_transport.call_log.count(DERIVATIVE_LOGIC_DASHBOARD_URL) == 1
+    for section in DerivativeLogicSection:
+        assert raw_transport.call_log.count(derivative_logic_url(section)) == 1
     assert raw_transport.call_log.count(prose_url) == 1
     assert llm_calls == 1
     assert [r.record_key for r in fb.sources[0].records] == ["2Y"]

@@ -134,7 +134,7 @@ def test_collection_survives_failures_and_flattens_observations() -> None:
                     OPENBB_TREASURY_URL, [{"date": "2026-11-19", "year_2": 0.0476}]
                 )
             },
-            exploding=["derivativelogic.com"],
+            exploding=["derivativelogic://"],
         )
         collection = await TreasuryMarketService(
             extractor=HeuristicExtractor(),
@@ -142,7 +142,7 @@ def test_collection_survives_failures_and_flattens_observations() -> None:
             transport=transport,
         ).collect()
         by_source = {c.source: c for c in collection.sources}
-        assert list(by_source) == ["openbb", "fred", "derivative_logic"]
+        assert list(by_source) == ["openbb", "fred", "derivative_logic", "derivative_logic_scraped"]
         assert by_source["openbb"].n_records == 1
         assert "NETWORK_ERROR" in by_source["fred"].failure_summary
         assert by_source["derivative_logic"].error == "RuntimeError: transport blew up"
@@ -160,6 +160,7 @@ def test_collection_survives_failures_and_flattens_observations() -> None:
         assert {i.field_name for i in resolved.issues if i.code == "SOURCE_UNAVAILABLE"} == {
             "fred",
             "derivative_logic",
+            "derivative_logic_scraped",
         }
 
     asyncio.run(_run())

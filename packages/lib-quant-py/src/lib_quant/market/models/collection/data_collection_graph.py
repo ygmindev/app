@@ -54,12 +54,15 @@ class DataCollectionGraph(DirectedAcyclicGraph[MarketCollectionState]):
 
     Runs standalone via `await collector.collect()` or composes directly as a `GraphNode`
     inside a parent `DirectedAcyclicGraph` / `ParallelNode`.
+
+    `extractor` reads every source, except those named in `source_extractors`.
     """
 
     dataset: Dataset = Field()
     sources: list[DataSource] = Field(default_factory=list)
     database: Database | None = Field(default=None)
     extractor: BaseExtractor | list[BaseExtractor] = Field(default_factory=_default_extractors)
+    source_extractors: dict[str, BaseExtractor] = Field(default_factory=dict)
     transport: BaseTransport = Field(default_factory=default_market_transport)
     name: str = Field(default="")
     state_type: type[MarketCollectionState] = Field(default=MarketCollectionState)
@@ -97,7 +100,11 @@ class DataCollectionGraph(DirectedAcyclicGraph[MarketCollectionState]):
                         extractor=ext,
                         distiller=distiller,
                     )
-                    for ext in extractors
+                    for ext in (
+                        [self.source_extractors[source_name]]
+                        if source_name in self.source_extractors
+                        else extractors
+                    )
                 ],
                 should_fallback=lambda state, s=source_name: (
                     not any(c.source == s and c.n_records for c in state.sources_for(domain))
@@ -143,7 +150,7 @@ class DataCollectionGraph(DirectedAcyclicGraph[MarketCollectionState]):
 
     async def aclose(self) -> None:
         await super().aclose()
-        for ext in self._extractors():
+        for ext in [*self._extractors(), *self.source_extractors.values()]:
             if isinstance(ext, Closeable):
                 await ext.aclose()
         if self.transport is not default_market_transport():

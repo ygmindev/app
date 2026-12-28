@@ -1,5 +1,3 @@
-from collections import Counter
-
 from beanie import PydanticObjectId
 from lib_model.market.market_collection_run.market_collection_run import (
     MarketCollectionRun,
@@ -38,9 +36,8 @@ class MarketDataStore(BaseModel):
     database: Database
 
     async def save(self, collection: MarketCollection) -> MarketCollectionRun:
-        observations = collection.observations
-        points = self.to_data_points(observations)
-        run = self.to_run(collection, observations=observations)
+        points = self.to_data_points(collection.observations)
+        run = self.to_run(collection)
 
         await self.database.upsert_many(points, MarketDataPoint, MARKET_DATA_POINT_KEYS)
         await self.database.create(run)
@@ -59,31 +56,18 @@ class MarketDataStore(BaseModel):
         return [MarketDataPoint(**obs.model_dump(include=shared)) for obs in observations]
 
     @staticmethod
-    def to_run(
-        collection: MarketCollection,
-        observations: list[MarketObservation] | None = None,
-    ) -> MarketCollectionRun:
-        obs_list = collection.observations if observations is None else observations
-        per_source = Counter(obs.source for obs in obs_list)
+    def to_run(collection: MarketCollection) -> MarketCollectionRun:
         return MarketCollectionRun(
             id=PydanticObjectId(collection.run_id),
             domain=str(collection.domain),
-            sources=[
-                MarketDataStore._to_run_source(source, per_source[source.source])
-                for source in collection.sources
-            ],
+            sources=[MarketDataStore._to_run_source(source) for source in collection.sources],
         )
 
     @staticmethod
-    def _to_run_source(source: SourceCollection, n_observations: int) -> MarketRunSource:
+    def _to_run_source(source: SourceCollection) -> MarketRunSource:
         return MarketRunSource(
             source=source.source,
             n_records=source.n_records,
-            n_observations=n_observations,
-            error=source.error,
-            target_keys=list(source.target_keys),
-            missing_keys=list(source.missing_keys),
-            incomplete_keys=list(source.incomplete_keys),
+            error=source.error if source.n_records else source.failure_summary,
             attempts=[MarketRunAttempt.model_validate(a.model_dump()) for a in source.attempts],
-            completed_at=source.completed_at,
         )

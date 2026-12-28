@@ -1,6 +1,8 @@
 import json
+from collections.abc import Sequence
 from typing import Any, Literal, cast
 
+from langchain_core.messages import BaseMessage
 from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.logger.logger import logger
@@ -119,9 +121,13 @@ class StructuredLlm(Closeable, BaseModel):
 
     async def run[TSchema: BaseModel](
         self,
-        messages: list[AIMessage],
+        messages: Sequence[AIMessage | BaseMessage],
         schema: type[TSchema] | None = None,
     ) -> TSchema:
+        """
+        `AIMessage` is a database document, so it only works once a `Database` is open.
+        Pass LangChain messages to run without one.
+        """
         schema = schema or cast(type[TSchema] | None, self.output_schema)
         if schema is None:
             raise ValueError("output_schema is required")
@@ -140,7 +146,9 @@ class StructuredLlm(Closeable, BaseModel):
             include_raw=True,
             method=method,
         )
-        result = await structured.ainvoke([message.serialize() for message in messages])
+        result = await structured.ainvoke(
+            [m if isinstance(m, BaseMessage) else m.serialize() for m in messages]
+        )
         if not isinstance(result, dict):
             return self._coerce(result, schema)
 

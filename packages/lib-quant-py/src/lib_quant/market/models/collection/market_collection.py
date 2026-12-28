@@ -50,12 +50,12 @@ class SourceCollection(BaseModel):
         if self.error:
             return self.error
         reasons = [
-            f"{a.source_name}: {a.transport_status}"
-            + (f" ({a.error_message})" if a.error_message else "")
+            f"{a.transport_status}" + (f" ({a.error_message})" if a.error_message else "")
             for a in self.attempts
-            if a.transport_status != TransportStatus.SUCCESS or not a.records_accepted
+            if a.transport_status != TransportStatus.SUCCESS
         ]
-        return "; ".join(reasons) or "no usable records"
+        reasons += [i.message for a in self.attempts for i in a.issues if i.code.startswith("LLM_")]
+        return "; ".join(dict.fromkeys(reasons)) or "no usable records"
 
 
 class MarketCollection(BaseModel):

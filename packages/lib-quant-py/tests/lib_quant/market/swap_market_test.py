@@ -18,12 +18,14 @@ from lib_quant.market import (
     TenorDataset,
     TreasuryDataset,
 )
-from lib_quant.market.constants import DERIVATIVE_LOGIC_DASHBOARD_URL
+from lib_quant.market.models.transport.derivative_logic_transport import derivative_logic_url
 from lib_quant.market.utils.market_service import OPENBB_OIS_URL
+from lib_quant.market.utils.market_service.derivative_logic_source import DerivativeLogicSection
 from lib_quant.pricing.models.quote.swap_quote.swap_quote import SwapQuote
 
 from ._helpers import MockTransport, html_payload, json_payload
 
+WIDGET_URL = "https://rates.example.com/widget"
 CHATHAM_OIS_URL = "https://cf.com/public-api/public-rates/AnnualSOFRCompoundSwapRates.json/"
 
 
@@ -90,12 +92,21 @@ def _widget_payload(
     )
     escaped = markup.replace("<", "\\u003c").replace(">", "\\u003e").replace("'", "\\u0027")
     js = f'var div = document.createElement("span");\ndiv.innerHTML = "{escaped}";'
-    return html_payload(DERIVATIVE_LOGIC_DASHBOARD_URL, js)
+    return html_payload(WIDGET_URL, js)
 
 
 def _collector_transport(
-    *, openbb_as_of: str = "2026-11-19", openbb_2y: float = 4.611, **widget_kwargs: str
+    *,
+    openbb_as_of: str = "2026-11-19",
+    openbb_2y: float = 4.611,
+    ois_2y: str = "4.52%",
+    ois_10y: str = "4.54%",
 ) -> MockTransport:
+    dl_url = derivative_logic_url(DerivativeLogicSection.SWAP_ANNUAL)
+    dl_rows = [
+        {"name": name, "rate": rate, "as_of_date": "20-Nov-2026"}
+        for name, rate in (("2-Year", ois_2y), ("10-Year", ois_10y))
+    ]
     rows = [
         {
             "date": "2026-11-20",
@@ -108,7 +119,7 @@ def _collector_transport(
     ]
     return MockTransport(
         responses={
-            DERIVATIVE_LOGIC_DASHBOARD_URL: _widget_payload(**widget_kwargs),
+            dl_url: json_payload(dl_url, dl_rows),
             OPENBB_OIS_URL: json_payload(OPENBB_OIS_URL, rows),
         }
     )
@@ -126,12 +137,8 @@ def test_widget_section_filtering() -> None:
     ]
 
     async def _run() -> None:
-        dl = [
-            DataSource(
-                name="dl", url=DERIVATIVE_LOGIC_DASHBOARD_URL, format_hint=PayloadFormat.HTML
-            )
-        ]
-        transport = MockTransport(responses={DERIVATIVE_LOGIC_DASHBOARD_URL: _widget_payload()})
+        dl = [DataSource(name="dl", url=WIDGET_URL, format_hint=PayloadFormat.HTML)]
+        transport = MockTransport(responses={WIDGET_URL: _widget_payload()})
 
         swaps = await ExtractSourceNode(
             dataset=SwapDataset(target_keys=["1Y", "2Y", "10Y"]),
@@ -204,6 +211,7 @@ def test_swap_collector_resolution_and_discrepancies() -> None:
         assert [(c.source, c.n_records) for c in col.sources] == [
             ("openbb", 3),
             ("derivative_logic", 2),
+            ("derivative_logic_scraped", 0),
         ]
         res = col.resolve()
         r_1y = res.get("1Y")
@@ -242,7 +250,7 @@ def test_swap_records_bootstrap_ois_curve() -> None:
             rec := dataset.build_and_validate(
                 {"tenor": t, "rate": r, "as_of_date": "2026-11-20"},
                 source_name="dl",
-                source_url=DERIVATIVE_LOGIC_DASHBOARD_URL,
+                source_url=WIDGET_URL,
             )
         )
         is not None

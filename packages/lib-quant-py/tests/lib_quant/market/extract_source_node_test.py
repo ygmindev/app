@@ -121,6 +121,7 @@ def test_treasury_record_pricing_and_spec_validation() -> None:
         "openbb",
         "fred",
         "derivative_logic",
+        "derivative_logic_scraped",
     ]
     fred_keys = [FredTransport().record_key_for_url(s.url) for s in col.sources]
     assert [k for k in fred_keys if k in col.dataset.target_keys] == ["3M", "10Y"]

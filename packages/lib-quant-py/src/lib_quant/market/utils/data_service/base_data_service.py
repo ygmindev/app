@@ -22,6 +22,7 @@ class BaseDataService[TData](Closeable, BaseModel, ABC):
     sources: list[DataSource] = Field(default_factory=list)
     database: Database | None = Field(default_factory=Database.current)
     extractor: BaseExtractor | list[BaseExtractor] | None = Field(default=None)
+    source_extractors: dict[str, BaseExtractor] = Field(default_factory=dict)
     transport: BaseTransport | None = Field(default=None)
 
     _collector: DataCollectionGraph | None = PrivateField(default=None)
@@ -37,6 +38,7 @@ class BaseDataService[TData](Closeable, BaseModel, ABC):
                 "dataset": self.dataset,
                 "sources": self.sources,
                 "database": self.database,
+                "source_extractors": self.source_extractors,
             }
             if self.extractor is not None:
                 kwargs["extractor"] = self.extractor
@@ -80,5 +82,8 @@ class BaseDataService[TData](Closeable, BaseModel, ABC):
             for ext in self.extractor:
                 if isinstance(ext, Closeable):
                     await ext.aclose()
+        for ext in self.source_extractors.values():
+            if isinstance(ext, Closeable):
+                await ext.aclose()
         if self.transport is not None:
             await self.transport.aclose()

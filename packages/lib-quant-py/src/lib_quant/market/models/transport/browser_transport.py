@@ -9,8 +9,17 @@ from lib_quant.market.models.transport.base_transport import BaseTransport
 from lib_shared.core.utils.field.field import Field
 from lib_shared.core.utils.private_field.private_field import PrivateField
 
+BROWSER_URL_PREFIX = "browser+"
+
 
 class BrowserTransport(BaseTransport):
+    """
+    Renders a page, iframes included, in headless Chromium.
+
+    Prefix a URL with `browser+` to always render it: `HttpTransport` does not support
+    that scheme, so a page that answers 200 without its data is not accepted as is.
+    """
+
     name: str = Field(default="browser")
     wait_until: str = Field(default="networkidle")
     wait_after_load_ms: int = Field(default=1500)
@@ -26,7 +35,7 @@ class BrowserTransport(BaseTransport):
     _lock: asyncio.Lock | None = PrivateField(default=None)
 
     def is_supported(self, url: str) -> bool:
-        return url.startswith(("http://", "https://"))
+        return url.removeprefix(BROWSER_URL_PREFIX).startswith(("http://", "https://"))
 
     @staticmethod
     def is_available() -> bool:
@@ -72,6 +81,7 @@ class BrowserTransport(BaseTransport):
         format_hint: PayloadFormat,
         start: float,
     ) -> RawPayload:
+        page_url = url.removeprefix(BROWSER_URL_PREFIX)
         timeout_ms = int(self.timeout_seconds * 1000)
         browser = await self._ensure_browser(pw_mod)
         context = await browser.new_context(
@@ -84,7 +94,7 @@ class BrowserTransport(BaseTransport):
             page = await context.new_page()
             try:
                 response = await page.goto(
-                    url,
+                    page_url,
                     wait_until=self.wait_until,
                     timeout=timeout_ms,
                 )
@@ -92,7 +102,7 @@ class BrowserTransport(BaseTransport):
                 if self.wait_until == "domcontentloaded":
                     raise
                 response = await page.goto(
-                    url,
+                    page_url,
                     wait_until="domcontentloaded",
                     timeout=timeout_ms,
                 )

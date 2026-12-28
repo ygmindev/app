@@ -13,6 +13,7 @@ class MarketSourceName(StrEnum):
     OPENBB = "openbb"
     FRED = "fred"
     DERIVATIVE_LOGIC = "derivative_logic"
+    DERIVATIVE_LOGIC_SCRAPED = "derivative_logic_scraped"
 
 
 class PayloadFormat(StrEnum):
@@ -101,5 +102,3 @@ DEFAULT_SWAP_TENORS: tuple[Period, ...] = (
     Period(years=15),
     Period(years=30),
 )
-
-DERIVATIVE_LOGIC_DASHBOARD_URL = "https://derivativelogic.com/interest-rate-dashboard"
