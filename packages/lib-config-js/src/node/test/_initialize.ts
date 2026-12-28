@@ -9,7 +9,6 @@ expect.extend({ toMatchImageSnapshot });
 
 MetadataStorage.clear();
 
-// `.env.base` (Firebase) is gitignored; `Root` → `AuthProvider` calls getAuth at import.
 process.env.APP_FIREBASE_API_KEY ??= 'test-api-key';
 process.env.APP_FIREBASE_APP_ID ??= '1:000000000000:web:test';
 process.env.APP_FIREBASE_AUTH_DOMAIN ??= 'test.firebaseapp.com';

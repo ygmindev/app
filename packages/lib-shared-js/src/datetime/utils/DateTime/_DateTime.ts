@@ -4,6 +4,7 @@ import {
   type _DateTimeModel,
   type _DateTimeParamsModel,
 } from '@lib/shared/datetime/utils/DateTime/_DateTime.models';
+import { type DateTimeOptionsModel } from '@lib/shared/datetime/utils/DateTime/DateTime.models';
 import { format as _format, isValid, parse } from 'date-fns';
 import isNumber from 'lodash/isNumber';
 import isPlainObject from 'lodash/isPlainObject';
@@ -37,8 +38,8 @@ export class _DateTime extends TZDate implements _DateTimeModel {
     super(date.getTime());
   }
 
-  format(format?: string): string {
-    return format ? _format(this, format) : this.toISOString();
+  format(format?: string, { tz }: DateTimeOptionsModel = {}): string {
+    return format ? _format(tz ? this.withTimeZone(tz) : this, format) : this.toISOString();
   }
 
   isValid(): boolean {

@@ -6,7 +6,19 @@ import { Job } from '@lib/model/orchestrator/Job/Job.entity';
 import { Pipeline } from '@lib/model/orchestrator/Pipeline/Pipeline';
 import { Workflow } from '@lib/model/orchestrator/Workflow/Workflow';
 import { Dataset } from '@lib/model/quant/Dataset/Dataset.entity';
+import { MarketCollectionRun } from '@lib/model/quant/MarketCollectionRun/MarketCollectionRun.entity';
+import { MarketRunSource } from '@lib/model/quant/MarketRunSource/MarketRunSource.entity';
 
 export const databaseConfig = configBase.extend(() => ({
-  entities: [Dataset, Job, LogMessage, Pipeline, Utility, Vendor, Workflow],
+  entities: [
+    Dataset,
+    Job,
+    LogMessage,
+    MarketCollectionRun,
+    MarketRunSource,
+    Pipeline,
+    Utility,
+    Vendor,
+    Workflow,
+  ],
 }));

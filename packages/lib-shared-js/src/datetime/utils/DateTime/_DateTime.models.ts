@@ -20,7 +20,7 @@ export type _DateTimeParamsModel =
   | [value?: string, options?: DateTimeOptionsModel & { format?: string }];
 
 export type _DateTimeModel = TZDate & {
-  format(format?: string): string;
+  format(format?: string, options?: DateTimeOptionsModel): string;
   isValid(): boolean;
   get tz(): string;
   set tz(value: string);

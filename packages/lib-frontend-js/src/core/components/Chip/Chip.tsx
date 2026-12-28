@@ -21,8 +21,7 @@ export const Chip: LFCModel<ChipPropsModel> = ({
       isAlign
       isCenter
       isRow
-      pHorizontal
-      pVertical={THEME_SIZE.SMALL}
+      p={THEME_SIZE.SMALL}
       round>
       {icon && (
         <Icon

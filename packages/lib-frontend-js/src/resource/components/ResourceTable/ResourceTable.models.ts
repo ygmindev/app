@@ -18,6 +18,7 @@ export type ResourceTablePropsModel<
     implementation: UseResourceModel<TType, TRoot>;
     isCreatable?: boolean;
     isDeletable?: boolean;
+    isEditable?: boolean;
     limit?: number;
   };
 

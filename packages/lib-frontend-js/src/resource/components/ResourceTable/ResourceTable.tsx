@@ -27,6 +27,7 @@ import { type FilterModel } from '@lib/model/resource/Filter/Filter.models';
 import { type ResourceModel } from '@lib/model/resource/Resource/Resource.models';
 import { type ResourceOutputModel } from '@lib/model/resource/ResourceOutput/ResourceOutput.models';
 import { type PartialModel, type StringKeyModel } from '@lib/shared/core/core.models';
+import { filterNil } from '@lib/shared/core/utils/filterNil/filterNil';
 import { uid } from '@lib/shared/core/utils/uid/uid';
 import { type RESOURCE_METHOD_TYPE } from '@lib/shared/resource/resource.models';
 import cloneDeep from 'lodash/cloneDeep';
@@ -40,6 +41,7 @@ export const ResourceTable = <TType extends ResourceModel, TRoot = undefined>({
   implementation,
   isCreatable = true,
   isDeletable = true,
+  isEditable = true,
   limit = 10,
   name,
   rootName,
@@ -83,8 +85,8 @@ export const ResourceTable = <TType extends ResourceModel, TRoot = undefined>({
 
   const getColumns = useCallback(
     (reset?: () => Promise<void>) =>
-      [
-        {
+      filterNil([
+        isEditable && {
           id: 'update',
           isFilterDisabled: true,
           isFrozen: true,
@@ -120,8 +122,8 @@ export const ResourceTable = <TType extends ResourceModel, TRoot = undefined>({
           renderer,
           width,
         })) ?? []),
-      ] as Array<TableColumnModel<PartialModel<TType>>>,
-    [fieldsF],
+      ]) as Array<TableColumnModel<PartialModel<TType>>>,
+    [fieldsF, isEditable],
   );
 
   const handleFilter = async (
@@ -271,7 +273,7 @@ export const ResourceTable = <TType extends ResourceModel, TRoot = undefined>({
               data={data?.result?.items}
               elementState={elementState}
               idField={'_id' as StringKeyModel<TType>}
-              isRemovable
+              isRemovable={isDeletable}
               onChange={() => {
                 void reset?.();
               }}

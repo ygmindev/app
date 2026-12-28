@@ -35,7 +35,8 @@ export const Tile: LFCModel<TilePropsModel> = ({
           elementState={elementState ?? (isActive ? ELEMENT_STATE.ACTIVE : ELEMENT_STATE.INACTIVE)}
           onPress={onPress}
           p={p}
-          round>
+          round
+          s>
           {title && (
             <Title
               border={!!children && DIRECTION.BOTTOM}
