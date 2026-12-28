@@ -18,15 +18,8 @@ const formatCreated = (value?: Date | string): string =>
       }).format(new Date(value))
     : String(value ?? '');
 
-const formatSource = ({
-  error,
-  n_observations,
-  n_records,
-  source,
-}: MarketRunSourceModel): string =>
-  error
-    ? `${source} (error: ${error})`
-    : `${source} (${n_records ?? 0} rec / ${n_observations ?? 0} obs)`;
+const formatSource = ({ error, n_records, source }: MarketRunSourceModel): string =>
+  error ? `${source} (error: ${error})` : `${source} (${n_records ?? 0})`;
 
 export const MARKET_COLLECTION_RUN_RESOURCE_PARAMS = {
   fields: [
@@ -38,7 +31,7 @@ export const MARKET_COLLECTION_RUN_RESOURCE_PARAMS = {
     },
     { id: 'domain' },
     {
-      fields: [{ id: 'source' }, { id: 'n_records' }, { id: 'n_observations' }, { id: 'error' }],
+      fields: [{ id: 'source' }, { id: 'n_records' }, { id: 'error' }],
       // `ResourceTable` passes placeholder text instead of an array while loading
       formatter: ({ value }) =>
         Array.isArray(value)

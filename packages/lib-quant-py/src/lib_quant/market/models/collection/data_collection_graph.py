@@ -12,12 +12,12 @@ from lib_quant.market.models.collection.market_collection import MarketCollectio
 from lib_quant.market.models.collection.market_collection_state import (
     MarketCollectionState,
 )
-from lib_quant.market.models.data_source.data_source import DataSource
 from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.distiller.document_distiller import DocumentDistiller
 from lib_quant.market.models.extractor.base_extractor import BaseExtractor
 from lib_quant.market.models.extractor.heuristic_extractor import HeuristicExtractor
 from lib_quant.market.models.extractor.llm_extractor import LlmExtractor
+from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.transport.base_transport import BaseTransport
 from lib_quant.market.models.transport.cached_transport import (
     CachedTransport,
@@ -54,10 +54,12 @@ class DataCollectionGraph(DirectedAcyclicGraph[MarketCollectionState]):
 
     Runs standalone via `await collector.collect()` or composes directly as a `GraphNode`
     inside a parent `DirectedAcyclicGraph` / `ParallelNode`.
+
+    `extractor` reads every source that does not bring its own `extractors`.
     """
 
     dataset: Dataset = Field()
-    sources: list[DataSource] = Field(default_factory=list)
+    sources: list[MarketSource] = Field(default_factory=list)
     database: Database | None = Field(default=None)
     extractor: BaseExtractor | list[BaseExtractor] = Field(default_factory=_default_extractors)
     transport: BaseTransport = Field(default_factory=default_market_transport)
@@ -79,31 +81,31 @@ class DataCollectionGraph(DirectedAcyclicGraph[MarketCollectionState]):
         if not extractors:
             raise ValueError(f"{type(self).__name__} requires `extractor` to collect market data")
         distiller = DocumentDistiller()
-        grouped: dict[str, list[DataSource]] = {}
-        for source in self.sources:
-            grouped.setdefault(source.name, []).append(source)
+        names = [source.name for source in self.sources]
+        if len(set(names)) != len(names):
+            raise ValueError(f"{type(self).__name__} requires unique source names, got {names}")
 
         domain = self.dataset.domain
         return [
             FallbackNode[MarketCollectionState](
-                name=source_name,
+                name=source.name,
                 nodes=[
                     ExtractSourceNode(
                         name=type(ext).__name__,
                         dataset=self.dataset,
-                        sources=group,
+                        sources=[source],
                         rank=rank,
                         transport=transport,
                         extractor=ext,
                         distiller=distiller,
                     )
-                    for ext in extractors
+                    for ext in (extractors if source.extractors is None else source.extractors)
                 ],
-                should_fallback=lambda state, s=source_name: (
+                should_fallback=lambda state, s=source.name: (
                     not any(c.source == s and c.n_records for c in state.sources_for(domain))
                 ),
             )
-            for rank, (source_name, group) in enumerate(grouped.items(), start=1)
+            for rank, source in enumerate(self.sources, start=1)
         ]
 
     def _build_nodes(self) -> list[GraphNode[MarketCollectionState]]:
@@ -143,7 +145,8 @@ class DataCollectionGraph(DirectedAcyclicGraph[MarketCollectionState]):
 
     async def aclose(self) -> None:
         await super().aclose()
-        for ext in self._extractors():
+        own = [ext for source in self.sources for ext in source.extractors or []]
+        for ext in [*self._extractors(), *own]:
             if isinstance(ext, Closeable):
                 await ext.aclose()
         if self.transport is not default_market_transport():

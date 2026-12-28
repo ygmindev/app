@@ -57,19 +57,9 @@ class MarketRunSource(BaseModel):
 
     n_records: int = Field(default=0)
 
-    n_observations: int = Field(default=0)
-
     error: str | None = Field(default=None)
 
-    target_keys: list[str] = Field(default_factory=list)
-
-    missing_keys: list[str] = Field(default_factory=list)
-
-    incomplete_keys: list[str] = Field(default_factory=list)
-
     attempts: list[MarketRunAttempt] = Field(default_factory=list)
-
-    completed_at: datetime | None = Field(default=None)
 
 
 class MarketCollectionRun(

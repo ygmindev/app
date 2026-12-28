@@ -1,7 +1,13 @@
 from lib_quant.market.constants import PayloadFormat, TransportStatus
 from lib_quant.market.models.semantic_block.semantic_block import RawPayload
 from lib_quant.market.models.transport.base_transport import BaseTransport
-from lib_quant.market.models.transport.browser_transport import BrowserTransport
+from lib_quant.market.models.transport.browser_transport import (
+    BROWSER_URL_PREFIX,
+    BrowserTransport,
+)
+from lib_quant.market.models.transport.derivative_logic_transport import (
+    DerivativeLogicTransport,
+)
 from lib_quant.market.models.transport.fred_transport import FredTransport
 from lib_quant.market.models.transport.http_transport import HttpTransport
 from lib_quant.market.models.transport.openbb_transport import OpenBBTransport
@@ -22,6 +28,7 @@ class CompositeTransport(BaseTransport):
         default_factory=lambda: [
             HttpTransport(),
             BrowserTransport(),
+            DerivativeLogicTransport(),
             FredTransport(),
             OpenBBTransport(),
         ]
@@ -50,7 +57,11 @@ class CompositeTransport(BaseTransport):
         for transport in self.transports:
             if not transport.is_supported(url):
                 continue
-            if isinstance(transport, BrowserTransport) and not transport.is_available():
+            if (
+                isinstance(transport, BrowserTransport)
+                and not transport.is_available()
+                and not url.startswith(BROWSER_URL_PREFIX)
+            ):
                 continue
             payload = await transport.fetch(
                 url,

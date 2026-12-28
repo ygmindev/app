@@ -20,6 +20,10 @@ export const _jobs = ({ jobs, timezone }: JobsConfigModel): _JobsConfigModel => 
           { uses: checkoutUses, with: { 'persist-credentials': false } },
           { uses: './.github/actions/setup' },
           {
+            name: 'Install browser',
+            run: 'uv run playwright install --with-deps --only-shell chromium',
+          },
+          {
             env: {
               JOBS: '${{ inputs.jobs }}',
               SCHEDULE: '${{ github.event.schedule }}',

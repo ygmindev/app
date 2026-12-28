@@ -6,9 +6,9 @@ from lib_ai.agent.utils.closeable.closeable import Closeable
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market.models.collection.data_collection_graph import DataCollectionGraph
 from lib_quant.market.models.collection.market_collection import MarketCollection
-from lib_quant.market.models.data_source.data_source import DataSource
 from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.extractor.base_extractor import BaseExtractor
+from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.transport.base_transport import BaseTransport
 from lib_quant.market.utils.market_data_loader.market_data_loader import MarketDataLoader
 from lib_shared.core.utils.base_model.base_model import BaseModel
@@ -19,7 +19,7 @@ from lib_shared.database.utils.database.database import Database
 
 class BaseDataService[TData](Closeable, BaseModel, ABC):
     dataset: Dataset
-    sources: list[DataSource] = Field(default_factory=list)
+    sources: list[MarketSource] = Field(default_factory=list)
     database: Database | None = Field(default_factory=Database.current)
     extractor: BaseExtractor | list[BaseExtractor] | None = Field(default=None)
     transport: BaseTransport | None = Field(default=None)
@@ -49,7 +49,7 @@ class BaseDataService[TData](Closeable, BaseModel, ABC):
     def loader(self) -> MarketDataLoader:
         if self.database is None:
             raise ValueError(f"{type(self).__name__} requires `database` to read saved market data")
-        configured = list(dict.fromkeys(source.name for source in self.sources))
+        configured = [source.name for source in self.sources]
         kwargs: dict[str, Any] = {
             "dataset": self.dataset,
             "database": self.database,
@@ -74,11 +74,10 @@ class BaseDataService[TData](Closeable, BaseModel, ABC):
         if self._collector is not None:
             await self._collector.aclose()
             return
-        if isinstance(self.extractor, Closeable):
-            await self.extractor.aclose()
-        elif isinstance(self.extractor, list):
-            for ext in self.extractor:
-                if isinstance(ext, Closeable):
-                    await ext.aclose()
+        default = self.extractor if isinstance(self.extractor, list) else [self.extractor]
+        own = [ext for source in self.sources for ext in source.extractors or []]
+        for ext in [*default, *own]:
+            if isinstance(ext, Closeable):
+                await ext.aclose()
         if self.transport is not None:
             await self.transport.aclose()

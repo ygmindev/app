@@ -3,8 +3,7 @@ from lib_shared.core.utils.base_model.base_model import BaseModel
 from lib_shared.core.utils.field.field import Field
 
 
-class DataSource(BaseModel):
-    name: str
+class Endpoint(BaseModel):
     url: str
     format_hint: PayloadFormat = Field(default=PayloadFormat.AUTO)
     headers: dict[str, str] = Field(default_factory=dict)

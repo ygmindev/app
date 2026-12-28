@@ -125,14 +125,14 @@ def test_empty_sources_and_run_source_conversion() -> None:
             dataset=TreasuryDataset(target_keys=["2Y"]),
             transport=transport,
         ).collect()
-        run_sources = [
-            MarketDataStore._to_run_source(
-                source, sum(1 for obs in collection.observations if obs.source == source.source)
-            )
-            for source in collection.sources
+        run_sources = [MarketDataStore._to_run_source(source) for source in collection.sources]
+        assert [s.source for s in run_sources] == [
+            "openbb",
+            "fred",
+            "derivative_logic",
+            "derivative_logic_scraped",
         ]
-        assert [s.source for s in run_sources] == ["openbb", "fred", "derivative_logic"]
-        assert run_sources[0].n_observations == 1
+        assert run_sources[0].n_records == 1
         assert len(run_sources[0].attempts) == 1
         assert run_sources[0].attempts[0].transport_status == "SUCCESS"
 

@@ -10,8 +10,8 @@ from lib_ai.model.llm.llm import Llm
 from lib_quant.datetime.models.period.period import Period
 from lib_quant.market import (
     CompositeTransport,
-    DataSource,
     DocumentDistiller,
+    Endpoint,
     ExtractionTier,
     ExtractSourceNode,
     FredTransport,
@@ -19,6 +19,7 @@ from lib_quant.market import (
     HttpTransport,
     LlmExtractor,
     MarketRecord,
+    MarketSource,
     PayloadFormat,
     RateField,
     RawPayload,
@@ -117,12 +118,15 @@ def test_treasury_record_pricing_and_spec_validation() -> None:
         extractor=HeuristicExtractor(),
         dataset=TreasuryDataset(target_keys=[Period(years=10), "3M", "9M"]),
     )
-    assert list(dict.fromkeys(s.name for s in col.sources)) == [
+    assert [s.name for s in col.sources] == [
         "openbb",
         "fred",
         "derivative_logic",
+        "derivative_logic_scraped",
     ]
-    fred_keys = [FredTransport().record_key_for_url(s.url) for s in col.sources]
+    fred_keys = [
+        FredTransport().record_key_for_url(e.url) for s in col.sources for e in s.endpoints
+    ]
     assert [k for k in fred_keys if k in col.dataset.target_keys] == ["3M", "10Y"]
 
 
@@ -296,9 +300,15 @@ def test_collector_merges_sources_concurrently() -> None:
             dataset=TreasuryDataset(target_keys=["3M", "10Y"]),
             transport=transport,
             sources=[
-                DataSource(name="marketwatch", url=mw_url),
-                DataSource(name="treasury_xml", url=xml_url, format_hint=PayloadFormat.XML),
-                DataSource(name="fminvest", url=fm_url, format_hint=PayloadFormat.HTML),
+                MarketSource(name="marketwatch", endpoints=[Endpoint(url=mw_url)]),
+                MarketSource(
+                    name="treasury_xml",
+                    endpoints=[Endpoint(url=xml_url, format_hint=PayloadFormat.XML)],
+                ),
+                MarketSource(
+                    name="fminvest",
+                    endpoints=[Endpoint(url=fm_url, format_hint=PayloadFormat.HTML)],
+                ),
             ],
         ).collect()
     )

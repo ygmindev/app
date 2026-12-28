@@ -6,15 +6,16 @@ from lib_quant.market.models.collection.market_collection import SourceCollectio
 from lib_quant.market.models.collection.market_collection_state import (
     MarketCollectionState,
 )
-from lib_quant.market.models.data_source.data_source import DataSource
 from lib_quant.market.models.dataset.dataset import Dataset
 from lib_quant.market.models.distiller.document_distiller import DocumentDistiller
+from lib_quant.market.models.endpoint.endpoint import Endpoint
 from lib_quant.market.models.extractor.base_extractor import BaseExtractor
 from lib_quant.market.models.extractor.heuristic_extractor import HeuristicExtractor
 from lib_quant.market.models.market_record.market_record import (
     MarketRecord,
     mixed_as_of_dates_issue,
 )
+from lib_quant.market.models.market_source.market_source import MarketSource
 from lib_quant.market.models.provenance.provenance import (
     SourceAttemptTrace,
     ValidationIssue,
@@ -28,7 +29,7 @@ from lib_shared.core.utils.logger.logger import logger
 class ExtractSourceNode(GraphNode[MarketCollectionState]):
     """
     Leaf graph node that concurrently fetches, distills, extracts, validates, and merges
-    records across a group of `DataSource` endpoints using a single `extractor`.
+    records across the endpoints of its `MarketSource`s using a single `extractor`.
 
     Exposes `extractor` via `node` so `Chargeable` and `Closeable` on composite
     parents (`FallbackNode`, `ParallelNode`, `DirectedAcyclicGraph`) walk straight
@@ -37,7 +38,7 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
 
     name: str = Field(default="extract_source")
     dataset: Dataset = Field()
-    sources: list[DataSource] = Field(default_factory=list)
+    sources: list[MarketSource] = Field(default_factory=list)
     rank: int = Field(default=1)
     transport: BaseTransport = Field(default_factory=CompositeTransport)
     distiller: DocumentDistiller = Field(default_factory=DocumentDistiller)
@@ -69,12 +70,13 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
 
     async def _fetch_and_extract(
         self,
-        endpoint: DataSource,
+        source_name: str,
+        endpoint: Endpoint,
     ) -> tuple[SourceAttemptTrace, list[MarketRecord]]:
         logger.info(
             "extract_source.collect domain=%s source=%s url=%s",
             self.dataset.domain,
-            endpoint.name,
+            source_name,
             endpoint.url,
         )
         payload = await self.transport.fetch(
@@ -85,7 +87,7 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
 
         if payload.status != TransportStatus.SUCCESS:
             trace = SourceAttemptTrace(
-                source_name=endpoint.name,
+                source_name=source_name,
                 source_url=endpoint.url,
                 transport_name=payload.transport_name,
                 transport_status=payload.status,
@@ -103,7 +105,7 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
         )
         if doc.is_unhydrated_shell:
             trace = SourceAttemptTrace(
-                source_name=endpoint.name,
+                source_name=source_name,
                 source_url=endpoint.url,
                 transport_name=payload.transport_name,
                 transport_status=TransportStatus.UNHYDRATED_SHELL,
@@ -117,14 +119,14 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
         extraction = await self.extractor.extract(
             doc,
             self.dataset,
-            source_name=endpoint.name,
+            source_name=source_name,
         )
         attempt_issues = list(extraction.issues)
         for candidate in extraction.records:
             attempt_issues.extend(candidate.issues)
 
         trace = SourceAttemptTrace(
-            source_name=endpoint.name,
+            source_name=source_name,
             source_url=endpoint.url,
             transport_name=payload.transport_name,
             transport_status=TransportStatus.SUCCESS,
@@ -214,8 +216,8 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
                 )
             )
 
-    def _is_wanted(self, source: DataSource) -> bool:
-        key = self.transport.record_key_for_url(source.url)
+    def _is_wanted(self, endpoint: Endpoint) -> bool:
+        key = self.transport.record_key_for_url(endpoint.url)
         return not (self.dataset.target_keys and key and key not in self.dataset.target_keys)
 
     async def collect(self) -> SourceCollection:
@@ -224,7 +226,12 @@ class ExtractSourceNode(GraphNode[MarketCollectionState]):
         cross_issues: list[ValidationIssue] = []
 
         fetched = await asyncio.gather(
-            *(self._fetch_and_extract(src) for src in self.sources if self._is_wanted(src))
+            *(
+                self._fetch_and_extract(source.name, endpoint)
+                for source in self.sources
+                for endpoint in source.endpoints
+                if self._is_wanted(endpoint)
+            )
         )
         for trace, candidates in fetched:
             attempts.append(self._merge_candidates(trace, candidates, records_map, cross_issues))
