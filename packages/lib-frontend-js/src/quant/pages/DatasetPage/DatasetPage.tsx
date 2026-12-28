@@ -17,8 +17,6 @@ import { DATASET } from '@lib/frontend/quant/quant.constants';
 import { useRouter } from '@lib/frontend/route/hooks/useRouter/useRouter';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
 import { THEME_COLOR, THEME_SIZE } from '@lib/frontend/style/style.constants';
-import { DateTime } from '@lib/shared/datetime/utils/DateTime/DateTime';
-import { DATETIME_FORMAT } from '@lib/shared/datetime/utils/DateTime/DateTime.constants';
 import { LOCALE } from '@lib/shared/locale/locale.constants';
 
 export const DatasetPage: LFCModel<DatasetPagePropsModel> = ({ ...props }) => {
@@ -64,7 +62,14 @@ export const DatasetPage: LFCModel<DatasetPagePropsModel> = ({ ...props }) => {
 
                 {v.last_run_at && (
                   <Text fontSize={THEME_SIZE.SMALL}>
-                    {`${t('locale:lastRun')}: ${new DateTime(v.last_run_at).format(DATETIME_FORMAT.DATE_HOUR_MINUTE, { tz: TIMEZONE_DEFAULT })}`}
+                    {`${t('locale:lastRun')}: ${new Intl.DateTimeFormat('en-US', {
+                      day: 'numeric',
+                      hour: 'numeric',
+                      minute: '2-digit',
+                      month: 'short',
+                      timeZone: TIMEZONE_DEFAULT,
+                      year: 'numeric',
+                    }).format(new Date(v.last_run_at))}`}
                   </Text>
                 )}
               </Wrapper>

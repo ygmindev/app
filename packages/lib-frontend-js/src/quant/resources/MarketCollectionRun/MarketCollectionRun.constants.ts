@@ -4,15 +4,18 @@ import { MARKET_COLLECTION_RUN_RESOURCE_NAME } from '@lib/model/quant/MarketColl
 import { type MarketCollectionRunModel } from '@lib/model/quant/MarketCollectionRun/MarketCollectionRun.models';
 import { type MarketRunSourceModel } from '@lib/model/quant/MarketRunSource/MarketRunSource.models';
 import { DATA_TYPE } from '@lib/shared/data/data.constants';
-import { DateTime } from '@lib/shared/datetime/utils/DateTime/DateTime';
-import { DATETIME_FORMAT } from '@lib/shared/datetime/utils/DateTime/DateTime.constants';
 
 // `ResourceTable` passes placeholder text instead of a date while loading
 const formatCreated = (value?: Date | string): string =>
   value && !Number.isNaN(new Date(value).getTime())
-    ? new DateTime(new Date(value)).format(DATETIME_FORMAT.DATE_HOUR_MINUTE, {
-        tz: TIMEZONE_DEFAULT,
-      })
+    ? new Intl.DateTimeFormat('en-US', {
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        month: 'short',
+        timeZone: TIMEZONE_DEFAULT,
+        year: 'numeric',
+      }).format(new Date(value))
     : String(value ?? '');
 
 const formatSource = ({
