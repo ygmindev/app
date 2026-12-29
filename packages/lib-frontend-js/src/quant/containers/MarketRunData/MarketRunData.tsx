@@ -15,7 +15,6 @@ import { compareRecordKeys } from '@lib/frontend/quant/utils/compareRecordKeys/c
 import { formatAsOfDate } from '@lib/frontend/quant/utils/formatAsOfDate/formatAsOfDate';
 import { formatMarketValue } from '@lib/frontend/quant/utils/formatMarketValue/formatMarketValue';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
-import { useTheme } from '@lib/frontend/style/hooks/useTheme/useTheme';
 import { THEME_COLOR, THEME_SIZE } from '@lib/frontend/style/style.constants';
 import { type MarketDataPointModel } from '@lib/model/quant/MarketDataPoint/MarketDataPoint.models';
 import { type PartialModel, type StringKeyModel } from '@lib/shared/core/core.models';
@@ -25,14 +24,12 @@ type PointModel = PartialModel<MarketDataPointModel>;
 
 export const MarketRunData: LFCModel<MarketRunDataPropsModel> = ({ run, ...props }) => {
   const { t } = useTranslation([QUANT]);
-  const theme = useTheme();
   const { wrapperProps } = useLayoutStyles({ props });
   const { getMany } = useMarketDataPointResource();
 
   const sources = run.sources ?? [];
   const nExpected = sumBy(sources, (v) => v.n_records ?? 0);
 
-  // `Text` rather than the default cell, which would read 'fred://...' as a translation key
   const getColumn = (
     id: StringKeyModel<PointModel>,
     width: number,
@@ -114,28 +111,17 @@ export const MarketRunData: LFCModel<MarketRunDataPropsModel> = ({ run, ...props
               compareRecordKeys(a.record_key ?? '', b.record_key ?? '') ||
               new Date(b.as_of_date ?? 0).getTime() - new Date(a.as_of_date ?? 0).getTime(),
           );
-          const tableHeight =
-            points.length * theme.shape.size[THEME_SIZE.SMALL] +
-            theme.shape.size[THEME_SIZE.MEDIUM] +
-            theme.shape.spacing[THEME_SIZE.LARGE];
           return (
-            <Wrapper s>
-              {points.length < nExpected && (
-                <Text color={THEME_COLOR.WARNING}>
-                  {points.length === MARKET_RUN_DATA_LIMIT
-                    ? t('quant:limitedMessage', { total: nExpected, value: points.length })
-                    : t('quant:replacedMessage', { total: nExpected, value: points.length })}
-                </Text>
-              )}
-
+            <Wrapper
+              flex
+              s>
               {points.length > 0 ? (
-                <Wrapper height={tableHeight}>
-                  <Table<PointModel>
-                    columns={columns}
-                    data={points}
-                    idField="_id"
-                  />
-                </Wrapper>
+                <Table<PointModel>
+                  columns={columns}
+                  data={points}
+                  flex
+                  idField="_id"
+                />
               ) : nExpected ? null : (
                 <Text color={THEME_COLOR.NEUTRAL}>{t('quant:emptyMessage')}</Text>
               )}

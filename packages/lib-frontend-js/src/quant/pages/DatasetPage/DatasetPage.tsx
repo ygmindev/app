@@ -62,7 +62,7 @@ export const DatasetPage: LFCModel<DatasetPagePropsModel> = ({ ...props }) => {
 
                 {v.last_run_at && (
                   <Text fontSize={THEME_SIZE.SMALL}>
-                    {`${t('locale:lastRun')}: ${new Intl.DateTimeFormat('en-US', {
+                    {`${t('core:lastRun')}: ${new Intl.DateTimeFormat('en-US', {
                       day: 'numeric',
                       hour: 'numeric',
                       minute: '2-digit',

@@ -52,13 +52,19 @@ export const DatasetDetailsPage: LFCModel<DatasetDetailsPagePropsModel> = ({ ...
             <Modal
               isFullSize
               isOpen={!!run}
+              isScrollable={false}
               onToggle={(isOpen) => !isOpen && runSet(undefined)}
               title={() => data.name ?? data.domain ?? ''}
               width={Math.min(
                 deviceWidth ?? DATASET_DETAILS_MODAL_WIDTH,
                 DATASET_DETAILS_MODAL_WIDTH,
               )}>
-              {run && <MarketRunData run={run} />}
+              {run && (
+                <MarketRunData
+                  flex
+                  run={run}
+                />
+              )}
             </Modal>
           </>
         ) : null

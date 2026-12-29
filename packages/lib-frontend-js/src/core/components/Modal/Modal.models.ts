@@ -16,6 +16,7 @@ export type ModalPropsModel = ChildrenPropsModel &
     isFullSize?: boolean;
     isOpen?: boolean;
     isPortal?: boolean;
+    isScrollable?: boolean;
     title?: ReactNode | AsyncTextModel;
     onToggle?(value?: boolean): void;
   };

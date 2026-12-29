@@ -22,8 +22,10 @@ import {
   type PositionModel,
   type RLFCModel,
 } from '@lib/frontend/core/core.models';
+import { useKeyPress } from '@lib/frontend/core/hooks/useKeyPress/useKeyPress';
 import { useValueDelayed } from '@lib/frontend/core/hooks/useValueDelayed/useValueDelayed';
 import { isAsyncText } from '@lib/frontend/core/utils/isAsyncText/isAsyncText';
+import { TEXT_INPUT_KEY } from '@lib/frontend/data/components/TextInput/TextInput.constants';
 import { useValueControlled } from '@lib/frontend/data/hooks/useValueControlled/useValueControlled';
 import { useStore } from '@lib/frontend/state/hooks/useStore/useStore';
 import { useTheme } from '@lib/frontend/style/hooks/useTheme/useTheme';
@@ -48,6 +50,7 @@ export const Modal: RLFCModel<ModalRefModel, ModalPropsModel> = ({
   isFullWidth,
   isOpen,
   isPortal = true,
+  isScrollable = true,
   onToggle,
   ref,
   title,
@@ -74,11 +77,17 @@ export const Modal: RLFCModel<ModalRefModel, ModalPropsModel> = ({
 
   useImperativeHandle(ref, () => ({ toggle: valueControlledSet }));
 
+  useKeyPress((key) => {
+    if (key === TEXT_INPUT_KEY.ESCAPE && valueControlled) {
+      valueControlledSet(false);
+    }
+  });
+
   const elementStateF = valueControlled ? ELEMENT_STATE.ACTIVE : ELEMENT_STATE.INACTIVE;
 
   const element = (
     <Exitable>
-      {isOpen && (
+      {(isOpenF || valueControlled) && (
         <>
           <Wrapper
             animation={{ states: ANIMATION_STATES_APPEARABLE_OPAQUE }}
@@ -166,7 +175,7 @@ export const Modal: RLFCModel<ModalRefModel, ModalPropsModel> = ({
 
                 <Wrapper
                   flex
-                  isVerticalScrollable
+                  isVerticalScrollable={isScrollable}
                   pVertical>
                   {children}
                 </Wrapper>

@@ -10,16 +10,19 @@ import { type ReactElement, useCallback, useMemo } from 'react';
 import { useImperativeHandle, useRef } from 'react';
 import { FlatList, type FlatListProps, type ScrollViewInstance } from 'react-native';
 
+type _FlatListPropsModel<TType> = FlatListProps<TType> & {
+  isVerticalScrollable?: boolean;
+  maxHeight?: number;
+};
+
 const _FlatList = <TType extends WithIdModel>({
   horizontal,
+  isVerticalScrollable,
   maxHeight,
   ref,
   ...props
-}: RSFCPropsModel<
-  _VirtualizedListRefModel,
-  FlatListProps<TType> & { maxHeight?: number }
->): ReactElement<
-  RSFCPropsModel<_VirtualizedListRefModel, FlatListProps<TType> & { maxHeight?: number }>
+}: RSFCPropsModel<_VirtualizedListRefModel, _FlatListPropsModel<TType>>): ReactElement<
+  RSFCPropsModel<_VirtualizedListRefModel, _FlatListPropsModel<TType>>
 > => {
   const flatListRef = useRef<FlatList>(null);
 
@@ -36,7 +39,7 @@ const _FlatList = <TType extends WithIdModel>({
       ref={flatListRef}
       style={{
         maxHeight,
-        overflow: horizontal ? undefined : 'visible',
+        overflow: horizontal || isVerticalScrollable ? undefined : 'visible',
         width: horizontal ? '100%' : undefined,
       }}
       windowSize={props.windowSize ?? 3}
@@ -57,7 +60,7 @@ export const _VirtualizedList = <TType extends WithIdModel>({
         Omit<_VirtualizedListPropsModel<WithIdModel>, 'render'> & {
           renderItem: FlatListProps<WithIdModel>['renderItem'];
         },
-        FlatListProps<WithIdModel> & { maxHeight?: number },
+        _FlatListPropsModel<WithIdModel>,
         _VirtualizedListRefModel
       >({
         Component: _FlatList,
