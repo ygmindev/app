@@ -28,5 +28,10 @@ export const _nodeBuild = async ({
     ],
     MERGE_STRATEGY.DEEP_PREPEND,
   );
-  await build({ ...config, configFile: false } as InlineConfig);
+  // builds once: the process ends with the task, so a watcher would stop before writing anything
+  await build({
+    ...config,
+    build: { ...config?.build, watch: null },
+    configFile: false,
+  } as InlineConfig);
 };

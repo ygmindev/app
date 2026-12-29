@@ -5,6 +5,8 @@ import { type BootstrappableModel } from '@lib/shared/core/utils/Bootstrappable/
 export type _PubSubParamsModel = PubSubConfigModel;
 
 export type _PubSubModel<TType extends Record<string, unknown>> = BootstrappableModel & {
+  isConnected(): boolean;
+
   publish<TKey extends StringKeyModel<TType>>(
     topic: TKey,
     data?: TType[TKey],

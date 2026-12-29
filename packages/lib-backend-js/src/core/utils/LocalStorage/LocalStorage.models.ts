@@ -1,3 +1,4 @@
+import { type LogModel } from '@lib/config/node/logging/logging.models';
 import { type StringKeyModel } from '@lib/shared/core/core.models';
 
 export type LocalStorageModel = {
@@ -18,4 +19,6 @@ export type LocalStorageModel = {
 
 export type LocalContextModel = {
   ns?: string;
+
+  onLog?(log: LogModel): void;
 };

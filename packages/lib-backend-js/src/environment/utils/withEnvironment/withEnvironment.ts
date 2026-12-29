@@ -24,11 +24,12 @@ export const withEnvironment = async <TType extends unknown>(
     overrides: params?.overrides,
   });
   await environment.initialize();
-  const result = await fn();
-
-  environment.reset();
-  environment = new Environment(currentEnv);
-  await environment.initialize();
-  Container.set(Environment, environment);
-  return result;
+  try {
+    return await fn();
+  } finally {
+    environment.reset();
+    environment = new Environment(currentEnv);
+    await environment.initialize();
+    Container.set(Environment, environment);
+  }
 };

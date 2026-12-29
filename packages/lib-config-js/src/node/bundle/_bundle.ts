@@ -3,7 +3,6 @@ import { transformSync, types as babelTypes, type NodePath } from '@babel/core';
 import syntaxJsx from '@babel/plugin-syntax-jsx';
 import syntaxTypeScript from '@babel/plugin-syntax-typescript';
 import { Environment } from '@lib/backend/environment/utils/Environment/Environment';
-import { fileInfo } from '@lib/backend/file/utils/fileInfo/fileInfo';
 import { fromRoot } from '@lib/backend/file/utils/fromRoot/fromRoot';
 import { fromWorking } from '@lib/backend/file/utils/fromWorking/fromWorking';
 import { joinPaths } from '@lib/backend/file/utils/joinPaths/joinPaths';
@@ -21,7 +20,6 @@ import { Container } from '@lib/shared/core/utils/Container/Container';
 import { filterNil } from '@lib/shared/core/utils/filterNil/filterNil';
 import { getEnvironmentVariables } from '@lib/shared/core/utils/getEnvironmentVariables/getEnvironmentVariables';
 import { packageInfo } from '@lib/shared/core/utils/packageInfo/packageInfo';
-import { logger } from '@lib/shared/logging/utils/Logger/Logger';
 import { PLATFORM } from '@lib/shared/platform/platform.constants';
 import { esbuildCommonjs, viteCommonjs } from '@originjs/vite-plugin-commonjs';
 import { type RollupBabelInputPluginOptions } from '@rollup/plugin-babel';
@@ -48,29 +46,6 @@ import { cjsInterop } from 'vite-plugin-cjs-interop';
 
 // import circleDependency from 'vite-plugin-circular-dependency';
 // import { nodePolyfills } from 'vite-plugin-node-polyfills';
-
-const vitePluginBarrel = (barrelFiles: BundleConfigModel['barrelFiles'] = []): Plugin => {
-  const virtualModuleIds = barrelFiles.map((v) => `virtual:${fileInfo(v[1].outPathname).main}`);
-  const resolvedVirtualModuleIds = virtualModuleIds.map((v) => '\0' + v);
-  return {
-    enforce: 'pre',
-
-    load(id: string) {
-      const idx = resolvedVirtualModuleIds.findIndex((v) => v === id);
-      if (idx >= 0) {
-        logger.progress(`[vite-plugin-barrel] exporting ${barrelFiles[idx][1].outPathname}`);
-        return barrelFiles[idx][0].map((v) => `export * from '${v}';`).join('\n');
-      }
-    },
-
-    name: 'vite-plugin-barrel',
-
-    resolveId(id: string) {
-      const idx = virtualModuleIds.findIndex((v) => v === id);
-      if (idx >= 0) return resolvedVirtualModuleIds[idx];
-    },
-  };
-};
 
 const vitePluginPreBundle = (params: BundleConfigModel['preBundle'] = []): Plugin => {
   const inputs = filterNil(
@@ -319,7 +294,6 @@ export const _bundle = ({
   appType,
   assetsDir,
   babel,
-  barrelFiles,
   buildDir,
   clientMarker,
   commonjsDeps,
@@ -401,24 +375,9 @@ export const _bundle = ({
         : Object.values(entryFiles)
     : undefined;
 
-  const watchF = filterNil([
-    ...(watch ?? []),
-    ...(entries ?? []),
-    ...(barrelFiles?.map((v) => v[1].outPathname) ?? []),
-  ]);
+  const watchF = filterNil([...(watch ?? []), ...(entries ?? [])]);
 
   const packagePaths = rootDirs?.map((path) => joinPaths([path, 'package.json']));
-
-  const preBundleF = [
-    ...(preBundle ?? []),
-    ...(barrelFiles?.map((v) => {
-      const { main } = fileInfo(v[1].outPathname);
-      return {
-        entryFiles: { [main]: `virtual:${main}` },
-        watch: v[0],
-      };
-    }) ?? []),
-  ];
 
   const config: _BundleConfigModel = {
     appType: appType === APP_TYPE.TOOL ? undefined : 'custom',
@@ -581,9 +540,7 @@ export const _bundle = ({
 
       platformF === PLATFORM.WEB && process.env.NODE_ENV !== 'production' && vike(),
 
-      barrelFiles && vitePluginBarrel(barrelFiles),
-
-      preBundleF && vitePluginPreBundle(preBundleF),
+      preBundle && vitePluginPreBundle(preBundle),
 
       babel &&
         babelPlugin({

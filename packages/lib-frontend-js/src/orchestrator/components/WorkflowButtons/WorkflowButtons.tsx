@@ -14,12 +14,12 @@ import { useJobResource } from '@lib/frontend/orchestrator/hooks/useJobResource/
 import { ORCHESTRATOR } from '@lib/frontend/orchestrator/orchestrator.constants';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
 import { THEME_COLOR } from '@lib/frontend/style/style.constants';
-import { type ExecutionContextModel } from '@lib/model/orchestrator/ExecutionContext/ExecutionContext.models';
-import { JOB_STATUS } from '@lib/model/orchestrator/Job/Job.constants';
+import { JOB_STATUS, JOB_STATUS_FINISHED } from '@lib/model/orchestrator/Job/Job.constants';
 import { NotFoundError } from '@lib/shared/core/errors/NotFoundError/NotFoundError';
 import { useImperativeHandle } from 'react';
 
 export const WorkflowButtons: RLFCModel<WorkflowButtonsRefModel, WorkflowButtonsPropsModel> = ({
+  jobId,
   onWorkflowStart,
   ref,
   status,
@@ -32,22 +32,20 @@ export const WorkflowButtons: RLFCModel<WorkflowButtonsRefModel, WorkflowButtons
 
   const { wrapperProps } = useLayoutStyles({ props });
   const { t } = useTranslation([ORCHESTRATOR]);
-  const { create, remove } = useJobResource();
+  const { create, update } = useJobResource();
 
   useImperativeHandle(ref, () => ({
-    start: async ({ context, params } = {}) => handleStart({ context, params }),
-    stop: async (jobId) => {
-      await remove({ id: [jobId] });
-    },
+    start: async ({ params } = {}) => handleStart({ params }),
+    stop: handleStop,
   }));
 
-  const handleStart = async ({
-    context,
-    params,
-  }: { context?: ExecutionContextModel; params?: unknown } = {}): Promise<void> => {
+  const handleStop = async (id: string): Promise<void> => {
+    await update({ id, update: { status: JOB_STATUS.CANCELLED } });
+  };
+
+  const handleStart = async ({ params }: { params?: unknown } = {}): Promise<void> => {
     const { result } = await create({
       form: {
-        context: { ...workflow.context, ...context },
         params: { ...(workflow.params ?? {}), ...(params ?? {}) },
         workflowName: workflow.name,
       },
@@ -59,7 +57,7 @@ export const WorkflowButtons: RLFCModel<WorkflowButtonsRefModel, WorkflowButtons
     }
   };
 
-  const isCompleted = status === JOB_STATUS.SUCCESS || status === JOB_STATUS.FAIL;
+  const isCompleted = !!status && JOB_STATUS_FINISHED.includes(status);
   const isRunning = status === JOB_STATUS.RUNNING || status === JOB_STATUS.STARTED;
 
   return (
@@ -82,9 +80,9 @@ export const WorkflowButtons: RLFCModel<WorkflowButtonsRefModel, WorkflowButtons
 
         <Button
           color={THEME_COLOR.ERROR}
-          elementState={isRunning ? undefined : ELEMENT_STATE.DISABLED}
+          elementState={isRunning && jobId ? undefined : ELEMENT_STATE.DISABLED}
           icon="stop"
-          onPress={async () => workflow._id && remove({ id: [workflow._id] })}
+          onPress={async () => jobId && handleStop(jobId)}
           tooltip={t('orchestrator:stop', { value: 'orchestrator:workflow' })}
         />
       </ButtonGroup>

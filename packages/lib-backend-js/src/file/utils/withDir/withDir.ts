@@ -9,7 +9,9 @@ export const withDir = async <TType extends unknown>(
 ): Promise<WithDirModel<TType>> => {
   const workingDir = fromWorking();
   dirname && process.chdir(dirname);
-  const result = await fn();
-  process.chdir(workingDir);
-  return result;
+  try {
+    return await fn();
+  } finally {
+    process.chdir(workingDir);
+  }
 };

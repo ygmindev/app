@@ -9,8 +9,8 @@ End-to-end guardrail test suite that opens scripted PRs using the same GitHub Ap
 # AGENT_APP_PRIVATE_KEY is the PEM contents, not a path.
 AGENT_APP_ID="<app id>" \
 AGENT_APP_PRIVATE_KEY="$(cat "$HOME/.secrets/<app>.private-key.pem")" \
-GITHUB_REPO="owner/repo" \
-GITHUB_USERNAME="ygmindev" \
+SERVER_GITHUB_REPO="owner/repo" \
+SERVER_GITHUB_USERNAME="ygmindev" \
 pnpm run run runAgentHarness --mode=smoke --no-interactive
 
 # Or call the harness directly with a token you already have:

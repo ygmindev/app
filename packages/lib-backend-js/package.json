@@ -11,6 +11,8 @@
   },
   "sideEffects": false,
   "dependencies": {
+    "@restatedev/restate-sdk": "^1.19.1",
+    "@restatedev/restate-sdk-clients": "^1.19.1",
     "cookie": "^2.0.1"
   }
 }

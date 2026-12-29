@@ -54,6 +54,7 @@ export const useGraphqlSse = <
         );
       },
     },
+    isActive: true,
     onError,
     uri: { ...uri, params: paramsF },
   });

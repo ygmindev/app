@@ -3,48 +3,40 @@ import {
   type WorkerAppModel,
   type WorkerAppParamsModel,
 } from '@lib/backend/app/utils/WorkerApp/WorkerApp.models';
+import { Worker } from '@lib/backend/orchestrator/utils/Worker/Worker';
+import { type WorkerParamsModel } from '@lib/backend/orchestrator/utils/Worker/Worker.models';
 import { initialize } from '@lib/backend/setup/utils/initialize/initialize';
 import { type DatabaseConfigModel } from '@lib/config/database/database.models';
-import { taskConfig } from '@lib/config/task/task';
 import { logger } from '@lib/shared/logging/utils/Logger/Logger';
-import { parseArgs } from '@tool/task/core/utils/parseArgs/parseArgs';
-import { Worker } from '@tool/task/orchestrator/utils/Worker/Worker';
 
 export class WorkerApp extends App implements WorkerAppModel {
-  count: number;
   databaseConfig: () => DatabaseConfigModel;
-  workers?: Array<Worker>;
+  worker?: Worker;
+  workerParams: WorkerParamsModel;
 
-  constructor({ count, database, name }: WorkerAppParamsModel) {
+  constructor({ database, name, tasks, workflows }: WorkerAppParamsModel) {
     super({ name });
-    this.count = count ?? parseArgs<{ count?: number }>().count ?? 1;
     this.databaseConfig = database;
+    this.workerParams = { tasks, workflows };
   }
 
   async cleanUp(): Promise<void> {
-    await Promise.all(this.workers?.map(async (v) => v.cleanUp()) ?? []);
+    await this.worker?.cleanUp();
   }
 
   async initialize(): Promise<void> {
     await initialize({ database: () => this.databaseConfig() });
-
-    const { queue, tasksPathname, workerCountDefault, workflowsPathname } = taskConfig.params();
-    this.workers = new Array(this.count ?? workerCountDefault).fill(
-      new Worker({
-        queue,
-        tasks: await import(/* @vite-ignore */ tasksPathname),
-        workflowsPathname,
-      }),
-    );
-    await Promise.all(this.workers.map(async (v) => v.initialize()));
+    this.worker = new Worker(this.workerParams);
+    await this.worker.initialize();
   }
 
   async run(): Promise<void> {
     await this.initialize();
     try {
-      await Promise.all(this.workers?.map(async (v) => v.run()) ?? []);
+      await this.worker?.run();
     } catch (e) {
       logger.fail(e as Error);
+      process.exitCode = 1;
     } finally {
       await this.cleanUp();
     }

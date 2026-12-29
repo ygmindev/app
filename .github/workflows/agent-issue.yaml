@@ -120,7 +120,7 @@ jobs:
         env:
           BASE_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          GITHUB_REPO: ${{ github.repository }}
+          SERVER_GITHUB_REPO: ${{ github.repository }}
         run: |
           pnpm run run publishSolution \
             --issuePathname="$RUNNER_TEMP/issue.json" \

@@ -2,5 +2,7 @@
   "collectedAt": "Collected {{value}}",
   "emptyMessage": "This run collected no records.",
   "limitedMessage": "Showing the first {{value}} of {{total}} records.",
-  "replacedMessage": "{{value}} of the {{total}} records this run collected are still stored under it. A later run replaces records with the same source and date."
+  "replacedMessage": "{{value}} of the {{total}} records this run collected are still stored under it. A later run replaces records with the same source and date.",
+  "runNow": "Run now",
+  "runQueued": "Collection job queued. New data appears after it finishes."
 }

@@ -6,25 +6,23 @@ import { fromRoot } from '@lib/backend/file/utils/fromRoot/fromRoot';
 import { getAppRoot } from '@lib/backend/file/utils/getAppRoot/getAppRoot';
 import { joinPaths } from '@lib/backend/file/utils/joinPaths/joinPaths';
 import { withDir } from '@lib/backend/file/utils/withDir/withDir';
+import { type TaskModel } from '@lib/backend/orchestrator/orchestrator.models';
+import { type BuildWorkflowParamsModel } from '@lib/backend/orchestrator/utils/buildWorkflow/buildWorkflow.models';
+import { runSteps } from '@lib/backend/orchestrator/utils/runSteps/runSteps';
 import { taskConfig } from '@lib/config/task/task';
 import { type ExecutionContextModel } from '@lib/model/orchestrator/ExecutionContext/ExecutionContext.models';
 import { type PromptArrayModel } from '@lib/model/orchestrator/Prompt/Prompt.models';
-import { WORKFLOW_EXECUTION } from '@lib/model/orchestrator/Workflow/Workflow.constants';
-import { WORKFLOW_STEP_TYPE } from '@lib/model/orchestrator/WorkflowStep/WorkflowStep.constants';
 import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentError/InvalidArgumentError';
 import { NotFoundError } from '@lib/shared/core/errors/NotFoundError/NotFoundError';
 import { Bootstrappable } from '@lib/shared/core/utils/Bootstrappable/Bootstrappable';
 import { cleanObject } from '@lib/shared/core/utils/cleanObject/cleanObject.base';
-import { mapSequence } from '@lib/shared/core/utils/mapSequence/mapSequence';
 import { merge } from '@lib/shared/core/utils/merge/merge';
 import { packageInfo } from '@lib/shared/core/utils/packageInfo/packageInfo';
 import { reduceSequence } from '@lib/shared/core/utils/reduceSequence/reduceSequence';
 import { logger } from '@lib/shared/logging/utils/Logger/Logger';
-import { type TaskModel } from '@tool/task/core/utils/buildTask/buildTask.models';
 import { type CliModel, type CliRegistryModel } from '@tool/task/core/utils/Cli/Cli.models';
 import { parseArgs } from '@tool/task/core/utils/parseArgs/parseArgs';
 import { prompt } from '@tool/task/core/utils/prompt/prompt';
-import { type BuildWorkflowParamsModel } from '@tool/task/orchestrator/utils/buildWorkflow/buildWorkflow.models';
 import kebabCase from 'lodash/kebabCase';
 import toNumber from 'lodash/toNumber';
 
@@ -99,42 +97,27 @@ export class Cli extends Bootstrappable implements CliModel {
       { isAbsolute: true, root: fromPackages('tool-task-js') },
     );
     for (const pathname of workflowPathnames) {
-      const { dirname, main } = fileInfo(pathname);
+      const { main } = fileInfo(pathname);
       const { execution, prompts, steps } = (
-        (await import(`${dirname}/${main}`)) as Record<
-          string,
-          BuildWorkflowParamsModel<unknown, unknown>
-        >
+        (await import(pathname)) as Record<string, BuildWorkflowParamsModel<unknown, unknown>>
       )[main];
       const func = async (params: unknown, context?: ExecutionContextModel): Promise<unknown> => {
         let paramsF = params ?? {};
         const promptsF = prompts?.filter((v) => !(v.key in (paramsF as object)));
         promptsF?.length && (paramsF = { ...paramsF, ...(await prompt(promptsF)) });
-        const executions = steps(paramsF, context).map((s) => async () => {
-          const funcF =
-            s.type === WORKFLOW_STEP_TYPE.WORKFLOW ? this._registry[s.name].func : tasks[s.name];
-          const stepParams = cleanObject({ ...(paramsF ?? {}), ...(s.params ?? {}) });
-          let stepContext = cleanObject({ ...(context ?? {}), ...(s.context ?? {}) });
-          const pkg =
-            stepContext?.root ?? (stepContext?.app ? await getAppRoot(stepContext.app) : undefined);
-          const rootF = pkg ?? fromRoot();
-          if (pkg) {
-            stepContext = merge([stepContext, { overrides: { PKG_NAME: fileInfo(rootF).main } }]);
-          }
-          return withDir(rootF, async () =>
-            withEnvironment(
-              {
-                app: stepContext?.app,
-                environment: stepContext?.environment,
-                overrides: stepContext?.overrides,
-              },
-              async () => funcF(stepParams, stepContext),
-            ),
-          );
+        return runSteps({
+          context,
+          execution,
+          params: paramsF,
+          runtime: {
+            all: async (values) => Promise.all(values),
+            runTask: async (name, stepParams, stepContext) =>
+              this.runStep(tasks[name], stepParams, stepContext),
+            runWorkflow: async (name, stepParams, stepContext) =>
+              this.runStep(this._registry[name].func, stepParams, stepContext),
+          },
+          steps,
         });
-        return execution === WORKFLOW_EXECUTION.PARALLEL
-          ? Promise.all(executions.map((v) => v()))
-          : mapSequence(executions);
       };
 
       this.register(main, { func, kind: 'workflow', pathname, prompts });
@@ -306,7 +289,6 @@ export class Cli extends Bootstrappable implements CliModel {
       list: _list,
       'no-interactive': _noInteractiveHyphen,
       noInteractive: _noInteractive,
-      queue,
       root,
       workers,
       yes: _yes,
@@ -317,7 +299,6 @@ export class Cli extends Bootstrappable implements CliModel {
       app: args.app,
       environment,
       overrides: { APP_NAME: appName },
-      queue,
       root,
     };
     if (workers) {
@@ -325,5 +306,29 @@ export class Cli extends Bootstrappable implements CliModel {
     } else {
       await func(rest, context);
     }
+  };
+
+  protected runStep = async (
+    func: TaskModel,
+    params: unknown,
+    context: ExecutionContextModel,
+  ): Promise<unknown> => {
+    const paramsF = cleanObject(params);
+    let contextF = cleanObject(context);
+    const pkg = contextF.root ?? (contextF.app ? await getAppRoot(contextF.app) : undefined);
+    const rootF = pkg ?? fromRoot();
+    if (pkg) {
+      contextF = merge([contextF, { overrides: { PKG_NAME: fileInfo(rootF).main } }]);
+    }
+    return withDir(rootF, async () =>
+      withEnvironment(
+        {
+          app: contextF.app,
+          environment: contextF.environment,
+          overrides: contextF.overrides,
+        },
+        async () => func(paramsF, contextF),
+      ),
+    );
   };
 }

@@ -8,3 +8,9 @@ export enum JOB_STATUS {
   SUCCESS = 'success',
   UNKNOWN = 'unknown',
 }
+
+export const JOB_STATUS_FINISHED: ReadonlyArray<JOB_STATUS> = [
+  JOB_STATUS.CANCELLED,
+  JOB_STATUS.FAIL,
+  JOB_STATUS.SUCCESS,
+];

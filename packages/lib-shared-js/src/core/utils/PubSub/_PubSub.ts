@@ -37,6 +37,10 @@ export class _PubSub<TType extends Record<string, unknown>>
     this._subscriptions = new Map<string, Set<AsyncQueue<TType>>>();
   }
 
+  isConnected(): boolean {
+    return !!this._client && !this._client.isClosed();
+  }
+
   isRetention(topic: string): boolean {
     const { prefixes } = this._config.retention ?? {};
     return !!(prefixes && prefixes.some((v) => topic.startsWith(v)));

@@ -115,7 +115,7 @@ const mintToken = async (
 export const runAgentHarness = buildTask<RunAgentHarnessParamsModel, RunAgentHarnessModel>({
   description:
     'Open scripted dummy-agent PRs and assert CI, CODEOWNERS, and rulesets. ' +
-    'Uses GITHUB_REPO, GITHUB_USERNAME, and GH_TOKEN (or AGENT_APP_ID and AGENT_APP_PRIVATE_KEY).',
+    'Uses SERVER_GITHUB_REPO, SERVER_GITHUB_USERNAME, and GH_TOKEN (or AGENT_APP_ID and AGENT_APP_PRIVATE_KEY).',
 
   name: RUN_AGENT_HARNESS,
 
@@ -141,18 +141,20 @@ export const runAgentHarness = buildTask<RunAgentHarnessParamsModel, RunAgentHar
         `mode must be ${RUN_AGENT_HARNESS_MODES.join(', ')} (got: ${modeF})`,
       );
     }
-    const repository = text(undefined, 'GITHUB_REPO', 'GITHUB_REPOSITORY');
+    const repository = text(undefined, 'SERVER_GITHUB_REPO', 'GITHUB_REPOSITORY');
     if (!repository) {
-      throw new InvalidArgumentError('GITHUB_REPO (or GITHUB_REPOSITORY) is required (owner/repo)');
+      throw new InvalidArgumentError(
+        'SERVER_GITHUB_REPO (or GITHUB_REPOSITORY) is required (owner/repo)',
+      );
     }
 
-    let token = text(undefined, 'GH_TOKEN', 'GITHUB_TOKEN');
+    let token = text(undefined, 'GH_TOKEN', 'SERVER_GITHUB_TOKEN');
     if (!token) {
       const id = text(undefined, 'AGENT_APP_ID');
       const privateKey = text(undefined, 'AGENT_APP_PRIVATE_KEY');
       if (!id || !privateKey) {
         throw new InvalidArgumentError(
-          'GH_TOKEN (or GITHUB_TOKEN) is required, or AGENT_APP_ID and AGENT_APP_PRIVATE_KEY to mint one',
+          'GH_TOKEN (or SERVER_GITHUB_TOKEN) is required, or AGENT_APP_ID and AGENT_APP_PRIVATE_KEY to mint one',
         );
       }
       token = await mintToken(
@@ -172,7 +174,8 @@ export const runAgentHarness = buildTask<RunAgentHarnessParamsModel, RunAgentHar
         command: HARNESS,
         env: {
           BASE_BRANCH: text(baseBranch, 'BASE_BRANCH') ?? 'main',
-          EXPECTED_CODE_OWNER: text(undefined, 'GITHUB_USERNAME', 'EXPECTED_CODE_OWNER') ?? '',
+          EXPECTED_CODE_OWNER:
+            text(undefined, 'SERVER_GITHUB_USERNAME', 'EXPECTED_CODE_OWNER') ?? '',
           GH_TOKEN: token,
           GITHUB_REPOSITORY: repository,
           KEEP_PRS: String(pass.keepPrs),
