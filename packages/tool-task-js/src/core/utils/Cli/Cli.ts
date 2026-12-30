@@ -1,24 +1,15 @@
-import { withEnvironment } from '@lib/backend/environment/utils/withEnvironment/withEnvironment';
 import { fileInfo } from '@lib/backend/file/utils/fileInfo/fileInfo';
 import { fromGlobs } from '@lib/backend/file/utils/fromGlobs/fromGlobs';
 import { fromPackages } from '@lib/backend/file/utils/fromPackages/fromPackages';
-import { fromRoot } from '@lib/backend/file/utils/fromRoot/fromRoot';
-import { getAppRoot } from '@lib/backend/file/utils/getAppRoot/getAppRoot';
 import { joinPaths } from '@lib/backend/file/utils/joinPaths/joinPaths';
-import { withDir } from '@lib/backend/file/utils/withDir/withDir';
 import { type TaskModel } from '@lib/backend/orchestrator/orchestrator.models';
-import { type BuildWorkflowParamsModel } from '@lib/backend/orchestrator/utils/buildWorkflow/buildWorkflow.models';
-import { runSteps } from '@lib/backend/orchestrator/utils/runSteps/runSteps';
 import { taskConfig } from '@lib/config/task/task';
 import { type ExecutionContextModel } from '@lib/model/orchestrator/ExecutionContext/ExecutionContext.models';
 import { type PromptArrayModel } from '@lib/model/orchestrator/Prompt/Prompt.models';
 import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentError/InvalidArgumentError';
 import { NotFoundError } from '@lib/shared/core/errors/NotFoundError/NotFoundError';
 import { Bootstrappable } from '@lib/shared/core/utils/Bootstrappable/Bootstrappable';
-import { cleanObject } from '@lib/shared/core/utils/cleanObject/cleanObject.base';
-import { merge } from '@lib/shared/core/utils/merge/merge';
 import { packageInfo } from '@lib/shared/core/utils/packageInfo/packageInfo';
-import { reduceSequence } from '@lib/shared/core/utils/reduceSequence/reduceSequence';
 import { logger } from '@lib/shared/logging/utils/Logger/Logger';
 import { type CliModel, type CliRegistryModel } from '@tool/task/core/utils/Cli/Cli.models';
 import { parseArgs } from '@tool/task/core/utils/parseArgs/parseArgs';
@@ -61,66 +52,27 @@ export class Cli extends Bootstrappable implements CliModel {
     Object.entries(this._aliases).find(([, target]) => target === name)?.[0];
 
   onInitialize = async (): Promise<void> => {
-    const { taskExtension, workflowExtension } = taskConfig.params();
+    const { taskExtension } = taskConfig.params();
 
     const taskPathnames = fromGlobs([joinPaths(['src/**/*'], { extension: taskExtension })], {
       isAbsolute: true,
       root: fromPackages('tool-task-js'),
     });
 
-    // register tasks
-    const tasks = await reduceSequence(
-      taskPathnames,
-      async (result, v) => {
-        const { main } = fileInfo(v);
-        const func = (await import(v))[main] as TaskModel & {
-          alias?: string;
-          description?: string;
-          prompts?: PromptArrayModel<unknown>;
-        };
-        this.register(main, {
-          alias: func?.alias,
-          description: func?.description,
-          func,
-          kind: 'task',
-          pathname: v,
-          prompts: func?.prompts,
-        });
-        return { ...result, [main]: func };
-      },
-      {} as Record<string, TaskModel>,
-    );
-
-    // register workflows
-    const workflowPathnames = fromGlobs(
-      [joinPaths(['src/**/*'], { extension: workflowExtension })],
-      { isAbsolute: true, root: fromPackages('tool-task-js') },
-    );
-    for (const pathname of workflowPathnames) {
-      const { main } = fileInfo(pathname);
-      const { execution, prompts, steps } = (
-        (await import(pathname)) as Record<string, BuildWorkflowParamsModel<unknown, unknown>>
-      )[main];
-      const func = async (params: unknown, context?: ExecutionContextModel): Promise<unknown> => {
-        let paramsF = params ?? {};
-        const promptsF = prompts?.filter((v) => !(v.key in (paramsF as object)));
-        promptsF?.length && (paramsF = { ...paramsF, ...(await prompt(promptsF)) });
-        return runSteps({
-          context,
-          execution,
-          params: paramsF,
-          runtime: {
-            all: async (values) => Promise.all(values),
-            runTask: async (name, stepParams, stepContext) =>
-              this.runStep(tasks[name], stepParams, stepContext),
-            runWorkflow: async (name, stepParams, stepContext) =>
-              this.runStep(this._registry[name].func, stepParams, stepContext),
-          },
-          steps,
-        });
+    for (const v of taskPathnames) {
+      const { main } = fileInfo(v);
+      const func = (await import(v))[main] as TaskModel & {
+        alias?: string;
+        description?: string;
+        prompts?: PromptArrayModel<unknown>;
       };
-
-      this.register(main, { func, kind: 'workflow', pathname, prompts });
+      this.register(main, {
+        alias: func?.alias,
+        description: func?.description,
+        func,
+        pathname: v,
+        prompts: func?.prompts,
+      });
     }
   };
 
@@ -130,7 +82,6 @@ export class Cli extends Bootstrappable implements CliModel {
       .map(([entryName, meta]) => ({
         alias: this.getAliasFor(entryName),
         description: meta.description,
-        kind: meta.kind ?? 'task',
         name: entryName,
         prompts: (meta.prompts ?? []).map((p) => ({
           isOptional: Boolean(p.isOptional),
@@ -144,11 +95,11 @@ export class Cli extends Bootstrappable implements CliModel {
       return;
     }
 
-    console.log('Available tasks and workflows:\n');
+    console.log('Available tasks:\n');
     for (const entry of entries) {
       const aliasStr = entry.alias ? ` (alias: ${entry.alias})` : '';
       const flags = entry.prompts.map((p) => `--${p.key}${p.isOptional ? '?' : ''}`).join(' ');
-      console.log(`  [${entry.kind}] ${entry.name}${aliasStr}${flags ? `  ${flags}` : ''}`);
+      console.log(`  ${entry.name}${aliasStr}${flags ? `  ${flags}` : ''}`);
       entry.description && console.log(`      ${entry.description}`);
     }
     console.log(
@@ -160,7 +111,6 @@ export class Cli extends Bootstrappable implements CliModel {
     const payload = {
       alias: this.getAliasFor(entryName),
       description: entry.description,
-      kind: entry.kind ?? 'task',
       name: entryName,
       pathname: entry.pathname,
       prompts: (entry.prompts ?? []).map((p) => ({
@@ -177,9 +127,7 @@ export class Cli extends Bootstrappable implements CliModel {
       return;
     }
 
-    console.log(
-      `${payload.kind}: ${payload.name}${payload.alias ? ` (alias: ${payload.alias})` : ''}`,
-    );
+    console.log(`task: ${payload.name}${payload.alias ? ` (alias: ${payload.alias})` : ''}`);
     payload.description && console.log(payload.description);
     console.log(`source: ${payload.pathname}`);
     if (payload.prompts.length) {
@@ -257,17 +205,17 @@ export class Cli extends Bootstrappable implements CliModel {
         !process.stdin.isTTY)
     ) {
       this.printList(isJson);
-      throw new InvalidArgumentError('Missing task or workflow name (see the list above)');
+      throw new InvalidArgumentError('Missing task name (see the list above)');
     }
 
     let nameF =
       name && !name.startsWith('-')
         ? name
         : (
-            await prompt<{ workflow: string }>([
-              { key: 'workflow', options: Object.keys(this.registry).map((v) => ({ id: v })) },
+            await prompt<{ task: string }>([
+              { key: 'task', options: Object.keys(this.registry).map((v) => ({ id: v })) },
             ])
-          ).workflow;
+          ).task;
 
     nameF = this._aliases[nameF] ?? nameF;
     const v = this.registry[nameF] ?? this.registry[kebabCase(nameF)];
@@ -306,29 +254,5 @@ export class Cli extends Bootstrappable implements CliModel {
     } else {
       await func(rest, context);
     }
-  };
-
-  protected runStep = async (
-    func: TaskModel,
-    params: unknown,
-    context: ExecutionContextModel,
-  ): Promise<unknown> => {
-    const paramsF = cleanObject(params);
-    let contextF = cleanObject(context);
-    const pkg = contextF.root ?? (contextF.app ? await getAppRoot(contextF.app) : undefined);
-    const rootF = pkg ?? fromRoot();
-    if (pkg) {
-      contextF = merge([contextF, { overrides: { PKG_NAME: fileInfo(rootF).main } }]);
-    }
-    return withDir(rootF, async () =>
-      withEnvironment(
-        {
-          app: contextF.app,
-          environment: contextF.environment,
-          overrides: contextF.overrides,
-        },
-        async () => func(paramsF, contextF),
-      ),
-    );
   };
 }

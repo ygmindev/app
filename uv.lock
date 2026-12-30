@@ -3859,6 +3859,20 @@ wheels = [
 ]
 
 [[package]]
+name = "restate-sdk"
+version = "1.6.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a9/a2/e39a37bae49d544f2456b4ab63cd20eb2593d8c2e8bc3d2a7904122740af/restate_sdk-1.6.0.tar.gz", hash = "sha256:4e5b0ec7449e8e2d9eecf15082eb85c57b074c203cd97f2b4c58cc92463df8ea", size = 875510, upload-time = "2026-12-09T16:53:09.172Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/98/82/e1e98b78e90d4f2d857e1f30c898a85739db971ca6d9542ce2f229f1a57a/restate_sdk-1.6.0-cp313-cp313-macosx_10_12_x86_64.whl", hash = "sha256:a87c00e5ce8d775f1fc48a8b03013dbdcae892ff9b77c7be68e7f2fffbbd6179", size = 15959782, upload-time = "2026-12-09T16:52:20.878Z" },
+    { url = "https://files.pythonhosted.org/packages/18/55/f2a0232b88b1f8469be5949a62ef97436e1ad52a6aa7f85f4cd441d35272/restate_sdk-1.6.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:cdad8a72fe28ccfef409e1d526d4e8bc2cb3597dbc10156d98d594f2969b1b59", size = 14658350, upload-time = "2026-12-09T16:52:08.808Z" },
+    { url = "https://files.pythonhosted.org/packages/9f/b4/e8e99e411ae43b29dc0d7e5fd0834317fd5432620d56a7853e7ccf9309a2/restate_sdk-1.6.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:b69a2eef6d69b99f55e62661fb67d5dc303590269a82df12418d67564f670f38", size = 16757722, upload-time = "2026-12-09T16:51:51.096Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/4d/d9e41855a24a4206f7560796c2943baf4fa9b6ffe428e44e8833ad4d9195/restate_sdk-1.6.0-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:31e03c2e830ee8fc886094f81f88cf231f44ff3e61537a213759114ba773a4bc", size = 16951074, upload-time = "2026-12-09T16:51:11.11Z" },
+    { url = "https://files.pythonhosted.org/packages/ed/c5/1986ec5ad6beebf2a827e84f1cb631a9ffc349fa824492af2f2c8fdadc06/restate_sdk-1.6.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:825947af667a8c9bbd3b61cecebebe8ee8246406fa709f88a67d735c4d881270", size = 17159916, upload-time = "2026-12-09T16:52:33.782Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/e8/ad9a470584d0242301bbc07584000b8f19267a82525e1814d8c397134ea6/restate_sdk-1.6.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:31bc2726129b12f3946cbe1882b4077544e5b26967d2949757444ce6c3679964", size = 17624190, upload-time = "2026-12-09T16:52:53.181Z" },
+]
+
+[[package]]
 name = "rich"
 version = "15.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -4123,6 +4137,7 @@ dependencies = [
     { name = "lib-model" },
     { name = "lib-quant" },
     { name = "lib-shared" },
+    { name = "restate-sdk" },
 ]
 
 [package.dev-dependencies]
@@ -4137,6 +4152,7 @@ requires-dist = [
     { name = "lib-model", editable = "packages/lib-model-py" },
     { name = "lib-quant", editable = "packages/lib-quant-py" },
     { name = "lib-shared", editable = "packages/lib-shared-py" },
+    { name = "restate-sdk", specifier = ">=1.6.0" },
 ]
 
 [package.metadata.requires-dev]

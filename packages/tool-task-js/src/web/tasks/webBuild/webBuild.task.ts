@@ -15,6 +15,8 @@ import {
 } from '@tool/task/web/tasks/webBuild/webBuild.models';
 
 export const webBuild = buildTask<WebBuildParamsModel, WebBuildModel>({
+  alias: 'wb',
+
   context: {
     environment: ENVIRONMENT.PRODUCTION,
     overrides: {

@@ -20,6 +20,10 @@ export type RunParamsModel = {
   workflow: string;
 };
 
+export type ScheduleParamsModel = {
+  workflow: string;
+};
+
 export type StopParamsModel = {
   id: string;
 
@@ -29,6 +33,9 @@ export type StopParamsModel = {
 
 export type ClientModel = BootstrappableModel & {
   run(params: RunParamsModel): Promise<ExecutionResultModel>;
+
+  /** applies the configured schedule of a workflow: does nothing if it is up to date */
+  schedule(params: ScheduleParamsModel): Promise<void>;
 
   /** requests cancellation: does nothing if the execution has finished or does not exist */
   stop(params: StopParamsModel): Promise<void>;

@@ -17,6 +17,7 @@ dependencies = [
     "lib-model",
     "lib-quant",
     "lib-shared",
+    "restate-sdk>=1.6.0",
 ]
 
 [dependency-groups]

@@ -5,22 +5,21 @@ import { Wrapper } from '@lib/frontend/core/components/Wrapper/Wrapper';
 import { type LFCModel } from '@lib/frontend/core/core.models';
 import { DataBoundary } from '@lib/frontend/data/components/DataBoundary/DataBoundary';
 import { useTranslation } from '@lib/frontend/locale/hooks/useTranslation/useTranslation';
-import { useJobSummaryResource } from '@lib/frontend/orchestrator/hooks/useJobSummaryResource/useJobSummaryResource';
+import { useWorkflowResource } from '@lib/frontend/orchestrator/hooks/useWorkflowResource/useWorkflowResource';
 import {
   JOB_STATUS_COLOR,
   JOB_STATUS_ICON,
-  JOB_TYPE_ICON,
 } from '@lib/frontend/orchestrator/pages/JobsPage/JobsPage.constants';
 import { type JobsPagePropsModel } from '@lib/frontend/orchestrator/pages/JobsPage/JobsPage.models';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
-import { THEME_COLOR, THEME_SIZE } from '@lib/frontend/style/style.constants';
+import { THEME_SIZE } from '@lib/frontend/style/style.constants';
 import { DateTime } from '@lib/shared/datetime/utils/DateTime/DateTime';
 import { DATETIME_FORMAT } from '@lib/shared/datetime/utils/DateTime/DateTime.constants';
 import { LOCALE } from '@lib/shared/locale/locale.constants';
 
 export const JobsPage: LFCModel<JobsPagePropsModel> = ({ ...props }) => {
   const { wrapperProps } = useLayoutStyles({ props });
-  const { getMany } = useJobSummaryResource();
+  const { getMany } = useWorkflowResource();
   const { t } = useTranslation([LOCALE]);
   return (
     <DataBoundary
@@ -33,21 +32,13 @@ export const JobsPage: LFCModel<JobsPagePropsModel> = ({ ...props }) => {
         <Wrapper s>
           {data?.result?.items?.map((v) => (
             <Tile
-              icon={v.type ? JOB_TYPE_ICON[v.type] : undefined}
+              icon="repeat"
               key={v._id}
               title={v.name}>
               <Wrapper
                 isAlign
                 isRow
                 s>
-                {v.type && (
-                  <Chip
-                    color={THEME_COLOR.NEUTRAL}
-                    icon={JOB_TYPE_ICON[v.type]}>
-                    {v.type}
-                  </Chip>
-                )}
-
                 {v.lastRunStatus && (
                   <Chip
                     color={JOB_STATUS_COLOR[v.lastRunStatus]}

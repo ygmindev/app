@@ -1,4 +1,8 @@
 import {
+  _SCHEDULER,
+  _SCHEDULER_SYNC,
+} from '@lib/backend/orchestrator/utils/buildScheduler/_buildScheduler.constants';
+import {
   _WORKFLOW_RUN,
   _WORKFLOW_STOP,
 } from '@lib/backend/orchestrator/utils/buildWorkflow/_buildWorkflow.constants';
@@ -10,6 +14,7 @@ import {
 import {
   type ExecutionResultModel,
   type RunParamsModel,
+  type ScheduleParamsModel,
   type StopParamsModel,
 } from '@lib/backend/orchestrator/utils/Client/Client.models';
 import { Bootstrappable } from '@lib/shared/core/utils/Bootstrappable/Bootstrappable';
@@ -44,6 +49,16 @@ export class _Client extends Bootstrappable implements _ClientModel {
       service: workflow,
     });
     return { id };
+  };
+
+  schedule = async ({ workflow }: ScheduleParamsModel): Promise<void> => {
+    await this._client.send({
+      handler: _SCHEDULER_SYNC,
+      key: workflow,
+      opts: rpc.sendOpts({ input: serde.empty }),
+      parameter: undefined,
+      service: _SCHEDULER,
+    });
   };
 
   stop = async ({ id, workflow }: StopParamsModel): Promise<void> => {

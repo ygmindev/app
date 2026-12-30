@@ -9,7 +9,10 @@ export type BuildWorkflowParamsModel<
   TParams = void,
   TResult = void,
   TSteps extends Array<unknown> = Array<unknown>,
-> = Omit<WorkflowModel<TParams, TResult>, keyof ResourceModel | 'steps'> & {
+> = Omit<
+  WorkflowModel<TParams, TResult>,
+  'context' | keyof ResourceModel | 'lastRunAt' | 'lastRunStatus' | 'steps'
+> & {
   steps(
     params: TParams,
     context?: ExecutionContextModel,

@@ -15,6 +15,7 @@ export const filterArray = <TType extends unknown>(
         const { condition, field, value } = filter;
         const fieldValue = (v as Record<string, unknown>)[field];
         switch (condition) {
+          case undefined:
           case FILTER_CONDITION.EQUAL:
             return fieldValue === value;
           case FILTER_CONDITION.NOT_EQUAL:

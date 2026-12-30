@@ -13,10 +13,13 @@ export class _Worker extends Bootstrappable implements _WorkerModel {
   protected _onClosed!: () => void;
   protected _services: EndpointOptions['services'];
 
-  constructor({ id, tasks, workflows }: _WorkerParamsModel) {
+  constructor({ id, scheduler, tasks, workflows }: _WorkerParamsModel) {
     super();
     this._id = `worker-${id ?? uid()}`;
-    this._services = workflows.map((workflow) => workflow(tasks));
+    this._services = [
+      ...workflows.map((workflow) => workflow(tasks)),
+      ...(scheduler ? [scheduler] : []),
+    ];
     this._closed = new Promise((resolve) => {
       this._onClosed = resolve;
     });
@@ -32,12 +35,16 @@ export class _Worker extends Bootstrappable implements _WorkerModel {
     }
   }
 
+  /** called once the engine can reach this worker */
+  protected async onReady(): Promise<void> {}
+
   async run(): Promise<void> {
     this._connection = connect({
       connection: { gracefulShutdown: false, workerId: this._id },
       services: this._services,
     });
     await this._connection.ready;
+    await this.onReady();
     await this._closed;
   }
 }
