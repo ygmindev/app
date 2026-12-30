@@ -14,6 +14,7 @@ export type UseGraphqlSseParamsModel<
   id: string;
   isStreaming?: TStreaming;
   uri: UriModel;
+  getHeaders?(): Promise<Record<string, string>>;
   onData?(params: TResult | null, onClose: () => void): void;
   onError?(e: Error): void;
 };

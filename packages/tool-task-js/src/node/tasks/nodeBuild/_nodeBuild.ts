@@ -14,6 +14,7 @@ export const _nodeBuild = async ({
   configRaw,
   entryFiles,
   format,
+  isBundleDependencies,
   outDirname,
   watch,
 }: _NodeBuildParamsModel): Promise<_NodeBuildModel> => {
@@ -21,12 +22,23 @@ export const _nodeBuild = async ({
   config = merge(
     [
       bundleConfig.config(
-        { entryFiles, format, outDirname: outDirname ?? fromWorking(DIST_DIR), watch },
+        {
+          entryFiles,
+          format,
+          isBundleDependencies,
+          outDirname: outDirname ?? fromWorking(DIST_DIR),
+          watch,
+        },
         MERGE_STRATEGY.DEEP_PREPEND,
       ),
       config,
     ],
     MERGE_STRATEGY.DEEP_PREPEND,
   );
-  await build({ ...config, configFile: false } as InlineConfig);
+  // builds once: the process ends with the task, so a watcher would stop before writing anything
+  await build({
+    ...config,
+    build: { ...config?.build, watch: null },
+    configFile: false,
+  } as InlineConfig);
 };

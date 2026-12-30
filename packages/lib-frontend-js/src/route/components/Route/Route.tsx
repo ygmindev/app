@@ -19,7 +19,13 @@ import { ROUTE_NAVIGATION, ROUTE_TRANSITION } from '@lib/frontend/route/route.co
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
 import { useTheme } from '@lib/frontend/style/hooks/useTheme/useTheme';
 import { SHAPE_POSITION } from '@lib/frontend/style/utils/styler/shapeStyler/shapeStyler.constants';
-import { cloneElement } from 'react';
+import { cloneElement, memo, type ReactElement, useDeferredValue, useMemo } from 'react';
+
+// a page is not rendered again when only its transition changes, e.g. while it fades out
+const RouteContent = memo(
+  ({ element }: { element: ReactElement }) => element,
+  (previous, next) => previous.element === next.element,
+);
 
 export const Route: LFCModel<RoutePropsModel> = ({
   children,
@@ -37,50 +43,28 @@ export const Route: LFCModel<RoutePropsModel> = ({
   const isMountedDelayed = useValueDelayed(isMountedF, theme.animation.transition);
   const appPhase = useAppPhase();
 
+  // the transition starts right away, and the next page fades in once it has rendered
+  const isReady = useDeferredValue(true, appPhase !== APP_PHASE.CLIENT_SIDE_NAVIGATION);
+
   const isLeaf = !route?.routes;
 
-  let elementF = route?.element ?? (
-    <Wrapper
-      flex
-      position={SHAPE_POSITION.RELATIVE}
-    />
-  );
+  const content = useMemo(() => {
+    const element = route?.element ?? (
+      <Wrapper
+        flex
+        position={SHAPE_POSITION.RELATIVE}
+      />
+    );
+    return children ? cloneElement(element, { children }) : element;
+  }, [children, route?.element]);
 
-  children && (elementF = cloneElement(elementF, { children }));
+  let elementF = <RouteContent element={content} />;
 
   const defaultState = isMountedF
     ? appPhase == APP_PHASE.CLIENT_SIDE_NAVIGATION
       ? undefined
       : ELEMENT_STATE.ACTIVE
     : undefined;
-
-  switch (route?.transition) {
-    case ROUTE_TRANSITION.SLIDE: {
-      elementF = (
-        <Slide
-          defaultState={defaultState}
-          elementState={isMountedF ? ELEMENT_STATE.ACTIVE : ELEMENT_STATE.EXIT}
-          zIndex={isMountedDelayed ? true : undefined}>
-          {elementF}
-        </Slide>
-      );
-      break;
-    }
-    default: {
-      if (isLeaf) {
-        elementF = (
-          <Appearable
-            defaultState={defaultState}
-            isAbsoluteFill
-            isActive={isMountedF}
-            zIndex={isMountedDelayed ? true : undefined}>
-            {elementF}
-          </Appearable>
-        );
-      }
-      break;
-    }
-  }
 
   switch (route?.navigation) {
     case ROUTE_NAVIGATION.TAB: {
@@ -96,6 +80,41 @@ export const Route: LFCModel<RoutePropsModel> = ({
     }
     case ROUTE_NAVIGATION.NAVIGATION: {
       elementF = <AppLayout route={route}>{elementF}</AppLayout>;
+      break;
+    }
+  }
+
+  switch (route?.transition) {
+    case ROUTE_TRANSITION.SLIDE: {
+      elementF = (
+        <Slide
+          defaultState={defaultState}
+          elementState={
+            isMountedF
+              ? isReady
+                ? ELEMENT_STATE.ACTIVE
+                : ELEMENT_STATE.INACTIVE
+              : ELEMENT_STATE.EXIT
+          }
+          zIndex={isMountedDelayed ? true : undefined}>
+          {isReady && elementF}
+        </Slide>
+      );
+      break;
+    }
+    default: {
+      if (isLeaf || route?.navigation === ROUTE_NAVIGATION.TAB) {
+        elementF = (
+          <Appearable
+            defaultState={defaultState}
+            isAbsoluteFill
+            isActive={isMountedF && isReady}
+            isLazy={false}
+            zIndex={isMountedDelayed ? true : undefined}>
+            {isReady && elementF}
+          </Appearable>
+        );
+      }
       break;
     }
   }

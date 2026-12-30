@@ -25,8 +25,6 @@ export type BundleConfigModel = Pick<FileConfigModel, 'buildDir'> & {
     presets?: Array<string | [string, Record<string, unknown>]>;
   };
 
-  barrelFiles?: Array<[globs: Array<string>, config: { outPathname: string }]>;
-
   clientMarker: string;
 
   commonjsDeps?: Array<string>;
@@ -52,6 +50,8 @@ export type BundleConfigModel = Pick<FileConfigModel, 'buildDir'> & {
   format?: BUNDLE_FORMAT;
 
   include?: Array<string>;
+
+  isBundleDependencies?: boolean;
 
   isPreserveModules?: boolean;
 

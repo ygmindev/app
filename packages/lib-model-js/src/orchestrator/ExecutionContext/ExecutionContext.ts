@@ -18,9 +18,6 @@ export class ExecutionContext implements ExecutionContextModel {
   overrides?: Partial<EnvironmentConfigModel>;
 
   @withField({ isOptional: true })
-  queue?: string;
-
-  @withField({ isOptional: true })
   root?: string;
 
   @withField({ isOptional: true })

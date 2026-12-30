@@ -5,7 +5,7 @@ import {
 
 export type _NodeBuildParamsModel = Pick<
   BundleConfigModel,
-  'entryFiles' | 'format' | 'outDirname' | 'watch'
+  'entryFiles' | 'format' | 'isBundleDependencies' | 'outDirname' | 'watch'
 > & {
   configRaw?: _BundleConfigModel;
 };

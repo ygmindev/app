@@ -34,7 +34,7 @@ const COMMIT_ENV = {
 export const publishSolution = buildTask<PublishSolutionParamsModel, PublishSolutionModel>({
   description:
     'Push a solveIssue patch to a new branch and open a PR (draft if checks failed). ' +
-    'Uses GITHUB_REPO and GH_TOKEN. Never runs code from the patch.',
+    'Uses SERVER_GITHUB_REPO and GH_TOKEN. Never runs code from the patch.',
 
   name: PUBLISH_SOLUTION,
 
@@ -48,9 +48,9 @@ export const publishSolution = buildTask<PublishSolutionParamsModel, PublishSolu
     if (!issuePathname || !solutionDir) {
       throw new InvalidArgumentError('issuePathname and solutionDir are required');
     }
-    const { GH_TOKEN: token, GITHUB_REPO: repo } = process.env;
+    const { GH_TOKEN: token, SERVER_GITHUB_REPO: repo } = process.env;
     if (!token) throw new UninitializedError('GH_TOKEN');
-    if (!repo) throw new UninitializedError('GITHUB_REPO');
+    if (!repo) throw new UninitializedError('SERVER_GITHUB_REPO');
 
     const root = fromRoot();
     const readJson = (pathname: string): unknown =>

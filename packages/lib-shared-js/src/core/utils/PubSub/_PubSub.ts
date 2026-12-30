@@ -37,14 +37,18 @@ export class _PubSub<TType extends Record<string, unknown>>
     this._subscriptions = new Map<string, Set<AsyncQueue<TType>>>();
   }
 
+  isConnected(): boolean {
+    return !!this._client && !this._client.isClosed();
+  }
+
   isRetention(topic: string): boolean {
     const { prefixes } = this._config.retention ?? {};
     return !!(prefixes && prefixes.some((v) => topic.startsWith(v)));
   }
 
   async onCleanUp(): Promise<void> {
-    await this._client.close();
-    await this._client.closed();
+    // `close` does not wait for the messages that are still being sent
+    this.isConnected() && (await this._client.drain());
   }
 
   async onInitialize(): Promise<void> {

@@ -14,19 +14,20 @@ import { JobHistory } from '@lib/frontend/orchestrator/components/JobHistory/Job
 import { JobLogs } from '@lib/frontend/orchestrator/components/JobLogs/JobLogs';
 import { WorkflowButtons } from '@lib/frontend/orchestrator/components/WorkflowButtons/WorkflowButtons';
 import { type WorkflowButtonsRefModel } from '@lib/frontend/orchestrator/components/WorkflowButtons/WorkflowButtons.models';
+import { useJobResource } from '@lib/frontend/orchestrator/hooks/useJobResource/useJobResource';
 import { useWorkflowResource } from '@lib/frontend/orchestrator/hooks/useWorkflowResource/useWorkflowResource';
 import { ORCHESTRATOR } from '@lib/frontend/orchestrator/orchestrator.constants';
+import { WORKFLOW_STATUS_INTERVAL } from '@lib/frontend/orchestrator/pages/WorkflowPage/WorkflowPage.constants';
 import { type WorkflowPagePropsModel } from '@lib/frontend/orchestrator/pages/WorkflowPage/WorkflowPage.models';
 import { useRouter } from '@lib/frontend/route/hooks/useRouter/useRouter';
 import { NotFoundPage } from '@lib/frontend/route/pages/NotFoundPage/NotFoundPage';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
-import { LOG_MESSAGE_TYPE } from '@lib/model/logging/LogMessage/LogMessage.constants';
-import { JOB_STATUS } from '@lib/model/orchestrator/Job/Job.constants';
+import { JOB_STATUS, JOB_STATUS_FINISHED } from '@lib/model/orchestrator/Job/Job.constants';
 import { type JobModel } from '@lib/model/orchestrator/Job/Job.models';
 import { type WorkflowModel } from '@lib/model/orchestrator/Workflow/Workflow.models';
 import { getEntityResourceFixture } from '@lib/shared/test/utils/getEntityResourceFixture/getEntityResourceFixture';
 import { PROMPT_TYPE } from '@tool/task/core/utils/prompt/prompt.constants';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export const WorkflowPage: LFCModel<WorkflowPagePropsModel> = ({ ...props }) => {
   const { location } = useRouter<WorkflowPagePropsModel>();
@@ -38,6 +39,25 @@ export const WorkflowPage: LFCModel<WorkflowPagePropsModel> = ({ ...props }) => 
   const buttonRef = useRef<WorkflowButtonsRefModel>(null);
   const { wrapperProps } = useLayoutStyles({ props });
   const { get } = useWorkflowResource();
+  const { get: getJob } = useJobResource();
+  const isPolling = !!jobId && !JOB_STATUS_FINISHED.includes(status);
+
+  useEffect(() => {
+    if (!isPolling) return undefined;
+    let isActive = true;
+    const timer = setInterval(async () => {
+      try {
+        const { result } = await getJob({ id: jobId });
+        isActive && result?.status && statusSet(result.status);
+      } catch (e) {
+        console.warn(e);
+      }
+    }, WORKFLOW_STATUS_INTERVAL);
+    return () => {
+      isActive = false;
+      clearInterval(timer);
+    };
+  }, [isPolling, jobId]);
 
   const handleJobStart = async (job: Partial<JobModel>): Promise<void> => {
     statusSet(JOB_STATUS.STARTED);
@@ -67,6 +87,7 @@ export const WorkflowPage: LFCModel<WorkflowPagePropsModel> = ({ ...props }) => 
             s>
             <Skeleton>
               <WorkflowButtons
+                jobId={jobId}
                 onWorkflowStart={handleJobStart}
                 ref={buttonRef}
                 status={status}
@@ -143,26 +164,8 @@ export const WorkflowPage: LFCModel<WorkflowPagePropsModel> = ({ ...props }) => 
                         <JobLogs
                           jobId={jobId}
                           onData={(data, onClose) => {
-                            if (
-                              jobId === data.result?.process &&
-                              [LOG_MESSAGE_TYPE.SUCCESS, LOG_MESSAGE_TYPE.FAIL].includes(
-                                data.result?.type as LOG_MESSAGE_TYPE,
-                              )
-                            ) {
-                              onClose();
-                              switch (data.result.type) {
-                                case LOG_MESSAGE_TYPE.SUCCESS: {
-                                  statusSet(JOB_STATUS.SUCCESS);
-                                  break;
-                                }
-                                case LOG_MESSAGE_TYPE.FAIL: {
-                                  statusSet(JOB_STATUS.FAIL);
-                                  break;
-                                }
-                              }
-                            } else {
-                              status !== JOB_STATUS.RUNNING && statusSet(JOB_STATUS.RUNNING);
-                            }
+                            // only the last message has a type
+                            jobId === data.result?.process && data.result?.type && onClose();
                           }}
                           status={status}
                         />

@@ -1,8 +1,8 @@
-import { type ClientParamsModel } from '@tool/task/orchestrator/utils/Client/Client.models';
+export type ClientRunParamsModel = {
+  /** JSON, e.g. `--params='{"test":"hello"}'` */
+  params?: string;
 
-export type ClientRunParamsModel = Partial<ClientParamsModel> & {
-  queue?: string;
   workflow: string;
 };
 
-export type ClientRunModel = void;
+export type ClientRunModel = string;

@@ -50,7 +50,7 @@ type ScrollOverlayPropsModel = {
   measureContent?: MeasureModel;
   ref: RefObject<ScrollOverlayRefModel | null>;
   scrollType?: SCROLL_TYPE;
-  onScrollTo(position: PositionModel): void;
+  onScrollTo(position: PositionModel & { isAnimated?: boolean }): void;
 };
 
 const ScrollOverlay = ({
@@ -187,8 +187,12 @@ export const getScrollViewParams = <
       showsVerticalScrollIndicator: false,
     } as TResult & RefPropsModel<TRef> & StylePropsModel;
 
-    const handleScrollTo = (position: PositionModel): void => {
-      viewRef.current?.scrollTo({ animated: true, x: position.x, y: position.y });
+    const handleScrollTo = (position: PositionModel & { isAnimated?: boolean }): void => {
+      viewRef.current?.scrollTo({
+        animated: position.isAnimated ?? true,
+        x: position.x,
+        y: position.y,
+      });
     };
 
     return {

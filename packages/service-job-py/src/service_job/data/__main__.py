@@ -1,5 +1,4 @@
 import asyncio
-import os
 import sys
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
@@ -113,11 +112,8 @@ async def _collect(name: str, database: Database) -> None:
         raise
 
     if missing:
-        # partial data still counts as a success, the gap is only flagged
         message = f"no current data from any source for: {', '.join(missing)}"
         logger.warn("job %s: %s", name, message)
-        if os.environ.get("GITHUB_ACTIONS") == "true":
-            print(f"::warning title={name}::{message}", flush=True)
 
 
 def _failure_detail(exc: Exception) -> str:
@@ -134,7 +130,7 @@ def _failure_detail(exc: Exception) -> str:
     return " ".join(parts)
 
 
-async def _run() -> list[str]:
+async def collect_all() -> list[str]:
     config = database_config.clone(resources=[MarketCollectionRun, MarketDataPoint, MarketDataset])
     failed: list[str] = []
     async with Database(config=config) as database:
@@ -150,7 +146,7 @@ async def _run() -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     if argv:
         raise SystemExit(f"usage: service_job.data (no arguments); got {argv!r}")
-    return 1 if asyncio.run(_run()) else 0
+    return 1 if asyncio.run(collect_all()) else 0
 
 
 if __name__ == "__main__":

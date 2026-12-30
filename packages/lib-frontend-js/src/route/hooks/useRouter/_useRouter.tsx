@@ -8,6 +8,7 @@ import { trimPathname } from '@lib/frontend/route/utils/trimPathname/trimPathnam
 import { waitFor } from '@lib/shared/core/utils/waitFor/waitFor';
 import {
   CommonActions,
+  type NavigationAction,
   type NavigationState,
   StackActions,
   useIsFocused,
@@ -17,6 +18,24 @@ import {
 } from '@react-navigation/native';
 import trimStart from 'lodash/trimStart';
 import { useCallback } from 'react';
+
+const getPushAction = (rootName: string, rootParams: Record<string, unknown>): NavigationAction => {
+  let name = rootName;
+  let params = rootParams;
+  let target: string | undefined;
+  let state = navigationRef.current?.getRootState() as NavigationState | undefined;
+  while (state) {
+    const focused: NavigationState['routes'][number] = state.routes[state.index];
+    const child = focused.state as NavigationState | undefined;
+    if (focused.name === name && child?.key && typeof params.screen === 'string') {
+      name = params.screen;
+      params = (params.params ?? {}) as Record<string, unknown>;
+      target = child.key;
+    }
+    state = child;
+  }
+  return { ...StackActions.push(name, params), target };
+};
 
 export const _useRouter = <TType extends unknown>(): _UseRouterModel<TType> => {
   const navigation = useNavigation();
@@ -42,6 +61,7 @@ export const _useRouter = <TType extends unknown>(): _UseRouterModel<TType> => {
       if (to.startsWith('#')) {
         return ['/', { ...params, hash: trimStart(to, '#') }];
       }
+      if (to.includes(':')) return [to, params];
       const fromParts = activeChild?.name?.split('/').filter(Boolean) ?? [];
       const toParts = to.split('/').filter(Boolean);
       if (toParts.length === 0) return ['/', params];
@@ -107,8 +127,8 @@ export const _useRouter = <TType extends unknown>(): _UseRouterModel<TType> => {
         return;
       }
       void waitFor({ condition: () => navigationRef.isReady() }).then(() => {
-        const [rootName, nestedPayload] = getNestedPathname(pathname, params) as [string, object];
-        navigationRef.current?.dispatch(StackActions.push(rootName, nestedPayload));
+        const [rootName, nestedPayload] = getNestedPathname(pathname, params);
+        navigationRef.current?.dispatch(getPushAction(rootName, nestedPayload));
       });
     },
 

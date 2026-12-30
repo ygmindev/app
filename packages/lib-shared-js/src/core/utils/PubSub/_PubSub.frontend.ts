@@ -20,6 +20,10 @@ export class _PubSub<TType extends Record<string, unknown> = RootPubSubSchemaMod
     this.emitter = mitt();
   }
 
+  isConnected(): boolean {
+    return true;
+  }
+
   async onCleanUp(): Promise<void> {
     this.emitter.all.clear();
   }

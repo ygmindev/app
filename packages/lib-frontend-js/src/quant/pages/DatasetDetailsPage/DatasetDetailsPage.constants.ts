@@ -1,0 +1,1 @@
+export const DATASET_DETAILS_MODAL_WIDTH = 1080;

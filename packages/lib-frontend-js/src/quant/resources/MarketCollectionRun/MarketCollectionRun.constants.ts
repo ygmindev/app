@@ -6,7 +6,7 @@ import { type MarketRunSourceModel } from '@lib/model/quant/MarketRunSource/Mark
 import { DATA_TYPE } from '@lib/shared/data/data.constants';
 
 // `ResourceTable` passes placeholder text instead of a date while loading
-const formatCreated = (value?: Date | string): string =>
+export const formatCreated = (value?: Date | string): string =>
   value && !Number.isNaN(new Date(value).getTime())
     ? new Intl.DateTimeFormat('en-US', {
         day: 'numeric',

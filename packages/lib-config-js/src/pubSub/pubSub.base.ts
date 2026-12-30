@@ -6,7 +6,7 @@ export const pubSubConfig = new Config<PubSubConfigModel, _PubSubConfigModel>({
   config: _pubSub,
 
   params: () => ({
-    retry: 3,
+    retry: -1,
 
     retryInterval: 3000,
 

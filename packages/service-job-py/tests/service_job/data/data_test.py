@@ -78,9 +78,9 @@ def test_exit_code_follows_the_outcome(monkeypatch: pytest.MonkeyPatch) -> None:
     async def _fail() -> list[str]:
         return ["sofr"]
 
-    monkeypatch.setattr(module, "_run", _succeed)
+    monkeypatch.setattr(module, "collect_all", _succeed)
     assert main([]) == 0
-    monkeypatch.setattr(module, "_run", _fail)
+    monkeypatch.setattr(module, "collect_all", _fail)
     assert main([]) == 1
 
 

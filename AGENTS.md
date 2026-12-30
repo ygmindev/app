@@ -13,9 +13,10 @@ This is a polyglot monorepo of TypeScript/React/Node packages (`pnpm` workspaces
 
 ## 2. Task Orchestration (`@tool/task`)
 
-Always use `pnpm run run <task|workflow>` (never `npm`, `yarn`, `poetry`, or raw `pip`):
+Always use `pnpm run run <task>` (never `npm`, `yarn`, `poetry`, or raw `pip`):
 
-- Discover all tasks, workflows, aliases, and flags:
+- **Task vs. workflow**: a task is one function (`*.task.ts`): CLI tasks live in `tool-task-js` and call each other directly. A workflow (`*.workflow.ts`) is a durable Restate job made of steps: it lives in `lib-backend-js`, is registered in `@lib/config/orchestrator/orchestrator.ts`, and never runs from the CLI.
+- Discover all tasks, aliases, and flags:
   - `pnpm run run --list` (or `--list --json`)
   - `pnpm run run <task> --help`
 - Always pass `--no-interactive` (auto-enabled when stdin is not a TTY or `CI=true`) and explicit `--key=value` flags in automated/agent shells.

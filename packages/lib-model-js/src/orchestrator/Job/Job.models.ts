@@ -1,10 +1,17 @@
-import { type ExecutionContextModel } from '@lib/model/orchestrator/ExecutionContext/ExecutionContext.models';
+import { type LogMessageModel } from '@lib/model/logging/LogMessage/LogMessage.models';
+import { type JOB_STATUS, type JOB_TYPE } from '@lib/model/orchestrator/Job/Job.constants';
 import { type EntityResourceModel } from '@lib/model/resource/EntityResource/EntityResource.models';
 
 export type JobModel<TParams extends unknown = unknown> = EntityResourceModel & {
-  context?: ExecutionContextModel;
+  error?: string;
+
+  logs?: Array<Partial<LogMessageModel>>;
+
+  name: string;
 
   params?: TParams;
 
-  workflowName: string;
+  status?: JOB_STATUS;
+
+  type: JOB_TYPE;
 };

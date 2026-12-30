@@ -10,11 +10,13 @@ export type TablePropsModel<TType> = UseTableParamsModel<TType> & {
   isFullWidth?: boolean;
   isHeadless?: boolean;
   isRemovable?: boolean;
+  isStickyHeaders?: boolean;
   rowHeight?: number;
   select?: TABLE_SELECT_TYPE;
   validators?: FormValidatorsModel<TType>;
   onChange?(data?: Array<TType>): void;
   onRemove?(row: TType): Promise<void>;
+  onRowPress?(row: TType): void;
   onSelect?(rows?: Array<TType>): void;
 };
 

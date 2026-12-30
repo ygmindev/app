@@ -22,7 +22,7 @@ export const JobHistory: LFCModel<JobHistoryPropsModel> = ({ status, workflow, .
     <ResourceTable
       {...wrapperProps}
       {...JOB_RESOURCE_PARAMS}
-      defaultFilters={{ workflowName: [{ field: 'workflowName', value: workflow.name }] }}
+      defaultFilters={{ name: [{ field: 'name', value: workflow.name }] }}
       height={theme.layout.height[THEME_SIZE.SMALL]}
       implementation={implementation}
       isCreatable={false}

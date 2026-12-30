@@ -869,7 +869,7 @@ importers:
         version: 3.23.0(graphql-yoga@5.23.0(graphql@16.14.2))(graphql@16.14.2)
       '@graphql-yoga/redis-event-target':
         specifier: ^3.0.3
-        version: 3.0.3(ioredis@5.11.1(supports-color@5.5.0))
+        version: 3.0.3(ioredis@6.0.0(supports-color@5.5.0))
       '@lexical/react':
         specifier: ^0.50.0
         version: 0.50.0(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@6.0.3)(yjs@13.6.31)
@@ -1630,15 +1630,20 @@ importers:
 
   packages/lib-backend-js:
     dependencies:
+      '@restatedev/restate-sdk':
+        specifier: ^1.19.1
+        version: 1.19.1
+      '@restatedev/restate-sdk-clients':
+        specifier: ^1.19.1
+        version: 1.19.1
       cookie:
         specifier: ^2.0.1
         version: 2.0.1
+      cron-parser:
+        specifier: ^5.12.1
+        version: 5.12.1
 
-  packages/lib-config-js:
-    dependencies:
-      yaml:
-        specifier: ^2.9.0
-        version: 2.9.0
+  packages/lib-config-js: {}
 
   packages/lib-config-py: {}
 
@@ -1655,6 +1660,12 @@ importers:
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0
+      loglevel:
+        specifier: ^1.9.2
+        version: 1.9.2
+      loglevel-plugin-prefix:
+        specifier: ^0.8.4
+        version: 0.8.4
 
   packages/lib-shared-py: {}
 
@@ -1979,9 +1990,6 @@ importers:
 
   packages/service-job-js:
     dependencies:
-      '@date-fns/tz':
-        specifier: ^1.5.0
-        version: 1.5.0
       '@mikro-orm/core':
         specifier: ^7.2.0
         version: 7.2.0
@@ -1991,27 +1999,30 @@ importers:
       '@mikro-orm/mongodb':
         specifier: ^7.2.0
         version: 7.2.0(@mikro-orm/core@7.2.0)(socks@2.8.9)
-      '@sparticuz/chromium':
-        specifier: ^152.0.0
-        version: 152.0.0
-      axios:
-        specifier: ^1.20.0
-        version: 1.20.0(debug@4.4.3(supports-color@5.5.0))(supports-color@5.5.0)
-      class-validator:
-        specifier: ^0.15.1
-        version: 0.15.1
+      '@restatedev/restate-sdk':
+        specifier: ^1.19.1
+        version: 1.19.1
+      app-root-path:
+        specifier: ^3.1.0
+        version: 3.1.0
       close-with-grace:
         specifier: ^2.5.0
         version: 2.5.0
-      date-fns:
-        specifier: ^4.4.0
-        version: 4.4.0
-      fast-xml-parser:
-        specifier: ^5.11.1
-        version: 5.11.1
-      http-errors:
-        specifier: ^2.0.1
-        version: 2.0.1
+      cron-parser:
+        specifier: ^5.12.1
+        version: 5.12.1
+      dotenv:
+        specifier: ^17.4.2
+        version: 17.4.2
+      fs-extra:
+        specifier: ^11.4.0
+        version: 11.4.0
+      graphql:
+        specifier: ^16.12.0
+        version: 16.14.2
+      graphql-type-json:
+        specifier: ^0.3.2
+        version: 0.3.2(graphql@16.14.2)
       inversify:
         specifier: ^8.2.3
         version: 8.2.3(reflect-metadata@0.2.2)
@@ -2027,33 +2038,21 @@ importers:
       nanoid:
         specifier: ^6.0.1
         version: 6.0.1
-      nodemailer:
-        specifier: ^10.0.1
-        version: 10.0.9
-      p-queue:
-        specifier: ^9.3.3
-        version: 9.3.3
+      nats:
+        specifier: ^2.29.3
+        version: 2.29.3
       pino:
         specifier: ^10.3.1
         version: 10.3.1
       pino-pretty:
         specifier: ^13.1.3
         version: 13.1.3
-      puppeteer:
-        specifier: ^25.10.0
-        version: 25.10.0(yauzl@3.4.0)
-      puppeteer-extra:
-        specifier: ^3.3.6
-        version: 3.3.6(puppeteer-core@24.43.1(supports-color@5.5.0))(puppeteer@25.10.0(yauzl@3.4.0))(supports-color@5.5.0)
-      puppeteer-extra-plugin-stealth:
-        specifier: ^2.11.2
-        version: 2.11.2(puppeteer-extra@3.3.6(puppeteer-core@24.43.1(supports-color@5.5.0))(puppeteer@25.10.0(yauzl@3.4.0))(supports-color@5.5.0))(supports-color@5.5.0)
-      puppeteer-screen-recorder:
-        specifier: ^3.0.6
-        version: 3.0.6(puppeteer@25.10.0(yauzl@3.4.0))
-      thenby:
-        specifier: ^1.4.1
-        version: 1.4.1
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      type-graphql:
+        specifier: 2.0.0-rc.3
+        version: 2.0.0-rc.3(class-validator@0.15.1)(graphql-scalars@1.25.0(graphql@16.14.2))(graphql@16.14.2)
 
   packages/service-job-py: {}
 
@@ -2481,24 +2480,15 @@ importers:
       '@serverless/typescript':
         specifier: ^4.30.0
         version: 4.30.0
+      '@sparticuz/chromium':
+        specifier: ^152.0.0
+        version: 152.0.0
       '@tanstack/react-query':
         specifier: ^5.102.8
         version: 5.102.8(react@19.3.0)
       '@tanstack/react-query-devtools':
         specifier: ^5.102.8
         version: 5.102.8(@tanstack/react-query@5.102.8(react@19.3.0))(react@19.3.0)
-      '@temporalio/activity':
-        specifier: ^1.23.0
-        version: 1.23.0
-      '@temporalio/client':
-        specifier: ^1.23.0
-        version: 1.23.0
-      '@temporalio/worker':
-        specifier: ^1.23.0
-        version: 1.23.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3)
-      '@temporalio/workflow':
-        specifier: ^1.23.0
-        version: 1.23.0
       '@testing-library/jest-dom':
         specifier: ^7.0.1
         version: 7.0.1(@testing-library/dom@10.4.1)
@@ -6692,9 +6682,6 @@ packages:
     peerDependencies:
       reflect-metadata: ~0.2.2
 
-  '@ioredis/commands@1.10.0':
-    resolution: {integrity: sha512-UmeW7z4LfctwoQ5wkhVzgq8tXkreED2xZGpX+Bg+zA+WJFZCT6c062AfCK/Dfk81xZnnwdhJCUMkitihRaoC2Q==}
-
   '@ioredis/commands@2.0.0':
     resolution: {integrity: sha512-vrx0AE/T0h7cRZwfo1M39Cr+ZhZrkf0V8mQN75wucKCxCLD9l/VX6no3gFvrLqD1IlG/1LtzWovqEw3t0Vr9zg==}
 
@@ -9460,6 +9447,15 @@ packages:
   '@repeaterjs/repeater@3.1.0':
     resolution: {integrity: sha512-TaoVksZRSx2KWYYpyLQtMQXXeS98VsgZImzW65xmiVgbYhXLk+aEsmzPLirqVuE4/XuUapH2iMtxUzaBNDzdSQ==}
 
+  '@restatedev/restate-sdk-clients@1.19.1':
+    resolution: {integrity: sha512-JjEf2Kfkpw66B9inHI06G9EON5IkA0nMwgErHFs2nv6uIQWSzPHDJmMbUG0DhuSe9gKxUh+zsXL5yY6xD+DXvw==}
+
+  '@restatedev/restate-sdk-core@1.19.1':
+    resolution: {integrity: sha512-MRp4v0cCNusk0q/m68ww7tzvu6v+/m1iItk5l0ECUfE6ng0CRaDK3aE0p6gz34OWZZffBzTHIPmr5QO1wLus7Q==}
+
+  '@restatedev/restate-sdk@1.19.1':
+    resolution: {integrity: sha512-8DGmJ2MjtrcGXUpkVM725ra0bbpMSkoXwVbnvIHXzhZO/OyQDkcCxijgM2nZQGMPdpJvHG7jhxB+Jk/YXJx9tQ==}
+
   '@rolldown/binding-android-arm-eabi@1.2.8':
     resolution: {integrity: sha512-tN5aztYkKCte4i5SIrrz5yK/HMjEuCqCSCJa418jOV8tZ1cBY3YF2otxB1ktPxzsLA1BeTqwapK0bfjxNvHJVw==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -10278,38 +10274,6 @@ packages:
   '@tanstack/table-core@9.2.4':
     resolution: {integrity: sha512-GwdDyGGr6UXAtubF14yAwcXvdaogqfsQgIk89Suebjxob/Rjq2xvfmXsjDF1rQmKmhHsJm9TOY7myxv3i6geJw==}
     engines: {node: '>=20'}
-
-  '@temporalio/activity@1.23.0':
-    resolution: {integrity: sha512-BVeiizVD08yk0Ls6MhKCK+g3fPIWbVM9MLx+o990KwhCaZtRM6o1+du1/qfIIShHl6YjHk+H0ewkx2x14QQ6bA==}
-    engines: {node: '>= 20.3.0'}
-
-  '@temporalio/client@1.23.0':
-    resolution: {integrity: sha512-E9nXZPiKDGEDbPpRi0EyQ9i1x70fEIG26aMXZO88kKslKZnEKNPphs06xIic7bhuDoSrPsgVfdDap6o3l6IO2A==}
-    engines: {node: '>= 20.3.0'}
-
-  '@temporalio/common@1.23.0':
-    resolution: {integrity: sha512-TaZYb/ruzgzJ8jd42EqRUCI4ispLZETt2Jigc9szES6q9edDmfncRw143HyvPi7b8n9naohYmA/IxTe9COH/dg==}
-    engines: {node: '>= 20.3.0'}
-
-  '@temporalio/core-bridge@1.23.0':
-    resolution: {integrity: sha512-sid14odlYnci9WgB+iDLyxFbzkq+qBbRPp+CW9U1v+DLRfHlFJwpznQ1AZl4mHjtAZRGQFvDsDG0XNncl9ESSA==}
-    engines: {node: '>= 20.3.0'}
-
-  '@temporalio/nexus@1.23.0':
-    resolution: {integrity: sha512-mObGNp3thR+mTXdtKXpUvFpsdjEI9xpVjewhblKXao7Nqv6xrs7RpFiLdKfJhkEvDyfRgIk/dH5RkiCbZ58I9w==}
-    engines: {node: '>= 20.3.0'}
-
-  '@temporalio/proto@1.23.0':
-    resolution: {integrity: sha512-90JWnYEs1wyq97/SXkQGknRVMr/BCV9sZ0pOnK3fHTedVinfvz3/PBVFkeAJyU3CJqMQGnzRs9IIfsBTT1icrA==}
-    engines: {node: '>= 20.3.0'}
-
-  '@temporalio/worker@1.23.0':
-    resolution: {integrity: sha512-k1MrK10lD1s7U66PFqAwGlQMRsVrfU5nCB+CjIAg5RyL7JpOzidDCz/E/jB2HobXzZnxtMcDBfBHh/BYUoyhxw==}
-    engines: {node: '>= 20.3.0'}
-
-  '@temporalio/workflow@1.23.0':
-    resolution: {integrity: sha512-dHQnYmxU/QN7VfTmdfCfpdfTS1w0hoW/NQ7Zefr55QnqLwZw+E0Vn6S4fAbJrpfHrsAmezUZQFVLi+Z4Sq+jzA==}
-    engines: {node: '>= 20.3.0'}
 
   '@testing-library/dom@10.4.1':
     resolution: {integrity: sha512-o4PXJQidqJl82ckFaXUeoAW+XysPLauYI43Abki5hABd853iMhitooc6znOnczgbTYmEP6U6/y1ZyKAIsvMKGg==}
@@ -12685,6 +12649,10 @@ packages:
     engines: {node: '>=12.0.0'}
     deprecated: v4 is no longer maintained, upgrade to v5
 
+  cron-parser@5.12.1:
+    resolution: {integrity: sha512-MH7hI3BrNqNzFvJy6czIYLVqQPkmFRDzXPf3Y0czmx8+KBaW3P0+TshOYsDixyL8eQbxmekH19cPDUCDXMeJ8w==}
+    engines: {node: '>=18'}
+
   cross-env@10.1.0:
     resolution: {integrity: sha512-GsYosgnACZTADcmEyJctkJIoqAhHjttw7RsFrVoJNXbsWWqaq6Ym+7kZjq6mS45O0jij6vtiReppKQEtqWy6Dw==}
     engines: {node: '>=20'}
@@ -14264,6 +14232,7 @@ packages:
 
   fontfaceobserver@2.3.0:
     resolution: {integrity: sha512-6FPvD/IVyT4ZlNe7Wcn5Fb/4ChigpucKYSvD6a+0iMoLn2inpo711eyIcKjmDtE5XNcgAkSH9uN/nfAeZzHEfg==}
+    deprecated: No longer maintained. All modern browsers support the CSS Font Loading API (document.fonts and FontFace); use that instead.
 
   for-each@0.3.5:
     resolution: {integrity: sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg==}
@@ -14369,9 +14338,6 @@ packages:
   fs-mkdirp-stream@2.0.1:
     resolution: {integrity: sha512-UTOY+59K6IA94tec8Wjqm0FSh5OVudGNB0NL/P6fB3HiE3bYOY3VYBGijsnOHNkQSwC1FKkU77pmq7xp9CskLw==}
     engines: {node: '>=10.13.0'}
-
-  fs-monkey@1.1.0:
-    resolution: {integrity: sha512-QMUezzXWII9EV5aTFXW1UBVUO77wYPpjqIF8/AviUCThNeSYZykpoTixUeaNNBwmCev0AMDWMAni+f8Hxb1IFw==}
 
   fs-tree-diff@2.0.1:
     resolution: {integrity: sha512-x+CfAZ/lJHQqwlD64pYM5QxWjzWhSjroaVsr8PW831zOApL55qPibed0c+xebaLWVr2BnHFoHdrwOv8pzt8R5A==}
@@ -14833,10 +14799,6 @@ packages:
     resolution: {integrity: sha512-F/1DnUGPopORZi0ni+CvrCgHQ5FyEAHRLSApuYWMmrbSwoN2Mn/7k+Gl38gJnR7yyDZk6WLXwiGod1JOWNDKGw==}
     hasBin: true
 
-  heap-js@2.7.1:
-    resolution: {integrity: sha512-EQfezRg0NCZGNlhlDR3Evrw1FVL2G3LhU7EgPoxufQKruNBSYA8MiRPHeWbU+36o+Fhel0wMwM+sLEiBAlNLJA==}
-    engines: {node: '>=10.0.0'}
-
   heimdalljs-logger@0.1.10:
     resolution: {integrity: sha512-pO++cJbhIufVI/fmB/u2Yty3KJD0TqNPecehFae0/eps0hkZ3b4Zc/PezUMOpYuHFQbA7FxHZxa305EhmjLj4g==}
 
@@ -15231,10 +15193,6 @@ packages:
 
   inversify@8.2.3:
     resolution: {integrity: sha512-OmTj/HB/lEV6WFaeHXBDXdUYWwtadF8QTbyEKT7LUZMzOkw5xF+Nrm1GTjIhBOrAUN4K65vtqKgxRWlSHzQH7w==}
-
-  ioredis@5.11.1:
-    resolution: {integrity: sha512-ehuGcf94bQXhfagULNXrJdfnWO38v070jxSx/qE87Kjzmu2fU7ro5EFAb+OPituLqgfyuQaym5DlrNydW2sJ9A==}
-    engines: {node: '>=12.22.0'}
 
   ioredis@6.0.0:
     resolution: {integrity: sha512-f+Dtubxfpf6KYFq7WVXJoOLn0bk4TJrMrN9SzeE+jrWrCWj7XX3fA6vkryafhADX+GMymRxgDJDOI33COkJc0w==}
@@ -17230,10 +17188,6 @@ packages:
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
-  ms@3.0.0-canary.1:
-    resolution: {integrity: sha512-kh8ARjh8rMN7Du2igDRO9QJnqCb2xYTJxyQYK7vJJS4TvLLmsbyhiKpSW+t+y26gyOyMd0riphX0GeWKU3ky5g==}
-    engines: {node: '>=12.13'}
-
   multimatch@5.0.0:
     resolution: {integrity: sha512-ypMKuglUrZUD99Tk2bUQ+xNQj43lPEfAeX2o9cTteAmShXy2VHDJpuwu1o0xqoKCt9jLVAvwyFKdLTPXKAfJyA==}
     engines: {node: '>=10'}
@@ -17345,10 +17299,6 @@ packages:
   new-find-package-json@2.0.0:
     resolution: {integrity: sha512-lDcBsjBSMlj3LXH2v/FW3txlh2pYTjmbOXPYJD93HI5EwuLzI11tdHSIpUMmfq/IOsldj4Ps8M8flhm+pCK4Ew==}
     engines: {node: '>=12.22.0'}
-
-  nexus-rpc@0.0.3:
-    resolution: {integrity: sha512-ksIBeYHDv6FHAR1h3Vwk0kQ6REhdo1STqDHXMzu/yn/VN/XzgOor2IUjewG6paoA7IgxlIPZoOU/PD78PC6HTg==}
-    engines: {node: '>= 20.0.0'}
 
   nkeys.js@1.1.0:
     resolution: {integrity: sha512-tB/a0shZL5UZWSwsoeyqfTszONTt4k2YS0tuQioMOD180+MbombYVgzDUYHlx+gejYK6rgf08n/2Df99WY0Sxg==}
@@ -18175,10 +18125,6 @@ packages:
     resolution: {integrity: sha512-jx6+sE9h/UryaCZhsJWbJtTEy47yXoGNYI4z8ZaRncM0zBKeRqjO2JEcOUYwrYGb1WLhXM1FfMzW3annvFv0rw==}
     engines: {node: '>=12.0.0'}
 
-  protobufjs@8.8.0:
-    resolution: {integrity: sha512-N3xhQ5yyBx3vQq4gubBfASzYhJGNzeDbjqBpu61g7UVylsN/qyffU96TKWD3GbbLOKF82VGNRNvv1+BFgE31Eg==}
-    engines: {node: '>=12.0.0'}
-
   proxy-addr@2.0.7:
     resolution: {integrity: sha512-llQsMLSUDUPT44jdrU/O37qlnifitDP+ZwrmmZcoSKyLKvtZxpyV0n2/bD/N4tBAAZ/gJEdZU7KMraoK1+XYAg==}
     engines: {node: '>= 0.10'}
@@ -18835,10 +18781,6 @@ packages:
 
   redis-errors@1.2.0:
     resolution: {integrity: sha512-1qny3OExCf0UvUV/5wpYKf2YwPcOqXzkwKKSmKHiE6ZMQs5heeE/c8eXK+PNllPvmjgAbfnsbpkGZWy8cBpn9w==}
-    engines: {node: '>=4'}
-
-  redis-parser@3.0.0:
-    resolution: {integrity: sha512-DJnGAeenTdpMEH6uAJRK/uiyEIH9WVsUmoLwzudwGJUwZPp80PDBWPHXSAGNPwNvIXAbe7MSUB1zQFugFml66A==}
     engines: {node: '>=4'}
 
   redux-persist-cookie-storage@1.0.0:
@@ -19530,12 +19472,6 @@ packages:
     resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
     engines: {node: '>=0.10.0'}
 
-  source-map-loader@5.0.0:
-    resolution: {integrity: sha512-k2Dur7CbSLcAH73sBcIkV5xjPV4SzqO1NJ7+XaQl8if3VODDUj3FNchNGpqgJSKbvUfJuhVdv8K2Eu8/TNl2eA==}
-    engines: {node: '>= 18.12.0'}
-    peerDependencies:
-      webpack: ^5.72.1
-
   source-map-support@0.5.13:
     resolution: {integrity: sha512-SHSKFHadjVA5oR4PPqhtAVdcBWwRYVd6g6cAXnIbRiIwc2EhPrTuKUBdSLvlEKyIP3GCf89fltvcZiP9MMFA1w==}
 
@@ -19937,12 +19873,6 @@ packages:
 
   sver@1.8.4:
     resolution: {integrity: sha512-71o1zfzyawLfIWBOmw8brleKyvnbn73oVHNCsu51uPMz/HWiKkkXsI31JjHW5zqXEqnPYkIiHd8ZmL7FCimLEA==}
-
-  swc-loader@0.2.7:
-    resolution: {integrity: sha512-nwYWw3Fh9ame3Rtm7StS9SBLpHRRnYcK7bnpF3UKZmesAK0gw2/ADvlURFAINmPvKtDLzp+GBiP9yLoEjg6S9w==}
-    peerDependencies:
-      '@swc/core': ^1.2.147
-      webpack: '>=2'
 
   swc-plugin-add-display-name@0.9.2:
     resolution: {integrity: sha512-tN05Prqc7FxtdDF0yOa+nkFgGSKYAfyO5mjpqcirrtOdSAyuu+uEhGI1sBJSqB0eqOfi+tfn1Sz/3LzmXsW/6A==}
@@ -20507,9 +20437,6 @@ packages:
     resolution: {integrity: sha512-N6uOhuW6zO95P3Mel2I2zMsbsanvvtgn6jVqJv4vbVcz/JN0OkL9suomjQGmWtxJQXOCqUJvquc1sMeNz/IwlA==}
     engines: {node: '>= 0.8.0'}
 
-  unionfs@4.6.0:
-    resolution: {integrity: sha512-fJAy3gTHjFi5S3TP5EGdjs/OUMFFvI/ady3T8qVuZfkv8Qi8prV/Q8BuFEgODJslhZTT2z2qdD2lGdee9qjEnA==}
-
   unist-util-filter@5.0.1:
     resolution: {integrity: sha512-pHx7D4Zt6+TsfwylH9+lYhBhzyhEnCXs/lbq/Hstxno5z4gVdyc2WEW0asfjGKPyG4pEKrnBv5hdkO6+aRnQJw==}
 
@@ -20604,10 +20531,6 @@ packages:
   utils-merge@1.0.1:
     resolution: {integrity: sha512-pMZTvIkT1d+TFGvDOqodOclx0QWkkgi6Tdoa8gC8ffGAAqz9pzPTZWAybbsHHoED/ztMtkv/VoYTYyShUn81hA==}
     engines: {node: '>= 0.4.0'}
-
-  uuid@11.1.1:
-    resolution: {integrity: sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ==}
-    hasBin: true
 
   uuid@7.0.3:
     resolution: {integrity: sha512-DPSke0pXhTZgoF/d+WSt2QaKMCFSfx7QegxEWT+JOuHF5aWrKEn0G+ztjuJg/gG8/ItK+rbPCD/yNv8yyih6Cg==}
@@ -25606,12 +25529,6 @@ snapshots:
       graphql-sse: 2.6.0(graphql@16.14.2)
       graphql-yoga: 5.23.0(graphql@16.14.2)
 
-  '@graphql-yoga/redis-event-target@3.0.3(ioredis@5.11.1(supports-color@5.5.0))':
-    dependencies:
-      '@graphql-yoga/typed-event-target': 3.0.2
-      '@whatwg-node/events': 0.1.2
-      ioredis: 5.11.1(supports-color@5.5.0)
-
   '@graphql-yoga/redis-event-target@3.0.3(ioredis@6.0.0(supports-color@5.5.0))':
     dependencies:
       '@graphql-yoga/typed-event-target': 3.0.2
@@ -26049,8 +25966,6 @@ snapshots:
   '@inversifyjs/reflect-metadata-utils@1.5.0(reflect-metadata@0.2.2)':
     dependencies:
       reflect-metadata: 0.2.2
-
-  '@ioredis/commands@1.10.0': {}
 
   '@ioredis/commands@2.0.0': {}
 
@@ -29404,6 +29319,16 @@ snapshots:
 
   '@repeaterjs/repeater@3.1.0': {}
 
+  '@restatedev/restate-sdk-clients@1.19.1':
+    dependencies:
+      '@restatedev/restate-sdk-core': 1.19.1
+
+  '@restatedev/restate-sdk-core@1.19.1': {}
+
+  '@restatedev/restate-sdk@1.19.1':
+    dependencies:
+      '@restatedev/restate-sdk-core': 1.19.1
+
   '@rolldown/binding-android-arm-eabi@1.2.8':
     optional: true
 
@@ -30033,90 +29958,6 @@ snapshots:
   '@tanstack/table-core@9.2.4':
     dependencies:
       '@tanstack/store': 0.11.1
-
-  '@temporalio/activity@1.23.0':
-    dependencies:
-      '@temporalio/client': 1.23.0
-      '@temporalio/common': 1.23.0
-
-  '@temporalio/client@1.23.0':
-    dependencies:
-      '@grpc/grpc-js': 1.14.4
-      '@temporalio/common': 1.23.0
-      '@temporalio/proto': 1.23.0
-      abort-controller: 3.0.0
-      long: 5.3.2
-      nexus-rpc: 0.0.3
-      uuid: 11.1.1
-
-  '@temporalio/common@1.23.0':
-    dependencies:
-      '@temporalio/proto': 1.23.0
-      long: 5.3.2
-      ms: 3.0.0-canary.1
-      nexus-rpc: 0.0.3
-      protobufjs: 8.8.0
-
-  '@temporalio/core-bridge@1.23.0':
-    dependencies:
-      '@grpc/grpc-js': 1.14.4
-      '@temporalio/common': 1.23.0
-
-  '@temporalio/nexus@1.23.0':
-    dependencies:
-      '@temporalio/client': 1.23.0
-      '@temporalio/common': 1.23.0
-      '@temporalio/proto': 1.23.0
-      long: 5.3.2
-      nexus-rpc: 0.0.3
-
-  '@temporalio/proto@1.23.0':
-    dependencies:
-      long: 5.3.2
-      protobufjs: 8.8.0
-
-  '@temporalio/worker@1.23.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3)':
-    dependencies:
-      '@grpc/grpc-js': 1.14.4
-      '@swc/core': 1.15.43
-      '@temporalio/activity': 1.23.0
-      '@temporalio/client': 1.23.0
-      '@temporalio/common': 1.23.0
-      '@temporalio/core-bridge': 1.23.0
-      '@temporalio/nexus': 1.23.0
-      '@temporalio/proto': 1.23.0
-      '@temporalio/workflow': 1.23.0
-      heap-js: 2.7.1
-      memfs: 4.76.0
-      nexus-rpc: 0.0.3
-      protobufjs: 8.8.0
-      rxjs: 7.8.2
-      source-map: 0.7.6
-      source-map-loader: 5.0.0(webpack@5.108.4(@swc/core@1.16.2)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3))
-      supports-color: 8.1.1
-      swc-loader: 0.2.7(@swc/core@1.15.43)(webpack@5.108.4(@swc/core@1.16.2)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3))
-      unionfs: 4.6.0
-      webpack: 5.108.4(@swc/core@1.15.43)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3)
-    transitivePeerDependencies:
-      - '@minify-html/node'
-      - '@swc/css'
-      - '@swc/helpers'
-      - '@swc/html'
-      - clean-css
-      - cssnano
-      - csso
-      - esbuild
-      - html-minifier-terser
-      - lightningcss
-      - postcss
-      - uglify-js
-      - webpack-cli
-
-  '@temporalio/workflow@1.23.0':
-    dependencies:
-      '@temporalio/common': 1.23.0
-      '@temporalio/proto': 1.23.0
-      nexus-rpc: 0.0.3
 
   '@testing-library/dom@10.4.1':
     dependencies:
@@ -33267,6 +33108,10 @@ snapshots:
     dependencies:
       luxon: 3.7.2
 
+  cron-parser@5.12.1:
+    dependencies:
+      luxon: 3.7.2
+
   cross-env@10.1.0:
     dependencies:
       '@epic-web/invariant': 1.0.0
@@ -35468,8 +35313,6 @@ snapshots:
       - bare-abort-controller
       - react-native-b4a
 
-  fs-monkey@1.1.0: {}
-
   fs-tree-diff@2.0.1(supports-color@5.5.0):
     dependencies:
       '@types/symlink-or-copy': 1.2.2
@@ -36187,8 +36030,6 @@ snapshots:
 
   he@1.2.0: {}
 
-  heap-js@2.7.1: {}
-
   heimdalljs-logger@0.1.10(supports-color@5.5.0):
     dependencies:
       debug: 2.6.9(supports-color@5.5.0)
@@ -36698,18 +36539,6 @@ snapshots:
       '@inversifyjs/core': 15.0.1(reflect-metadata@0.2.2)
     transitivePeerDependencies:
       - reflect-metadata
-
-  ioredis@5.11.1(supports-color@5.5.0):
-    dependencies:
-      '@ioredis/commands': 1.10.0
-      cluster-key-slot: 1.1.1
-      debug: 4.4.3(supports-color@5.5.0)
-      denque: 2.1.0
-      redis-errors: 1.2.0
-      redis-parser: 3.0.0
-      standard-as-callback: 2.1.0
-    transitivePeerDependencies:
-      - supports-color
 
   ioredis@6.0.0(supports-color@5.5.0):
     dependencies:
@@ -39350,20 +39179,6 @@ snapshots:
 
   minimist@1.2.8: {}
 
-  minimizer-webpack-plugin@5.6.1(@swc/core@1.15.43)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3)(webpack@5.108.4(@swc/core@1.16.2)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3)):
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      jest-worker: 27.5.1
-      schema-utils: 4.3.3
-      terser: 5.49.0
-      webpack: 5.108.4(@swc/core@1.16.2)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3)
-    optionalDependencies:
-      '@swc/core': 1.15.43
-      esbuild: 0.28.2
-      lightningcss: 1.33.0
-      postcss: 8.5.28
-      uglify-js: 3.19.3
-
   minimizer-webpack-plugin@5.6.1(@swc/core@1.16.2)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3)(webpack@5.108.4(@swc/core@1.16.2)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3)):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -39590,8 +39405,6 @@ snapshots:
 
   ms@2.1.3: {}
 
-  ms@3.0.0-canary.1: {}
-
   multimatch@5.0.0:
     dependencies:
       '@types/minimatch': 3.0.5
@@ -39698,8 +39511,6 @@ snapshots:
       debug: 4.4.3(supports-color@5.5.0)
     transitivePeerDependencies:
       - supports-color
-
-  nexus-rpc@0.0.3: {}
 
   nkeys.js@1.1.0:
     dependencies:
@@ -40692,10 +40503,6 @@ snapshots:
       '@types/node': 26.1.1
       long: 5.3.2
 
-  protobufjs@8.8.0:
-    dependencies:
-      long: 5.3.2
-
   proxy-addr@2.0.7:
     dependencies:
       forwarded: 0.2.0
@@ -41631,10 +41438,6 @@ snapshots:
 
   redis-errors@1.2.0: {}
 
-  redis-parser@3.0.0:
-    dependencies:
-      redis-errors: 1.2.0
-
   redux-persist-cookie-storage@1.0.0(supports-color@5.5.0):
     dependencies:
       mock-express-request: 0.2.2
@@ -42517,12 +42320,6 @@ snapshots:
 
   source-map-js@1.2.1: {}
 
-  source-map-loader@5.0.0(webpack@5.108.4(@swc/core@1.16.2)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3)):
-    dependencies:
-      iconv-lite: 0.6.3
-      source-map-js: 1.2.1
-      webpack: 5.108.4(@swc/core@1.16.2)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3)
-
   source-map-support@0.5.13:
     dependencies:
       buffer-from: 1.1.2
@@ -42953,12 +42750,6 @@ snapshots:
   sver@1.8.4:
     optionalDependencies:
       semver: 6.3.1
-
-  swc-loader@0.2.7(@swc/core@1.15.43)(webpack@5.108.4(@swc/core@1.16.2)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3)):
-    dependencies:
-      '@swc/core': 1.15.43
-      '@swc/counter': 0.1.3
-      webpack: 5.108.4(@swc/core@1.16.2)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3)
 
   swc-plugin-add-display-name@0.9.2(@swc/core@1.16.2):
     dependencies:
@@ -43549,10 +43340,6 @@ snapshots:
     dependencies:
       qs: 6.15.3
 
-  unionfs@4.6.0:
-    dependencies:
-      fs-monkey: 1.1.0
-
   unist-util-filter@5.0.1:
     dependencies:
       '@types/unist': 3.0.3
@@ -43694,8 +43481,6 @@ snapshots:
       which-typed-array: 1.1.22
 
   utils-merge@1.0.1: {}
-
-  uuid@11.1.1: {}
 
   uuid@7.0.3: {}
 
@@ -44258,44 +44043,6 @@ snapshots:
   webidl-conversions@7.0.0: {}
 
   webpack-sources@3.5.1: {}
-
-  webpack@5.108.4(@swc/core@1.15.43)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3):
-    dependencies:
-      '@types/estree': 1.0.9
-      '@types/json-schema': 7.0.15
-      '@webassemblyjs/ast': 1.14.1
-      '@webassemblyjs/wasm-edit': 1.14.1
-      '@webassemblyjs/wasm-parser': 1.14.1
-      acorn: 8.17.0
-      acorn-import-phases: 1.0.4(acorn@8.17.0)
-      browserslist: 4.28.6
-      chrome-trace-event: 1.0.4
-      enhanced-resolve: 5.24.2
-      es-module-lexer: 2.3.1
-      eslint-scope: 5.1.1
-      events: 3.3.0
-      graceful-fs: 4.2.11
-      loader-runner: 4.3.2
-      mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.6.1(@swc/core@1.15.43)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3)(webpack@5.108.4(@swc/core@1.16.2)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3))
-      neo-async: 2.6.2
-      schema-utils: 4.3.3
-      tapable: 2.3.3
-      watchpack: 2.5.2
-      webpack-sources: 3.5.1
-    transitivePeerDependencies:
-      - '@minify-html/node'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - clean-css
-      - cssnano
-      - csso
-      - esbuild
-      - html-minifier-terser
-      - lightningcss
-      - postcss
-      - uglify-js
 
   webpack@5.108.4(@swc/core@1.16.2)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(uglify-js@3.19.3):
     dependencies:

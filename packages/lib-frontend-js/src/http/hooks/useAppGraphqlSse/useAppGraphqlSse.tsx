@@ -1,3 +1,4 @@
+import { useCredentials } from '@lib/frontend/auth/hooks/useCredentials/useCredentials';
 import {
   type UseAppGraphqlSseModel,
   type UseAppGraphqlSseParamsModel,
@@ -15,12 +16,15 @@ export const useAppGraphqlSse = <
 }: UseAppGraphqlSseParamsModel<TResult, TParams, TName, TStreaming>): UseAppGraphqlSseModel<
   TResult,
   TStreaming
-> =>
-  useGraphqlSse({
+> => {
+  const { getCredentials } = useCredentials();
+  return useGraphqlSse({
     ...params,
+    getHeaders: async () => ({ ...(await getCredentials()) }) as Record<string, string>,
     uri: {
       host: process.env.SERVER_APP_HOST,
       pathname: `api/${GRAPHQL}`,
       port: process.env.PORT ?? process.env.SERVER_APP_PORT,
     },
   });
+};

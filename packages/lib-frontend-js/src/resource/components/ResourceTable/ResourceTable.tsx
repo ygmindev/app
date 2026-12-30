@@ -44,6 +44,7 @@ export const ResourceTable = <TType extends ResourceModel, TRoot = undefined>({
   isEditable = true,
   limit = 10,
   name,
+  onRowPress,
   rootName,
   ...props
 }: LFCPropsModel<ResourceTablePropsModel<TType, TRoot>>): ReactElement<
@@ -284,6 +285,7 @@ export const ResourceTable = <TType extends ResourceModel, TRoot = undefined>({
                     }
                   : undefined
               }
+              onRowPress={onRowPress}
               onSelect={(v) => selectedRowsSet(v ?? [])}
               ref={tableRef}
               select={TABLE_SELECT_TYPE.MULTIPLE}

@@ -7,8 +7,6 @@ export type CliRegistryModel = {
 
   description?: string;
 
-  kind?: 'task' | 'workflow';
-
   pathname: string;
 
   prompts?: PromptArrayModel<unknown>;

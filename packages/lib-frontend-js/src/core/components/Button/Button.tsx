@@ -298,11 +298,14 @@ export const Button = <TType = void,>({
         />
 
         <Appearable
+          align={
+            !isIconOnly && fontAlign === FONT_ALIGN.LEFT ? FLEX_ALIGN.START : FLEX_ALIGN.CENTER
+          }
           defaultState={ELEMENT_STATE.ACTIVE}
           isActive={!isLoading}
-          isCenter
           isFullWidth={!isVertical}
-          isLazy={false}>
+          isLazy={false}
+          justify={FLEX_JUSTIFY.CENTER}>
           {childrenF}
         </Appearable>
 

@@ -8,7 +8,7 @@ export type UseAppGraphqlSseParamsModel<
   TParams,
   TName extends string = string,
   TStreaming extends boolean = false,
-> = Omit<UseGraphqlSseParamsModel<TResult, TParams, TName, TStreaming>, 'uri'>;
+> = Omit<UseGraphqlSseParamsModel<TResult, TParams, TName, TStreaming>, 'getHeaders' | 'uri'>;
 
 export type UseAppGraphqlSseModel<TResult, TStreaming extends boolean = false> = UseGraphqlSseModel<
   TResult,

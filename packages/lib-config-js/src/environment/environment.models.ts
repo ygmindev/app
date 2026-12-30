@@ -30,9 +30,6 @@ export type EnvironmentConfigModel = {
   CONTAINER_USERNAME: string;
   ENV_PLATFORM: `${PLATFORM}`;
   GH_TOKEN?: string;
-  GITHUB_REPO: string;
-  GITHUB_TOKEN: string;
-  GITHUB_USERNAME: string;
   JEST_WORKER_ID?: string;
   LITELLM_PROXY_URL?: string;
   LITELLM_SECRET?: string;
@@ -42,6 +39,9 @@ export type EnvironmentConfigModel = {
   PORT?: string;
   PUPPETEER_EXECUTABLE_PATH?: string;
   PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: `${BOOLEAN_STRING}`;
+  RESTATE_CONNECT_KEY?: string;
+  RESTATE_CONNECT_NAME?: string;
+  RESTATE_INGRESS_KEY?: string;
   SERVERLESS_RUNTIME: `${SERVERLESS_RUNTIME}`;
   SERVER_APP_GOOGLE_API_KEY: string;
   SERVER_APP_HOST: string;
@@ -68,6 +68,9 @@ export type EnvironmentConfigModel = {
   SERVER_FIREBASE_ADMIN_EMAIL: string;
   SERVER_FIREBASE_ADMIN_SECRET: string;
   SERVER_FRED_API_KEY: string;
+  SERVER_GITHUB_REPO: string;
+  SERVER_GITHUB_TOKEN?: string;
+  SERVER_GITHUB_USERNAME: string;
   SERVER_IS_DISABLE_HOT_RELOAD?: string;
   SERVER_IV_LENGTH: string;
   SERVER_KEY_LENGTH: string;
@@ -75,8 +78,9 @@ export type EnvironmentConfigModel = {
   SERVER_OTP_STATIC?: string;
   SERVER_PLAID_CLIENT_ID: string;
   SERVER_PLAID_SECRET: string;
-  SERVER_PUBSUB_HOST: string;
-  SERVER_PUBSUB_PORT: string;
+  SERVER_PUBSUB_HOST?: string;
+  SERVER_PUBSUB_PORT?: string;
+  SERVER_PUBSUB_PRIVATE_KEY?: string;
   SERVER_SALT_LENGTH: string;
   SERVER_SECRET: string;
   SERVER_SERVERLESS_REGION: string;
@@ -98,5 +102,4 @@ export type EnvironmentConfigModel = {
   TEST_MATCH?: string;
   TOOL_TASK_NO_INTERACTIVE?: string;
   __DEV__: `${BOOLEAN_STRING}`;
-  __WORKFLOW__: `${BOOLEAN_STRING}`;
 };

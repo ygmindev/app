@@ -1,3 +1,4 @@
+import { type ViewStyleModel } from '@lib/frontend/style/style.models';
 import { SHAPE_POSITION } from '@lib/frontend/style/utils/styler/shapeStyler/shapeStyler.constants';
 import { type ShapeStylerParamsModel } from '@lib/frontend/style/utils/styler/shapeStyler/shapeStyler.models';
 import { type StylerModel } from '@lib/frontend/style/utils/styler/styler.models';
@@ -35,7 +36,7 @@ export const shapeStyler: StylerModel<ShapeStylerParamsModel> = ({
   opacity: isHidden ? 0 : opacity,
   overflow: isOverflowHidden ? 'hidden' : undefined,
   pointerEvents: isHidden ? 'none' : undefined,
-  position: isAbsoluteFill ? SHAPE_POSITION.ABSOLUTE : position,
+  position: (isAbsoluteFill ? SHAPE_POSITION.ABSOLUTE : position) as ViewStyleModel['position'],
   right: isAbsoluteFill ? right || 0 : right,
   scale,
   top: isAbsoluteFill ? top || 0 : top,

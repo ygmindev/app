@@ -11,6 +11,8 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "date-fns": "^4.4.0"
+    "date-fns": "^4.4.0",
+    "loglevel": "^1.9.2",
+    "loglevel-plugin-prefix": "^0.8.4"
   }
 }

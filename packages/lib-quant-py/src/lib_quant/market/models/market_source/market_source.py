@@ -5,8 +5,6 @@ from lib_shared.core.utils.field.field import Field
 
 
 class MarketSource(BaseModel):
-    """A named provider: the endpoints to fetch and, optionally, how to read them."""
-
     name: str
     endpoints: list[Endpoint]
     extractors: list[BaseExtractor] | None = Field(

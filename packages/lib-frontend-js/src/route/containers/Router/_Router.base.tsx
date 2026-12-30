@@ -31,6 +31,14 @@ const getPathFromState: typeof _getPathFromState = (state, config): string => {
   return withoutHash || '/';
 };
 
+const getScreenName = (route: RouteModel, siblings: Array<RouteModel>): string => {
+  const fullPathname = route.fullpath ?? route.pathname;
+  const [screenName] = fullPathname.split('/:');
+  const isShared =
+    siblings.filter((v) => (v.fullpath ?? v.pathname).split('/:')[0] === screenName).length > 1;
+  return isShared ? fullPathname : screenName;
+};
+
 const getRouteConfig = (
   route: RouteModel,
   location?: LocationModel<unknown>,
@@ -50,8 +58,7 @@ const getRouteConfig = (
   } else {
     const routesConfig = route.routes?.reduce(
       (r, v) => {
-        const fullPathname = v.fullpath ?? v.pathname;
-        const [screenName] = fullPathname.split('/:');
+        const screenName = getScreenName(v, route.routes ?? []);
         const childConfig = getRouteConfig(v, location, depth + 1);
         const Component: ComponentType = () => <Route route={v}>{childConfig.element}</Route>;
         return {

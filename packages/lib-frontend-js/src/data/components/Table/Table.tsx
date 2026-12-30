@@ -5,13 +5,15 @@ import { AsyncText } from '@lib/frontend/core/components/AsyncText/AsyncText';
 import { Button } from '@lib/frontend/core/components/Button/Button';
 import { BUTTON_TYPE } from '@lib/frontend/core/components/Button/Button.constants';
 import { Icon } from '@lib/frontend/core/components/Icon/Icon';
+import { ScrollBar } from '@lib/frontend/core/components/ScrollBar/ScrollBar';
+import { type ScrollBarPropsModel } from '@lib/frontend/core/components/ScrollBar/ScrollBar.models';
 import { Text } from '@lib/frontend/core/components/Text/Text';
 import { TEXT_CASING } from '@lib/frontend/core/components/Text/Text.constants';
 import { VirtualizedList } from '@lib/frontend/core/components/VirtualizedList/VirtualizedList';
 import { type VirtualizedListRefModel } from '@lib/frontend/core/components/VirtualizedList/VirtualizedList.models';
 import { Wrapper } from '@lib/frontend/core/components/Wrapper/Wrapper';
 import { type WrapperRefModel } from '@lib/frontend/core/components/Wrapper/Wrapper.models';
-import { DIRECTION } from '@lib/frontend/core/core.constants';
+import { DIRECTION, ELEMENT_STATE } from '@lib/frontend/core/core.constants';
 import { type PositionModel, type RLFCPropsModel } from '@lib/frontend/core/core.models';
 import { CheckboxInput } from '@lib/frontend/data/components/CheckboxInput/CheckboxInput';
 import {
@@ -37,7 +39,13 @@ import { useValidator } from '@lib/frontend/data/hooks/useValidator/useValidator
 import { useTranslation } from '@lib/frontend/locale/hooks/useTranslation/useTranslation';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
 import { useTheme } from '@lib/frontend/style/hooks/useTheme/useTheme';
-import { THEME_COLOR, THEME_ROLE, THEME_SIZE } from '@lib/frontend/style/style.constants';
+import {
+  THEME_COLOR,
+  THEME_COLOR_MORE,
+  THEME_ROLE,
+  THEME_SIZE,
+} from '@lib/frontend/style/style.constants';
+import { palette } from '@lib/frontend/style/utils/palette/palette';
 import { FLEX_JUSTIFY } from '@lib/frontend/style/utils/styler/flexStyler/flexStyler.constants';
 import { FONT_ALIGN } from '@lib/frontend/style/utils/styler/fontStyler/fontStyler.constants';
 import { SHAPE_POSITION } from '@lib/frontend/style/utils/styler/shapeStyler/shapeStyler.constants';
@@ -55,11 +63,42 @@ import {
   cloneElement,
   type ReactElement,
   type ReactNode,
+  type RefObject,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
 } from 'react';
+
+type TableScrollBarRefModel = {
+  setValue(value: number): void;
+};
+
+// keeps the scroll position in its own state, so scrolling does not render the whole table
+const TableScrollBar = ({
+  ref,
+  ...props
+}: Pick<ScrollBarPropsModel, 'contentSize' | 'onScrollTo' | 'size'> & {
+  ref: RefObject<TableScrollBarRefModel | null>;
+}): ReactElement => {
+  const theme = useTheme();
+  const [value, valueSet] = useState<number>(0);
+  useImperativeHandle(ref, () => ({ setValue: valueSet }));
+  return (
+    <Wrapper
+      height={props.size}
+      position={SHAPE_POSITION.ABSOLUTE}
+      right={0}
+      top={0}
+      width={theme.layout.scrollBar.thickness}
+      zIndex>
+      <ScrollBar
+        {...props}
+        value={value}
+      />
+    </Wrapper>
+  );
+};
 
 export const Table = <TType,>({
   columns,
@@ -71,8 +110,10 @@ export const Table = <TType,>({
   isFullWidth = true,
   isHeadless,
   isRemovable,
+  isStickyHeaders = true,
   onChange,
   onRemove,
+  onRowPress,
   onSelect,
   ref,
   rowHeight,
@@ -86,6 +127,7 @@ export const Table = <TType,>({
   const { t } = useTranslation();
   const theme = useTheme();
   const { wrapperProps } = useLayoutStyles({ props });
+  const [hoveredRowId, hoveredRowIdSet] = useState<string>();
   const [selected, selectedSet] = useState<Record<string, true>>({});
 
   const isScrolling = useRef<boolean>(false);
@@ -93,6 +135,8 @@ export const Table = <TType,>({
   const rowsListRef = useRef<VirtualizedListRefModel>(null);
   const rowsListFrozenRef = useRef<VirtualizedListRefModel>(null);
   const rowsWrapperRef = useRef<WrapperRefModel>(null);
+  const scrollBarRef = useRef<TableScrollBarRefModel>(null);
+  const [rowsAreaHeight, rowsAreaHeightSet] = useState<number>();
 
   const columnsF = useMemo<TablePropsModel<TType>['columns']>(
     () =>
@@ -118,6 +162,34 @@ export const Table = <TType,>({
         },
 
         select && {
+          headerRenderer:
+            select === TABLE_SELECT_TYPE.MULTIPLE
+              ? () => {
+                  const isAllSelected = Boolean(
+                    data?.length && data.every((row) => selected[row[idField] as string]),
+                  );
+                  return (
+                    <Wrapper
+                      flex
+                      isCenter>
+                      <CheckboxInput
+                        isCenter
+                        onChange={(v) => {
+                          const selectedNew: Record<string, true> = {};
+                          if (v && data) {
+                            for (const row of data) {
+                              selectedNew[row[idField] as string] = true;
+                            }
+                          }
+                          selectedSet(selectedNew);
+                          onSelect?.(v ? data : []);
+                        }}
+                        value={isAllSelected}
+                      />
+                    </Wrapper>
+                  );
+                }
+              : undefined,
           id: 'select' as StringKeyModel<TType>,
           isFilterDisabled: false,
           isFrozen: true,
@@ -145,7 +217,7 @@ export const Table = <TType,>({
           width: theme.shape.size[THEME_SIZE.SMALL],
         },
       ]),
-    [columns, isRemovable, select, selected],
+    [columns, data, idField, isRemovable, onSelect, select, selected],
   );
 
   const [sortingF, sortingSet] = useState<Array<TableSortModel<TType>>>(sorting ?? []);
@@ -209,39 +281,44 @@ export const Table = <TType,>({
         isAlign
         isRow
         key={id}
-        onPress={() =>
-          sortingSet(
-            isSorted
-              ? sortingF[sortIndex]?.isDescending
-                ? remove(sortingF, sortIndex)
-                : updateArray(sortingF, sortIndex, (v) =>
-                    v ? { ...v, isDescending: !v.isDescending } : undefined,
-                  )
-              : [{ id }],
-          )
+        onPress={
+          headerRenderer
+            ? undefined
+            : () =>
+                sortingSet(
+                  isSorted
+                    ? sortingF[sortIndex]?.isDescending
+                      ? remove(sortingF, sortIndex)
+                      : updateArray(sortingF, sortIndex, (v) =>
+                          v ? { ...v, isDescending: !v.isDescending } : undefined,
+                        )
+                    : [{ id }],
+                )
         }
         position={SHAPE_POSITION.RELATIVE}
         width={width || TABLE_CELL_WIDTH_DEFAULT}>
         {headerRenderer ? (
           headerRenderer()
         ) : (
-          <Text
-            align={align}
-            casing={TEXT_CASING.CAPITALIZE}
-            isBold
-            isEllipsis>
-            {label}
-          </Text>
-        )}
+          <>
+            <Text
+              align={align}
+              casing={TEXT_CASING.CAPITALIZE}
+              isBold
+              isEllipsis>
+              {label}
+            </Text>
 
-        <Appearable
-          isActive={isSorted}
-          isCenter
-          zIndex>
-          <Rotatable isActive={!isSorted || sortingF[sortIndex]?.isDescending}>
-            <Icon icon="arrowUp" />
-          </Rotatable>
-        </Appearable>
+            <Appearable
+              isActive={isSorted}
+              isCenter
+              zIndex>
+              <Rotatable isActive={!isSorted || sortingF[sortIndex]?.isDescending}>
+                <Icon icon="arrowUp" />
+              </Rotatable>
+            </Appearable>
+          </>
+        )}
       </Wrapper>
     );
   };
@@ -252,13 +329,32 @@ export const Table = <TType,>({
     isFrozenTable: boolean,
   ): ReactElement => (
     <Wrapper
+      backgroundColor={
+        select && hoveredRowId === row.id
+          ? palette(theme.color.palette[THEME_COLOR.PRIMARY][THEME_ROLE.MAIN], {
+              alpha: theme.opaque[THEME_SIZE.SMALL],
+            })
+          : undefined
+      }
       border={DIRECTION.TOP}
       borderColor={theme.color.border}
       height={rowHeight ?? theme.shape.size[THEME_SIZE.SMALL]}
       isAlign
       isOverflowHidden
       isRow
-      key={row.id}>
+      key={row.id}
+      onMouseEnter={
+        select && elementState !== ELEMENT_STATE.LOADING ? () => hoveredRowIdSet(row.id) : undefined
+      }
+      onMouseLeave={
+        select ? () => hoveredRowIdSet((id) => (id === row.id ? undefined : id)) : undefined
+      }
+      onPress={
+        // frozen cells hold their own controls (checkbox, edit, remove), so they never open the row
+        onRowPress && !isFrozenTable && elementState !== ELEMENT_STATE.LOADING
+          ? () => onRowPress(row.value)
+          : undefined
+      }>
       {row.cells.map((cell) => {
         if (cell.isHidden || (cell.isFrozen ?? false) !== (isFrozenTable ?? false)) {
           return null;
@@ -341,6 +437,12 @@ export const Table = <TType,>({
     isScrolling.current = false;
   };
 
+  const rowHeightF = rowHeight ?? theme.shape.size[THEME_SIZE.SMALL];
+  const { thickness } = theme.layout.scrollBar;
+  // the horizontal scrollbar gets its own space below the rows, instead of covering the last one
+  const rowsHeight = (rowsAreaHeight ?? 0) - thickness;
+  const rowsContentHeight = (rows?.length ?? 0) * rowHeightF;
+
   return rows?.length ? (
     <Wrapper
       {...wrapperProps}
@@ -350,8 +452,12 @@ export const Table = <TType,>({
       {/* headers */}
       {!isHeadless && (
         <Wrapper
+          backgroundColor={isStickyHeaders ? THEME_COLOR_MORE.SURFACE : undefined}
           isAlign
-          isRow>
+          isRow
+          position={isStickyHeaders ? SHAPE_POSITION.STICKY : undefined}
+          top={isStickyHeaders ? 0 : undefined}
+          zIndex={isStickyHeaders || undefined}>
           {headersFrozen.length > 0 && (
             <Wrapper
               border={DIRECTION.RIGHT}
@@ -381,15 +487,18 @@ export const Table = <TType,>({
       {/* rows */}
       <Wrapper
         flex
-        isRow>
+        isRow
+        onMeasure={({ height }) => rowsAreaHeightSet(height)}
+        position={SHAPE_POSITION.RELATIVE}>
         {headersFrozen.length > 0 && (
           <Wrapper
             border={DIRECTION.RIGHT}
+            pBottom={thickness}
             pHorizontal={THEME_SIZE.SMALL}>
             <VirtualizedList
               isVerticalScrollable
               isVerticalScrollableVisible={false}
-              itemSize={rowHeight ?? theme.shape.size[THEME_SIZE.SMALL]}
+              itemSize={rowHeightF}
               items={rows}
               onScroll={(position) =>
                 handleScrollSync(position, 'y', TABLE_COMPONENT_ID_FROZEN_ROWS_LIST)
@@ -405,17 +514,31 @@ export const Table = <TType,>({
           isHorizontalScrollable
           onScroll={(position) => handleScrollSync(position, 'x', TABLE_COMPONENT_ID_ROWS_WRAPPER)}
           onScrollEnd={handleScrollEnd}
+          pBottom={thickness}
           pHorizontal={THEME_SIZE.SMALL}
           ref={rowsWrapperRef}>
           <VirtualizedList
             isVerticalScrollable
-            itemSize={rowHeight ?? theme.shape.size[THEME_SIZE.SMALL]}
+            isVerticalScrollableVisible={false}
+            itemSize={rowHeightF}
             items={rows}
-            onScroll={(position) => handleScrollSync(position, 'y', TABLE_COMPONENT_ID_ROWS_LIST)}
+            onScroll={(position) => {
+              scrollBarRef.current?.setValue(position.y ?? 0);
+              handleScrollSync(position, 'y', TABLE_COMPONENT_ID_ROWS_LIST);
+            }}
             ref={rowsListRef}
             render={(row, i) => renderRow(row, i, false)}
           />
         </Wrapper>
+
+        {rowsHeight > 0 && rowsContentHeight > rowsHeight + 1 && (
+          <TableScrollBar
+            contentSize={rowsContentHeight}
+            onScrollTo={(position) => rowsListRef.current?.scrollTo(position)}
+            ref={scrollBarRef}
+            size={rowsHeight}
+          />
+        )}
       </Wrapper>
     </Wrapper>
   ) : (

@@ -7,6 +7,7 @@ import toNumber from 'lodash/toNumber';
 
 export const pubSubConfig = configBase.extend(() => {
   const environment = Container.get(Environment);
+  const { SERVER_PUBSUB_PRIVATE_KEY } = environment.variables;
   return {
     command: (config) => {
       let command = `nats-server -js`;
@@ -31,5 +32,10 @@ export const pubSubConfig = configBase.extend(() => {
       nReplicas: 1,
       prefixes: [LOG_MESSAGE_RESOURCE_NAME],
     },
+
+    // base64, so that the multi-line .creds file fits on one line
+    secret: SERVER_PUBSUB_PRIVATE_KEY
+      ? Buffer.from(SERVER_PUBSUB_PRIVATE_KEY, 'base64').toString()
+      : undefined,
   };
 });

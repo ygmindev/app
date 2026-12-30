@@ -1,41 +1,30 @@
 import { withContainer } from '@lib/backend/core/utils/withContainer/withContainer';
-import { fromPackages } from '@lib/backend/file/utils/fromPackages/fromPackages';
-import { getPackages } from '@lib/backend/file/utils/getPackages/getPackages';
 import { createResourceImplementation } from '@lib/backend/resource/utils/createResourceImplementation/createResourceImplementation';
+import { orchestratorConfig } from '@lib/config/orchestrator/orchestrator';
 import { Pipeline } from '@lib/model/orchestrator/Pipeline/Pipeline';
 import { PIPELINE_RESOURCE_NAME } from '@lib/model/orchestrator/Pipeline/Pipeline.constants';
 import { type PipelineModel } from '@lib/model/orchestrator/Pipeline/Pipeline.models';
 import { type PipelineImplementationModel } from '@lib/model/orchestrator/Pipeline/PipelineImplementation/PipelineImplementation.models';
-import { filterNil } from '@lib/shared/core/utils/filterNil/filterNil';
-import { mapParallel } from '@lib/shared/core/utils/mapParallel/mapParallel';
+import { type WorkflowModel } from '@lib/model/orchestrator/Workflow/Workflow.models';
+import { NotFoundError } from '@lib/shared/core/errors/NotFoundError/NotFoundError';
 
-const getMany: PipelineImplementationModel['getMany'] = async (input, context) => {
-  const packages = await getPackages();
-  const items = filterNil(
-    await mapParallel(
-      packages.map(async (pkg) => {
-        try {
-          const { pipelines } = (await import(
-            /* @vite-ignore */ fromPackages(pkg, 'src/pipelines.ts')
-          )) as {
-            pipelines: Array<PipelineModel>;
-          };
-          return pipelines;
-        } catch {
-          return null;
-        }
-      }),
-    ),
-  ).flat();
-  return {
-    result: { items },
-  };
+const getItems = (): Array<PipelineModel> => {
+  const { pipelines, workflows } = orchestratorConfig.params();
+  return pipelines.map(({ name, workflows: workflowNames }) => ({
+    _id: name,
+    name,
+    workflows: workflowNames.map((workflowName) => {
+      const workflow = workflows.find((v) => v.name === workflowName);
+      if (!workflow) throw new NotFoundError(workflowName);
+      return { ...workflow, _id: workflow.name, steps: [] } as WorkflowModel;
+    }),
+  }));
 };
 
 @withContainer()
 export class PipelineImplementation
   extends createResourceImplementation<PipelineModel>({
-    getMany,
+    getMany: async () => ({ result: { items: getItems() } }),
     name: PIPELINE_RESOURCE_NAME,
     Resource: Pipeline,
   })
