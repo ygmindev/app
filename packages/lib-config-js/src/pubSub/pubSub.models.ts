@@ -22,6 +22,8 @@ export type PubSubConfigModel = {
 
   retryInterval: number;
 
+  secret?: string;
+
   timeout: number;
 
   command?(config: PubSubConfigModel): string;

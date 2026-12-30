@@ -7,7 +7,6 @@ import { WORKFLOW_STEP_TYPE } from '@lib/model/orchestrator/WorkflowStep/Workflo
 import { type WorkflowStepModel } from '@lib/model/orchestrator/WorkflowStep/WorkflowStep.models';
 import { mapSequence } from '@lib/shared/core/utils/mapSequence/mapSequence';
 
-// runs inside workflow sandboxes: keep it deterministic and free of node imports
 export const runSteps = async <TParams = unknown>({
   context,
   execution = WORKFLOW_EXECUTION.SEQUENTIAL,
@@ -15,7 +14,6 @@ export const runSteps = async <TParams = unknown>({
   runtime,
   steps,
 }: RunStepsParamsModel<TParams>): Promise<RunStepsModel> => {
-  // not async: `runtime.all` must receive the promises created by the runtime
   const start = (step: WorkflowStepModel): Promise<unknown> => {
     const contextF = { ...context, ...step.context };
     const paramsF = { ...(params ?? {}), ...(step.params ?? {}) };
@@ -23,7 +21,6 @@ export const runSteps = async <TParams = unknown>({
       ? runtime.runWorkflow(step.name, paramsF, contextF)
       : runtime.runTask(step.name, paramsF, contextF);
   };
-
   const stepsF = steps(params, context);
   return execution === WORKFLOW_EXECUTION.PARALLEL
     ? runtime.all(stepsF.map(start))

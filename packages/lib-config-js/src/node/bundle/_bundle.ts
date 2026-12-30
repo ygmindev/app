@@ -307,6 +307,7 @@ export const _bundle = ({
   externals,
   format = BUNDLE_FORMAT.ESM,
   include,
+  isBundleDependencies = false,
   isPreserveModules = false,
   isTranspileProject = false,
   logSuppressPatterns,
@@ -388,7 +389,7 @@ export const _bundle = ({
       commonjsOptions: {
         defaultIsModuleExports: true,
         esmExternals: true,
-        exclude: externals,
+        exclude: isBundleDependencies ? undefined : externals,
         requireReturnsDefault: 'auto',
         strictRequires: true,
         transformMixedEsModules: true,
@@ -414,15 +415,21 @@ export const _bundle = ({
       // },
 
       rollupOptions: {
-        external: externals
-          ? (name: string) => some(externals.map((v) => (isString(v) ? name === v : v.test(name))))
-          : undefined,
+        external:
+          !isBundleDependencies && externals
+            ? (name: string) =>
+                some(externals.map((v) => (isString(v) ? name === v : v.test(name))))
+            : undefined,
 
         input: entryFiles,
 
         output:
           platformF === PLATFORM.NODE
             ? {
+                banner:
+                  isBundleDependencies && format === BUNDLE_FORMAT.ESM
+                    ? "import { createRequire as __createRequire } from 'module'; import { dirname as __pathDirname } from 'path'; import { fileURLToPath as __fileURLToPath } from 'url'; const require = __createRequire(import.meta.url); const __filename = __fileURLToPath(import.meta.url); const __dirname = __pathDirname(__filename);"
+                    : undefined,
                 chunkFileNames: '[name].js',
                 entryFileNames: '[name].js',
                 exports: 'named',
@@ -433,21 +440,33 @@ export const _bundle = ({
             : undefined,
 
         plugins: [
-          nodeExternals({
-            builtins: true,
-            exclude: transpiles,
-            include: externals,
-            packagePath: packagePaths,
-          }),
+          nodeExternals(
+            isBundleDependencies
+              ? {
+                  builtins: true,
+                  deps: false,
+                  devDeps: false,
+                  optDeps: false,
+                  peerDeps: false,
+                }
+              : {
+                  builtins: true,
+                  exclude: transpiles,
+                  include: externals,
+                  packagePath: packagePaths,
+                },
+          ),
 
           nodeResolve({ extensions }),
 
           // nodePolyfills(),
         ],
 
-        treeshake: {
-          moduleSideEffects: false,
-        },
+        treeshake: isBundleDependencies
+          ? undefined
+          : {
+              moduleSideEffects: false,
+            },
       },
 
       sourcemap:
@@ -612,7 +631,7 @@ export const _bundle = ({
     },
 
     ssr: {
-      noExternal: transpiles,
+      noExternal: isBundleDependencies ? true : transpiles,
       optimizeDeps: {
         esbuildOptions: {
           plugins: [esbuildPluginServerOnly(serverMarker, clientMarker, true)],

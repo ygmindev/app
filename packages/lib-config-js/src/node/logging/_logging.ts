@@ -29,12 +29,15 @@ export const _logging = ({ context, level, onLog }: LoggingConfigModel): _Loggin
 
   mixin: context,
 
-  transport: {
-    targets: [
-      {
-        options: { colorize: true, destination: 1 },
-        target: 'pino-pretty',
-      },
-    ],
-  },
+  transport:
+    process.env.NODE_ENV !== 'production'
+      ? {
+          targets: [
+            {
+              options: { colorize: true, destination: 1 },
+              target: 'pino-pretty',
+            },
+          ],
+        }
+      : undefined,
 });

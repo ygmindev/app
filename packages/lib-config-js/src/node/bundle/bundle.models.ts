@@ -51,6 +51,8 @@ export type BundleConfigModel = Pick<FileConfigModel, 'buildDir'> & {
 
   include?: Array<string>;
 
+  isBundleDependencies?: boolean;
+
   isPreserveModules?: boolean;
 
   isTranspileProject?: boolean;

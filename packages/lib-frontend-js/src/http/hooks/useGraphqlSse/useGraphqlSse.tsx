@@ -18,6 +18,7 @@ export const useGraphqlSse = <
   TStreaming extends boolean = false,
 >({
   fields,
+  getHeaders,
   id,
   isStreaming,
   name,
@@ -44,8 +45,14 @@ export const useGraphqlSse = <
     [fields, name, params, variables],
   );
   const { isOpen } = useSse({
+    getHeaders,
     handlers: {
       next: (e: GraphqlHttpResponseModel<TResult, TName>, onClose) => {
+        const error = e?.errors?.[0];
+        if (error) {
+          onError?.(new Error(error.message));
+          return;
+        }
         const data = (e?.data?.[name] as TResult) ?? null;
         onData?.(data, onClose);
         void queryClient.set(

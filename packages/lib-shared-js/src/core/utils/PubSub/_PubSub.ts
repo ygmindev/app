@@ -47,8 +47,8 @@ export class _PubSub<TType extends Record<string, unknown>>
   }
 
   async onCleanUp(): Promise<void> {
-    await this._client.close();
-    await this._client.closed();
+    // `close` does not wait for the messages that are still being sent
+    this.isConnected() && (await this._client.drain());
   }
 
   async onInitialize(): Promise<void> {

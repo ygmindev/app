@@ -1,53 +1,97 @@
+import { DATABASE_TYPE } from '@lib/backend/database/database.constants';
+import { Database } from '@lib/backend/database/utils/Database/Database';
 import { withJobLogs } from '@lib/backend/orchestrator/utils/withJobLogs/withJobLogs';
+import { createTestDatabase } from '@lib/backend/test/utils/createTestDatabase/createTestDatabase';
+import { type CreateTestDatabaseModel } from '@lib/backend/test/utils/createTestDatabase/createTestDatabase.models';
+import { type LogMessageModel } from '@lib/model/logging/LogMessage/LogMessage.models';
+import { JOB_RESOURCE_NAME } from '@lib/model/orchestrator/Job/Job.constants';
+import { Job } from '@lib/model/orchestrator/Job/Job.entity';
+import { type JobModel } from '@lib/model/orchestrator/Job/Job.models';
 import { Container } from '@lib/shared/core/utils/Container/Container';
 import { PubSub } from '@lib/shared/core/utils/PubSub/PubSub';
 import { logger } from '@lib/shared/logging/utils/Logger/Logger';
 import { withTest } from '@lib/shared/test/utils/withTest/withTest';
+import toString from 'lodash/toString';
 
 const { displayName } = withTest({ withJobLogs });
 
 describe(displayName, () => {
+  const isConnected = jest.fn();
   const publish = jest.fn();
-  const isConnected = jest.fn(() => true);
-  const task = withJobLogs(async (params) => {
-    logger.info(`hello ${params as string}`);
-    logger.info({ process: 'id', secret: 1, type: 'success' }, 'done');
-  });
+  let database: Database;
+  let testDatabase: CreateTestDatabaseModel;
+  let id: string;
 
-  beforeEach(() => {
-    publish.mockReset();
+  const getLogs = async (): Promise<Array<Partial<LogMessageModel>>> =>
+    (await database.getRepository<JobModel>({ name: JOB_RESOURCE_NAME }).get({ id })).result
+      ?.logs ?? [];
+
+  beforeAll(async () => {
+    testDatabase = await createTestDatabase();
+    database = new Database({ ...testDatabase.params(), entities: [Job] });
+    await database.initialize();
+    Container.set(Database, database, DATABASE_TYPE.MONGO);
     Container.set(PubSub, { isConnected, publish } as unknown as PubSub);
   });
 
-  test('publishes the logs of a task under the id of its job', async () => {
-    await task('a', { workflowId: 'id' });
-    logger.info('outside');
-    expect(publish.mock.calls).toStrictEqual([
-      ['LogMessage', expect.objectContaining({ level: 30, message: 'hello a' }), ['id']],
-      [
-        'LogMessage',
-        {
-          _id: expect.any(String),
-          created: expect.any(Date),
-          level: 30,
-          message: 'done',
-          process: 'id',
-          type: 'success',
-        },
-        ['id'],
-      ],
+  afterAll(async () => {
+    await database.cleanUp();
+    await testDatabase.stop();
+  });
+
+  beforeEach(async () => {
+    publish.mockReset();
+    isConnected.mockReturnValue(true);
+    const { result } = await database
+      .getRepository<JobModel>({ name: JOB_RESOURCE_NAME })
+      .create({ form: { workflowName: 'test' } });
+    id = toString(result?._id);
+  });
+
+  test('saves the logs of a task to its job', async () => {
+    const task = withJobLogs(async () => {
+      logger.info({ process: 'p', type: 't' }, 'hello');
+      logger.warn('careful');
+    });
+    await task({}, { workflowId: id });
+    expect(await getLogs()).toEqual([
+      expect.objectContaining({ message: 'hello', process: 'p', type: 't' }),
+      expect.objectContaining({ message: 'careful' }),
     ]);
   });
 
-  test('does not publish an error of publishing', async () => {
-    publish.mockImplementation(async () => logger.error('failed to publish'));
-    await task('a', { workflowId: 'id' });
-    expect(publish).toHaveBeenCalledTimes(2);
+  test('keeps the logs of all tasks that end at the same time', async () => {
+    const messages = Array.from({ length: 20 }, (_, i) => `task ${i}`);
+    await Promise.all(
+      messages.map(async (v) =>
+        withJobLogs(async () => {
+          logger.info(v);
+        })({}, { workflowId: id }),
+      ),
+    );
+    expect((await getLogs()).map((v) => v.message).sort()).toEqual([...messages].sort());
   });
 
-  test('skips publishing when there is no connection', async () => {
-    isConnected.mockReturnValueOnce(false).mockReturnValueOnce(false);
-    await task('a', { workflowId: 'id' });
-    expect(publish).not.toHaveBeenCalled();
+  test('publishes each log live, unless there is no connection', async () => {
+    const task = withJobLogs(async () => logger.info('hello'));
+    await task({}, { workflowId: id });
+    expect(publish).toHaveBeenCalledTimes(1);
+    expect(publish).toHaveBeenCalledWith(
+      'LogMessage',
+      expect.objectContaining({ message: 'hello' }),
+      [id],
+    );
+    isConnected.mockReturnValue(false);
+    await task({}, { workflowId: id });
+    expect(publish).toHaveBeenCalledTimes(1);
+    expect(await getLogs()).toHaveLength(2);
+  });
+
+  test('saves nothing when there is no workflowId or no logs', async () => {
+    await withJobLogs(async () => {})({}, { workflowId: id });
+    await withJobLogs(async () => {
+      logger.info('no job');
+    })({});
+    expect(await getLogs()).toEqual([]);
   });
 });

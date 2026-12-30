@@ -19,7 +19,7 @@ import { RESOURCE_METHOD_TYPE } from '@lib/shared/resource/resource.models';
 @withContainer()
 export class LogMessageResolver implements LogMessageResolverModel {
   @withResourceOutput<RESOURCE_METHOD_TYPE.SUBSCRIBE, LogMessageModel>({
-    access: ACCESS_LEVEL.PUBLIC,
+    access: ACCESS_LEVEL.PROTECTED,
     method: RESOURCE_METHOD_TYPE.SUBSCRIBE,
     name: LOG_MESSAGE_RESOURCE_NAME,
     Resource: () => LogMessage,

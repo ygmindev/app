@@ -26,6 +26,7 @@ export const workerBuild: BuildWorkflowParamsModel<
       name: NODE_BUILD,
       params: {
         entryFiles: { worker: 'src/worker.ts' },
+        isBundleDependencies: true,
         outDirname: fromBuild(),
       },
     },

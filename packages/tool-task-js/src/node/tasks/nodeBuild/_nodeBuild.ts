@@ -14,6 +14,7 @@ export const _nodeBuild = async ({
   configRaw,
   entryFiles,
   format,
+  isBundleDependencies,
   outDirname,
   watch,
 }: _NodeBuildParamsModel): Promise<_NodeBuildModel> => {
@@ -21,7 +22,13 @@ export const _nodeBuild = async ({
   config = merge(
     [
       bundleConfig.config(
-        { entryFiles, format, outDirname: outDirname ?? fromWorking(DIST_DIR), watch },
+        {
+          entryFiles,
+          format,
+          isBundleDependencies,
+          outDirname: outDirname ?? fromWorking(DIST_DIR),
+          watch,
+        },
         MERGE_STRATEGY.DEEP_PREPEND,
       ),
       config,

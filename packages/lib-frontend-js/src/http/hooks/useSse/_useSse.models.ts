@@ -4,6 +4,7 @@ export type _UseSseParamsModel = {
   handlers?: Record<string, (data: never, onClose: () => void) => void>;
   isActive?: boolean;
   uri: UriModel;
+  getHeaders?(): Promise<Record<string, string>>;
   onError?(error: Error): void;
 };
 
