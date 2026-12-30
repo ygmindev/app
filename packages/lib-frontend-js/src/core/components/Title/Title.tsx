@@ -67,14 +67,15 @@ export const Title: LFCModel<TitlePropsModel> = ({
           {icon && (
             <Skeleton elementState={elementState}>
               <Wrapper
-                backgroundColor={THEME_COLOR.PRIMARY}
+                backgroundColor={color ?? THEME_COLOR.PRIMARY}
                 backgroundRole={THEME_ROLE.MUTED}
                 height={theme.shape.size[isSmall ? THEME_SIZE.SMALL : THEME_SIZE.MEDIUM]}
                 isCenter
                 round={THEME_SIZE.SMALL}
                 width={theme.shape.size[isSmall ? THEME_SIZE.SMALL : THEME_SIZE.MEDIUM]}>
                 <Icon
-                  color={THEME_COLOR.PRIMARY}
+                  color={color}
+                  colorRole={colorRole}
                   fontSize={isSmall ? THEME_SIZE_MORE.XSMALL : THEME_SIZE.SMALL}
                   fontStyle={fontStyle}
                   icon={icon}
