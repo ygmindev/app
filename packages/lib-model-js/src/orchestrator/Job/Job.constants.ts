@@ -1,5 +1,11 @@
 export const JOB_RESOURCE_NAME = 'Job';
 
+export enum JOB_TYPE {
+  PIPELINE = 'pipeline',
+  TASK = 'task',
+  WORKFLOW = 'workflow',
+}
+
 export enum JOB_STATUS {
   CANCELLED = 'cancelled',
   FAIL = 'fail',

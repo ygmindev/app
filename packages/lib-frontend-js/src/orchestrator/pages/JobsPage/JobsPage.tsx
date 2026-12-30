@@ -5,11 +5,11 @@ import { Wrapper } from '@lib/frontend/core/components/Wrapper/Wrapper';
 import { type LFCModel } from '@lib/frontend/core/core.models';
 import { DataBoundary } from '@lib/frontend/data/components/DataBoundary/DataBoundary';
 import { useTranslation } from '@lib/frontend/locale/hooks/useTranslation/useTranslation';
-import { useJobDefinitionResource } from '@lib/frontend/orchestrator/hooks/useJobDefinitionResource/useJobDefinitionResource';
+import { useJobSummaryResource } from '@lib/frontend/orchestrator/hooks/useJobSummaryResource/useJobSummaryResource';
 import {
-  JOB_DEFINITION_TYPE_ICON,
   JOB_STATUS_COLOR,
   JOB_STATUS_ICON,
+  JOB_TYPE_ICON,
 } from '@lib/frontend/orchestrator/pages/JobsPage/JobsPage.constants';
 import { type JobsPagePropsModel } from '@lib/frontend/orchestrator/pages/JobsPage/JobsPage.models';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
@@ -20,7 +20,7 @@ import { LOCALE } from '@lib/shared/locale/locale.constants';
 
 export const JobsPage: LFCModel<JobsPagePropsModel> = ({ ...props }) => {
   const { wrapperProps } = useLayoutStyles({ props });
-  const { getMany } = useJobDefinitionResource();
+  const { getMany } = useJobSummaryResource();
   const { t } = useTranslation([LOCALE]);
   return (
     <DataBoundary
@@ -33,7 +33,7 @@ export const JobsPage: LFCModel<JobsPagePropsModel> = ({ ...props }) => {
         <Wrapper s>
           {data?.result?.items?.map((v) => (
             <Tile
-              icon={v.type ? JOB_DEFINITION_TYPE_ICON[v.type] : undefined}
+              icon={v.type ? JOB_TYPE_ICON[v.type] : undefined}
               key={v._id}
               title={v.name}>
               <Wrapper
@@ -43,7 +43,7 @@ export const JobsPage: LFCModel<JobsPagePropsModel> = ({ ...props }) => {
                 {v.type && (
                   <Chip
                     color={THEME_COLOR.NEUTRAL}
-                    icon={JOB_DEFINITION_TYPE_ICON[v.type]}>
+                    icon={JOB_TYPE_ICON[v.type]}>
                     {v.type}
                   </Chip>
                 )}

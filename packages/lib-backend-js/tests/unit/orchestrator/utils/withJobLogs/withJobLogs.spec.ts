@@ -4,7 +4,7 @@ import { withJobLogs } from '@lib/backend/orchestrator/utils/withJobLogs/withJob
 import { createTestDatabase } from '@lib/backend/test/utils/createTestDatabase/createTestDatabase';
 import { type CreateTestDatabaseModel } from '@lib/backend/test/utils/createTestDatabase/createTestDatabase.models';
 import { type LogMessageModel } from '@lib/model/logging/LogMessage/LogMessage.models';
-import { JOB_RESOURCE_NAME } from '@lib/model/orchestrator/Job/Job.constants';
+import { JOB_RESOURCE_NAME, JOB_TYPE } from '@lib/model/orchestrator/Job/Job.constants';
 import { Job } from '@lib/model/orchestrator/Job/Job.entity';
 import { type JobModel } from '@lib/model/orchestrator/Job/Job.models';
 import { Container } from '@lib/shared/core/utils/Container/Container';
@@ -44,7 +44,7 @@ describe(displayName, () => {
     isConnected.mockReturnValue(true);
     const { result } = await database
       .getRepository<JobModel>({ name: JOB_RESOURCE_NAME })
-      .create({ form: { workflowName: 'test' } });
+      .create({ form: { name: 'test', type: JOB_TYPE.WORKFLOW } });
     id = toString(result?._id);
   });
 

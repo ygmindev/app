@@ -14,7 +14,11 @@ import { useJobResource } from '@lib/frontend/orchestrator/hooks/useJobResource/
 import { ORCHESTRATOR } from '@lib/frontend/orchestrator/orchestrator.constants';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
 import { THEME_COLOR } from '@lib/frontend/style/style.constants';
-import { JOB_STATUS, JOB_STATUS_FINISHED } from '@lib/model/orchestrator/Job/Job.constants';
+import {
+  JOB_STATUS,
+  JOB_STATUS_FINISHED,
+  JOB_TYPE,
+} from '@lib/model/orchestrator/Job/Job.constants';
 import { NotFoundError } from '@lib/shared/core/errors/NotFoundError/NotFoundError';
 import { useImperativeHandle } from 'react';
 
@@ -46,8 +50,9 @@ export const WorkflowButtons: RLFCModel<WorkflowButtonsRefModel, WorkflowButtons
   const handleStart = async ({ params }: { params?: unknown } = {}): Promise<void> => {
     const { result } = await create({
       form: {
+        name: workflow.name,
         params: { ...(workflow.params ?? {}), ...(params ?? {}) },
-        workflowName: workflow.name,
+        type: JOB_TYPE.WORKFLOW,
       },
     });
     if (result) {

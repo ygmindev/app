@@ -7,6 +7,7 @@ import {
   JOB_RESOURCE_NAME,
   JOB_STATUS,
   JOB_STATUS_FINISHED,
+  JOB_TYPE,
 } from '@lib/model/orchestrator/Job/Job.constants';
 import { Job } from '@lib/model/orchestrator/Job/Job.entity';
 import { type JobModel } from '@lib/model/orchestrator/Job/Job.models';
@@ -22,9 +23,9 @@ const isFinished = ({ status }: Partial<JobModel>): boolean =>
 const getJob = async (id: string): Promise<Partial<JobModel> | undefined> =>
   (await Container.get(JobImplementation).get({ id })).result ?? undefined;
 
-const stopJob = async (id: string, { workflowName }: Partial<JobModel>): Promise<void> => {
+const stopJob = async (id: string, { name }: Partial<JobModel>): Promise<void> => {
   const client = await getClient();
-  workflowName && (await client.stop({ id, workflow: workflowName }));
+  name && (await client.stop({ id, workflow: name }));
 };
 
 @withContainer()
@@ -32,12 +33,12 @@ export class JobImplementation
   extends createEntityResourceImplementation<JobModel>({
     // the job is saved first, so that a running workflow always has one
     afterCreate: async ({ output }) => {
-      const { _id, params, workflowName } = output.result ?? {};
-      if (_id && workflowName) {
+      const { _id, name, params } = output.result ?? {};
+      if (_id && name) {
         const id = toString(_id);
         try {
           const client = await getClient();
-          await client.run({ id, params, workflow: workflowName });
+          await client.run({ id, params, workflow: name });
         } catch (e) {
           await statusUpdate({ error: (e as Error).message, id, status: JOB_STATUS.FAIL });
           throw e;
@@ -47,14 +48,15 @@ export class JobImplementation
     },
 
     beforeCreate: async ({ input }) => {
-      const { params, workflowName } = input?.form ?? {};
+      const { name, params, type = JOB_TYPE.WORKFLOW } = input?.form ?? {};
       if (
-        !workflowName ||
-        !orchestratorConfig.params().workflows.some(({ name }) => name === workflowName)
+        !name ||
+        type !== JOB_TYPE.WORKFLOW ||
+        !orchestratorConfig.params().workflows.some((v) => v.name === name)
       ) {
-        throw new InvalidArgumentError(`unknown workflow: ${workflowName}`);
+        throw new InvalidArgumentError(`unknown ${type}: ${name}`);
       }
-      return { form: { params, status: JOB_STATUS.STARTED, workflowName } };
+      return { form: { name, params, status: JOB_STATUS.STARTED, type } };
     },
 
     beforeCreateMany: async () => {

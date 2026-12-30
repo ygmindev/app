@@ -7,7 +7,7 @@ jest.mock('@lib/backend/orchestrator/utils/getClient/getClient', () => ({
 
 import { DATABASE_TYPE } from '@lib/backend/database/database.constants';
 import { Database } from '@lib/backend/database/utils/Database/Database';
-import { JOB_STATUS } from '@lib/model/orchestrator/Job/Job.constants';
+import { JOB_STATUS, JOB_TYPE } from '@lib/model/orchestrator/Job/Job.constants';
 import { JobImplementation } from '@lib/model/orchestrator/Job/JobImplementation/JobImplementation';
 import { Container } from '@lib/shared/core/utils/Container/Container';
 import { withTest } from '@lib/shared/test/utils/withTest/withTest';
@@ -15,7 +15,8 @@ import { withTest } from '@lib/shared/test/utils/withTest/withTest';
 const { displayName } = withTest({ JobImplementation });
 
 describe(displayName, () => {
-  const workflowName = 'pingWorkflow';
+  const name = 'pingWorkflow';
+  const type = JOB_TYPE.WORKFLOW;
   let jobs: JobImplementation;
 
   beforeAll(() => {
@@ -42,24 +43,25 @@ describe(displayName, () => {
     await jobs.create({
       form: {
         _id: '6448881dd34cb0fcb6734acf',
+        name,
         params: { a: 1 },
         status: JOB_STATUS.SUCCESS,
-        workflowName,
+        type,
       },
     });
     expect(mockRepository.create.mock.calls[0][0]).toStrictEqual({
-      form: { params: { a: 1 }, status: JOB_STATUS.STARTED, workflowName },
+      form: { name, params: { a: 1 }, status: JOB_STATUS.STARTED, type },
     });
     expect(mockClient.run).toHaveBeenCalledWith({
       id: 'id',
       params: { a: 1 },
-      workflow: workflowName,
+      workflow: name,
     });
   });
 
   test('marks a job that cannot be started as failed', async () => {
     mockClient.run.mockRejectedValue(new Error('offline'));
-    await expect(jobs.create({ form: { workflowName } })).rejects.toThrow('offline');
+    await expect(jobs.create({ form: { name, type } })).rejects.toThrow('offline');
     expect(mockRepository.update).toHaveBeenCalledWith({
       id: 'id',
       update: { error: 'offline', status: JOB_STATUS.FAIL },
@@ -67,16 +69,16 @@ describe(displayName, () => {
   });
 
   test('rejects unknown workflows and bulk changes', async () => {
-    await expect(jobs.create({ form: { workflowName: 'other' } })).rejects.toThrow('unknown');
-    await expect(jobs.createMany({ form: [{ workflowName }] })).rejects.toThrow('one by one');
+    await expect(jobs.create({ form: { name: 'other', type } })).rejects.toThrow('unknown');
+    await expect(jobs.createMany({ form: [{ name, type }] })).rejects.toThrow('one by one');
     await expect(jobs.updateMany({ update: {} })).rejects.toThrow('one by one');
     expect(mockRepository.create).not.toHaveBeenCalled();
   });
 
   test('stops a running job when it is cancelled, and keeps it', async () => {
-    mockRepository.get.mockResolvedValue({ result: { status: JOB_STATUS.RUNNING, workflowName } });
+    mockRepository.get.mockResolvedValue({ result: { name, status: JOB_STATUS.RUNNING, type } });
     await jobs.update({ id: 'id', update: { status: JOB_STATUS.CANCELLED } });
-    expect(mockClient.stop).toHaveBeenCalledWith({ id: 'id', workflow: workflowName });
+    expect(mockClient.stop).toHaveBeenCalledWith({ id: 'id', workflow: name });
     expect(mockRepository.update.mock.calls[0][0]).toStrictEqual({
       id: 'id',
       update: { status: JOB_STATUS.CANCELLED },
@@ -85,7 +87,7 @@ describe(displayName, () => {
   });
 
   test('does not let callers set another status, or cancel a finished job', async () => {
-    mockRepository.get.mockResolvedValue({ result: { status: JOB_STATUS.SUCCESS, workflowName } });
+    mockRepository.get.mockResolvedValue({ result: { name, status: JOB_STATUS.SUCCESS, type } });
     await expect(jobs.update({ id: 'id', update: { status: JOB_STATUS.SUCCESS } })).rejects.toThrow(
       'only be cancelled',
     );
