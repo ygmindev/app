@@ -7,6 +7,7 @@ import { EntityResource } from '@lib/model/resource/EntityResource/EntityResourc
 import { DATA_TYPE } from '@lib/shared/data/data.constants';
 
 @withDatabaseEntity({
+  indices: [{ keys: ['workflowName', 'created'] }],
   name: JOB_RESOURCE_NAME,
 })
 export class Job<TParams extends unknown = unknown>

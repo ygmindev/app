@@ -1,7 +1,7 @@
 import { PING_WORKFLOW } from '@lib/backend/dev/workflows/pingWorkflow/pingWorkflow.constants';
 import { orchestratorConfig } from '@lib/config/orchestrator/orchestrator';
-import { getWorkflows } from '@lib/config/orchestrator/utils/getWorkflows/getWorkflows';
 import { PipelineImplementation } from '@lib/model/orchestrator/Pipeline/PipelineImplementation/PipelineImplementation';
+import { NotFoundError } from '@lib/shared/core/errors/NotFoundError/NotFoundError';
 import { Container } from '@lib/shared/core/utils/Container/Container';
 import { PING } from '@lib/shared/http/http.constants';
 import { withTest } from '@lib/shared/test/utils/withTest/withTest';
@@ -24,12 +24,13 @@ describe(displayName, () => {
     ]);
   });
 
-  test('returns a workflow that is in several pipelines once', () => {
-    const { pipelines, tasks } = orchestratorConfig.params();
-    const [pipeline] = pipelines;
-    jest
-      .spyOn(orchestratorConfig, 'params')
-      .mockReturnValue({ pipelines: [pipeline, { ...pipeline, name: 'other' }], tasks });
-    expect(getWorkflows().map(({ name }) => name)).toStrictEqual([PING_WORKFLOW]);
+  test('throws when a pipeline refers to an unknown workflow', async () => {
+    const { workflows } = orchestratorConfig.params();
+    jest.spyOn(orchestratorConfig, 'params').mockReturnValue({
+      pipelines: [{ name: PING, workflows: ['unknownWorkflow'] }],
+      tasks: {},
+      workflows,
+    });
+    await expect(Container.get(PipelineImplementation).getMany()).rejects.toThrow(NotFoundError);
   });
 });

@@ -1,4 +1,3 @@
-import { TIMEZONE_DEFAULT } from '@lib/config/locale/internationalize/internationalize.constants';
 import { Chip } from '@lib/frontend/core/components/Chip/Chip';
 import { Text } from '@lib/frontend/core/components/Text/Text';
 import { Tile } from '@lib/frontend/core/components/Tile/Tile';
@@ -13,10 +12,12 @@ import {
   DATASET_RUN_STATUS_ICON,
 } from '@lib/frontend/quant/pages/DatasetPage/DatasetPage.constants';
 import { type DatasetPagePropsModel } from '@lib/frontend/quant/pages/DatasetPage/DatasetPage.models';
-import { DATASET } from '@lib/frontend/quant/quant.constants';
+import { DATASETS } from '@lib/frontend/quant/quant.constants';
 import { useRouter } from '@lib/frontend/route/hooks/useRouter/useRouter';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
 import { THEME_COLOR, THEME_SIZE } from '@lib/frontend/style/style.constants';
+import { DateTime } from '@lib/shared/datetime/utils/DateTime/DateTime';
+import { DATETIME_FORMAT } from '@lib/shared/datetime/utils/DateTime/DateTime.constants';
 import { LOCALE } from '@lib/shared/locale/locale.constants';
 
 export const DatasetPage: LFCModel<DatasetPagePropsModel> = ({ ...props }) => {
@@ -39,7 +40,7 @@ export const DatasetPage: LFCModel<DatasetPagePropsModel> = ({ ...props }) => {
               icon={v.data_type ? DATASET_DATA_TYPE_ICON[v.data_type] : undefined}
               key={v._id}
               onPress={() =>
-                v._id && push({ params: { id: v._id, title: v.name }, pathname: DATASET })
+                v._id && push({ params: { id: v._id, title: v.name }, pathname: `${DATASETS}/:id` })
               }
               title={v.name}>
               <Wrapper
@@ -62,14 +63,7 @@ export const DatasetPage: LFCModel<DatasetPagePropsModel> = ({ ...props }) => {
 
                 {v.last_run_at && (
                   <Text fontSize={THEME_SIZE.SMALL}>
-                    {`${t('core:lastRun')}: ${new Intl.DateTimeFormat('en-US', {
-                      day: 'numeric',
-                      hour: 'numeric',
-                      minute: '2-digit',
-                      month: 'short',
-                      timeZone: TIMEZONE_DEFAULT,
-                      year: 'numeric',
-                    }).format(new Date(v.last_run_at))}`}
+                    {`${t('core:lastRun')}: ${new DateTime(v.last_run_at).format(DATETIME_FORMAT.DATE_HOUR_MINUTE)}`}
                   </Text>
                 )}
               </Wrapper>

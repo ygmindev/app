@@ -14,7 +14,7 @@ import {
   type DatasetDetailsPageParamsModel,
   type DatasetDetailsPagePropsModel,
 } from '@lib/frontend/quant/pages/DatasetDetailsPage/DatasetDetailsPage.models';
-import { DATASET, QUANT } from '@lib/frontend/quant/quant.constants';
+import { DATASETS, QUANT } from '@lib/frontend/quant/quant.constants';
 import { MARKET_COLLECTION_RUN_RESOURCE_PARAMS } from '@lib/frontend/quant/resources/MarketCollectionRun/MarketCollectionRun.constants';
 import { ResourceTable } from '@lib/frontend/resource/components/ResourceTable/ResourceTable';
 import { useRouter } from '@lib/frontend/route/hooks/useRouter/useRouter';
@@ -34,7 +34,7 @@ export const DatasetDetailsPage: LFCModel<DatasetDetailsPagePropsModel> = ({ ...
   const [deviceWidth] = useStore('app.dimension.width');
   const [run, runSet] = useState<PartialModel<MarketCollectionRunModel>>();
   const datasetId = location.params?.id;
-  const { isLoading, mutate: runNow } = useMutation(`${DATASET}.runJob`, async () => {
+  const { isLoading, mutate: runNow } = useMutation(`${DATASETS}.runJob`, async () => {
     const isQueued = datasetId ? await runJob({ id: datasetId }) : false;
     if (isQueued) void success({ description: t('quant:runQueued') });
     return isQueued;
@@ -43,7 +43,7 @@ export const DatasetDetailsPage: LFCModel<DatasetDetailsPagePropsModel> = ({ ...
     <DataBoundary
       {...wrapperProps}
       flex
-      id={`${DATASET}.${datasetId}`}
+      id={`${DATASETS}.${datasetId}`}
       p
       query={async () => (datasetId ? (await get({ id: datasetId })).result : undefined)}>
       {({ data }) =>

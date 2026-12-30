@@ -29,6 +29,7 @@ import {
   type EntityName,
   type FilterQuery,
   type FindOptions,
+  QueryOrder,
   ReferenceKind,
   wrap,
 } from '@mikro-orm/core';
@@ -223,7 +224,9 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
         if (isCursor && isOffset) {
           throw new InvalidArgumentError('cursor and page cannot be used together');
         }
-        const sortBy = options?.sortBy ?? [{ key: '_id' }];
+        const orderBy = options?.sortBy?.map(({ key, order }) => ({
+          [key]: order === false ? QueryOrder.DESC : QueryOrder.ASC,
+        }));
         if (isCursor) {
           return {
             result: { items: [] },
@@ -242,7 +245,7 @@ export class _Database extends Bootstrappable implements _DatabaseModel {
           entityName,
           filterF,
           options &&
-            ({ limit: options.limit, populate: options.populate } as FindOptions<
+            ({ limit: options.limit, orderBy, populate: options.populate } as FindOptions<
               NonNullable<TType>,
               string,
               '*',

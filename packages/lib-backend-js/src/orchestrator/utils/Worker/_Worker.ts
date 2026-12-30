@@ -26,17 +26,14 @@ export class _Worker extends Bootstrappable implements _WorkerModel {
     const { _connection } = this;
     this._connection = undefined;
     try {
-      // lets the invocations in progress finish
       await _connection?.shutdown();
     } finally {
       this._onClosed();
     }
   }
 
-  // dials out to Restate Cloud, with `RESTATE_CONNECT_KEY` and `RESTATE_CONNECT_NAME`
   async run(): Promise<void> {
     this._connection = connect({
-      // signals are handled by `Bootstrappable`
       connection: { gracefulShutdown: false, workerId: this._id },
       services: this._services,
     });

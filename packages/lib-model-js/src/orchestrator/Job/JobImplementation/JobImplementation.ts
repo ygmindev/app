@@ -2,7 +2,7 @@ import { withContainer } from '@lib/backend/core/utils/withContainer/withContain
 import { statusUpdate } from '@lib/backend/orchestrator/tasks/statusUpdate/statusUpdate.task';
 import { getClient } from '@lib/backend/orchestrator/utils/getClient/getClient';
 import { createEntityResourceImplementation } from '@lib/backend/resource/utils/createEntityResourceImplementation/createEntityResourceImplementation';
-import { getWorkflows } from '@lib/config/orchestrator/utils/getWorkflows/getWorkflows';
+import { orchestratorConfig } from '@lib/config/orchestrator/orchestrator';
 import {
   JOB_RESOURCE_NAME,
   JOB_STATUS,
@@ -48,7 +48,10 @@ export class JobImplementation
 
     beforeCreate: async ({ input }) => {
       const { params, workflowName } = input?.form ?? {};
-      if (!workflowName || !getWorkflows().some(({ name }) => name === workflowName)) {
+      if (
+        !workflowName ||
+        !orchestratorConfig.params().workflows.some(({ name }) => name === workflowName)
+      ) {
         throw new InvalidArgumentError(`unknown workflow: ${workflowName}`);
       }
       return { form: { params, status: JOB_STATUS.STARTED, workflowName } };

@@ -4,8 +4,10 @@ import { type BuildWorkflowParamsModel } from '@lib/backend/orchestrator/utils/b
 export type OrchestratorConfigModel = {
   pipelines: Array<{
     name: string;
-    workflows: Array<BuildWorkflowParamsModel<unknown, unknown>>;
+    workflows: Array<string>;
   }>;
 
   tasks: Record<string, TaskModel>;
+
+  workflows: Array<BuildWorkflowParamsModel<unknown, unknown>>;
 };

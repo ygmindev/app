@@ -15,12 +15,13 @@ const setHash = (hash?: string): void => {
 
 export const useRouter = <TType extends unknown>(): UseRouterModel<TType> => {
   const router = useRouterBase<TType>();
-  const { push, replace } = useUrl();
+  const { replace } = useUrl();
   return {
     ...router,
 
     push: <TTypeNext = undefined,>({ params, pathname }: LocationModel<TTypeNext>) => {
-      pathname.startsWith('#') ? setHash(pathname) : push(pathname);
+      // the navigator adds the history entry of a path: another one here would break going back
+      pathname.startsWith('#') && setHash(pathname);
       router.push({ params, pathname });
     },
 

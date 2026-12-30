@@ -181,6 +181,10 @@ export const themeConfig = new Config<ThemeConfigModel>({
       },
 
       spacing: {
+        [THEME_SIZE_MORE.XLARGE]: 60,
+
+        [THEME_SIZE_MORE.XSMALL]: 4,
+
         [THEME_SIZE.LARGE]: 40,
 
         [THEME_SIZE.MEDIUM]: 12,

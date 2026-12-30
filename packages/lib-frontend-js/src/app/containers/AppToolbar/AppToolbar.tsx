@@ -14,14 +14,14 @@ import { type RouteModel } from '@lib/frontend/route/route.models';
 import { useStore } from '@lib/frontend/state/hooks/useStore/useStore';
 import { useLayoutStyles } from '@lib/frontend/style/hooks/useLayoutStyles/useLayoutStyles';
 import { useTheme } from '@lib/frontend/style/hooks/useTheme/useTheme';
-import { THEME_COLOR_MORE, THEME_SIZE } from '@lib/frontend/style/style.constants';
+import { THEME_COLOR_MORE, THEME_SIZE, THEME_SIZE_MORE } from '@lib/frontend/style/style.constants';
 import { FONT_ALIGN } from '@lib/frontend/style/utils/styler/fontStyler/fontStyler.constants';
 import { SHAPE_POSITION } from '@lib/frontend/style/utils/styler/shapeStyler/shapeStyler.constants';
 
 export const AppToolbar: LFCModel<AppToolbarPropsModel> = ({ routes, ...props }) => {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { push } = useRouter();
+  const { isActive: isRouteActive, push } = useRouter();
   const { wrapperProps } = useLayoutStyles({ props });
   const [isMinimized, isMinimizedSet] = useStore('app.layout.isMinimized');
 
@@ -93,13 +93,22 @@ export const AppToolbar: LFCModel<AppToolbarPropsModel> = ({ routes, ...props })
 
             <Wrapper
               flex
-              isVerticalScrollable>
+              isVerticalScrollable
+              s={THEME_SIZE_MORE.XSMALL}>
               {getRoutes(routes).map((v) => (
                 <Button
+                  elementState={
+                    isRouteActive({ pathname: v.fullpath ?? v.pathname })
+                      ? ELEMENT_STATE.ACTIVE
+                      : undefined
+                  }
                   fontAlign={FONT_ALIGN.LEFT}
                   icon={v.icon}
                   key={v.fullpath}
-                  onPress={() => push({ pathname: v.fullpath ?? v.pathname })}
+                  onPress={() => {
+                    const pathname = v.fullpath ?? v.pathname;
+                    !isRouteActive({ isExact: true, pathname }) && push({ pathname });
+                  }}
                   tooltip={isMinimized ? v.title : undefined}
                   type={BUTTON_TYPE.INVISIBLE}>
                   {isMinimized ? undefined : v.title}

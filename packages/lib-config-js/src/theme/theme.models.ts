@@ -78,7 +78,7 @@ export type ThemeConfigModel = {
 
     size: Record<THEME_SIZE | THEME_SIZE_MORE, number>;
 
-    spacing: Record<THEME_SIZE, number>;
+    spacing: Record<THEME_SIZE | THEME_SIZE_MORE, number>;
 
     width: Record<THEME_SIZE | THEME_SIZE_MORE, number>;
   };
