@@ -8,6 +8,11 @@ export type _UseSseParamsModel = {
   onError?(error: Error): void;
 };
 
+export type SseEventModel = {
+  data: string;
+  event: string;
+};
+
 export type _UseSseModel = {
   isOpen?: boolean;
   subscribe(): void;

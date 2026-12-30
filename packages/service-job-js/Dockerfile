@@ -10,12 +10,10 @@ RUN corepack enable
 
 WORKDIR /app
 
-# dependencies first: this layer only changes with the lockfile, not with source edits
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY patches ./patches
 COPY --parents packages/*/package.json ./
 
-# the libraries are not linked in the lockfile: they are installed through their own packages
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
   pnpm install --frozen-lockfile --ignore-scripts --store-dir /pnpm/store \
   --filter . \

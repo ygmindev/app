@@ -25,10 +25,11 @@ describe(displayName, () => {
   });
 
   test('returns a workflow that is in several pipelines once', () => {
-    const [pipeline] = orchestratorConfig.params().pipelines;
+    const { pipelines, tasks } = orchestratorConfig.params();
+    const [pipeline] = pipelines;
     jest
       .spyOn(orchestratorConfig, 'params')
-      .mockReturnValue({ pipelines: [pipeline, { ...pipeline, name: 'other' }] });
+      .mockReturnValue({ pipelines: [pipeline, { ...pipeline, name: 'other' }], tasks });
     expect(getWorkflows().map(({ name }) => name)).toStrictEqual([PING_WORKFLOW]);
   });
 });
