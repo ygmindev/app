@@ -1,3 +1,4 @@
+import { type EnvironmentConfigModel } from '@lib/config/environment/environment.models';
 import { type PLATFORM } from '@lib/shared/platform/platform.constants';
 
 export type WorkerDeployModel = {
@@ -17,6 +18,12 @@ export type WorkerDeployModel = {
 };
 
 export type WorkerConfigModel = {
+  /**
+   * variables that every worker reads from the environment of the deploy job,
+   * each one is a GitHub secret with the same name (see deploy-workers.yaml)
+   */
+  environment: Array<keyof EnvironmentConfigModel>;
+
   /** retries until a new worker has connected to the orchestrator, delay in milliseconds */
   registration: { delay: number; retries: number };
 

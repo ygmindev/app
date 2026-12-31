@@ -103,7 +103,6 @@ export type EnvironmentConfigModel = {
   SERVER_TWILIO_FROM: string;
   SERVER_TWILIO_SID: string;
   SERVER_TWILIO_TOKEN: string;
-  SERVER_WORKER_ENV?: string;
   TEST_IS_ETE?: `${BOOLEAN_STRING}`;
   TEST_MATCH?: string;
   TOOL_TASK_NO_INTERACTIVE?: string;

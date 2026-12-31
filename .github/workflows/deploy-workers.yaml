@@ -86,7 +86,12 @@ jobs:
           SERVER_RESTATE_ADMIN_URL: ${{ secrets.SERVER_RESTATE_ADMIN_URL }}
           SERVER_RESTATE_AUTH_TOKEN: ${{ secrets.SERVER_RESTATE_AUTH_TOKEN }}
           RESTATE_INGRESS_KEY: ${{ secrets.RESTATE_INGRESS_KEY }}
-          SERVER_WORKER_ENV: ${{ secrets.SERVER_WORKER_ENV }}
+          RESTATE_CONNECT_KEY: ${{ secrets.RESTATE_CONNECT_KEY }}
+          SERVER_DB_MONGO_NAME: ${{ secrets.SERVER_DB_MONGO_NAME }}
+          SERVER_DB_MONGO_PASSWORD: ${{ secrets.SERVER_DB_MONGO_PASSWORD }}
+          SERVER_DB_MONGO_URL: ${{ secrets.SERVER_DB_MONGO_URL }}
+          SERVER_DB_MONGO_USERNAME: ${{ secrets.SERVER_DB_MONGO_USERNAME }}
+          SERVER_FRED_API_KEY: ${{ secrets.SERVER_FRED_API_KEY }}
         run: |
           pnpm run run workersDeploy \
             --imagePrefix="$IMAGE_PREFIX" \

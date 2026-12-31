@@ -10,12 +10,11 @@ import { buildTask } from '@tool/task/core/utils/buildTask/buildTask';
 import { WORKERS_DEPLOY } from '@tool/task/worker/tasks/workersDeploy/workersDeploy.constants';
 import { type WorkersDeployParamsModel } from '@tool/task/worker/tasks/workersDeploy/workersDeploy.models';
 import { WORKER_VERSION } from '@tool/task/worker/utils/staleWorkers/staleWorkers';
-import { parse } from 'dotenv';
 
 export const workersDeploy = buildTask<WorkersDeployParamsModel, object>({
   description:
     'Start a new version of each worker, register it with the orchestrator, then sync the schedules. ' +
-    'Uses SERVER_WORKER_ENV (the variables of the workers, in .env format).',
+    'Passes the variables listed in workerConfig.environment to the workers.',
 
   name: WORKERS_DEPLOY,
 
@@ -26,11 +25,15 @@ export const workersDeploy = buildTask<WorkersDeployParamsModel, object>({
       throw new InvalidArgumentError('imagePrefix and imageTag are required');
     }
     if (!WORKER_VERSION.test(version)) throw new InvalidArgumentError(`version ${version}`);
-    if (!process.env.SERVER_WORKER_ENV) {
-      throw new EnvironmentVariableError('SERVER_WORKER_ENV');
-    }
-    const environment = parse(process.env.SERVER_WORKER_ENV);
-    const { workers } = workerConfig.params();
+
+    const { environment: variables, workers } = workerConfig.params();
+    const environment = Object.fromEntries(
+      variables.map((variable) => {
+        const value = process.env[variable];
+        if (!value) throw new EnvironmentVariableError(variable);
+        return [variable, value];
+      }),
+    );
 
     const host = new ContainerHost();
     const registry = new WorkerRegistry();
@@ -45,6 +48,7 @@ export const workersDeploy = buildTask<WorkersDeployParamsModel, object>({
           environment: {
             ...environment,
             ENV_PLATFORM: platform,
+            NODE_ENV: 'production',
             RESTATE_CONNECT_NAME: `${name}-${version}`,
           },
           image: `${imagePrefix}/${image}:${imageTag}`,
