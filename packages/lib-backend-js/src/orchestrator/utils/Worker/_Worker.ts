@@ -35,16 +35,12 @@ export class _Worker extends Bootstrappable implements _WorkerModel {
     }
   }
 
-  /** called once the engine can reach this worker */
-  protected async onReady(): Promise<void> {}
-
   async run(): Promise<void> {
     this._connection = connect({
       connection: { gracefulShutdown: false, workerId: this._id },
       services: this._services,
     });
     await this._connection.ready;
-    await this.onReady();
     await this._closed;
   }
 }

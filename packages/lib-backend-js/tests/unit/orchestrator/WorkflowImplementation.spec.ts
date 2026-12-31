@@ -48,7 +48,7 @@ describe(displayName, () => {
       lastRunStatus: JOB_STATUS.SUCCESS,
       schedule: { cron: '10 12 * * 1-5', timezone: 'America/New_York' },
     });
-    expect(sofrWorkflow.lastRunAt).toBeUndefined();
+    expect(sofrWorkflow?.lastRunAt).toBeUndefined();
   });
 
   test('only looks up the runs of the workflow it gets', async () => {

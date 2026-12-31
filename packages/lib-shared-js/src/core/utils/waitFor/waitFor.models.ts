@@ -1,5 +1,5 @@
 export type WaitForParamsModel = {
   interval?: number;
   timeout?: number;
-  condition(): boolean;
+  condition(): boolean | Promise<boolean>;
 };
