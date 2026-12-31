@@ -1,5 +1,6 @@
 export type ContainerHostParamsModel = {
-  apiKey?: string;
+  /** `<user>@<address>` of the machine */
+  host?: string;
 };
 
 export type ContainerHostDeployParamsModel = {

@@ -27,9 +27,6 @@ export type WorkerConfigModel = {
   /** retries until a new worker has connected to the orchestrator, delay in milliseconds */
   registration: { delay: number; retries: number };
 
-  /** how often and how long to check whether a container has started, in milliseconds */
-  startup: { interval: number; timeout: number };
-
   /** in the order in which they are registered: Python first, as Node workflows call it */
   workers: Array<WorkerDeployModel>;
 };

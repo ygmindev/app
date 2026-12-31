@@ -1,83 +1,39 @@
 import {
-  _RENDER_FAILED,
-  _RENDER_LIVE,
-  _RENDER_PAGE_SIZE,
-  _RENDER_SHUTDOWN_SECONDS,
-  _RENDER_URL,
+  _DOCKER_RUN_OPTIONS,
+  _SSH_OPTIONS,
 } from '@lib/backend/container/utils/ContainerHost/_ContainerHost.constants';
 import {
   type _ContainerHostModel,
   type _ContainerHostParamsModel,
-  type _DeployModel,
-  type _ServiceModel,
 } from '@lib/backend/container/utils/ContainerHost/_ContainerHost.models';
 import { type ContainerHostDeployParamsModel } from '@lib/backend/container/utils/ContainerHost/ContainerHost.models';
-import { workerConfig } from '@lib/config/worker/worker';
-import { runWithRetry } from '@lib/shared/core/utils/runWithRetry/runWithRetry';
-import { waitFor } from '@lib/shared/core/utils/waitFor/waitFor';
+import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentError/InvalidArgumentError';
 import { EnvironmentVariableError } from '@lib/shared/environment/errors/EnvironmentVariableError/EnvironmentVariableError';
-import { HTTP_METHOD } from '@lib/shared/http/http.constants';
-import { HttpImplementation } from '@lib/shared/http/utils/HttpImplementation/HttpImplementation';
+import { execFile } from 'child_process';
 
 export class _ContainerHost implements _ContainerHostModel {
-  protected _http: HttpImplementation;
-  protected _ownerId: string;
+  protected _host: string;
 
   constructor(params: _ContainerHostParamsModel = {}) {
-    const apiKey = params.apiKey ?? process.env.SERVER_RENDER_API_KEY;
-    if (!apiKey) {
-      throw new EnvironmentVariableError('SERVER_RENDER_API_KEY');
-    }
-    if (!process.env.SERVER_RENDER_OWNER_ID) {
-      throw new EnvironmentVariableError('SERVER_RENDER_OWNER_ID');
-    }
-    this._http = new HttpImplementation({
-      request: {
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        timeout: 60_000,
-      },
-    });
-    this._ownerId = process.env.SERVER_RENDER_OWNER_ID;
+    const host = params.host ?? process.env.SERVER_OCI_HOST;
+    if (!host) throw new EnvironmentVariableError('SERVER_OCI_HOST');
+    this._host = host;
   }
 
-  protected static _getPlan(cpu: number, memory: number): string {
-    return `${cpu}c-${memory < 1024 ? `${memory}mb` : `${memory / 1024}g`}`;
+  protected static _quote(value: string): string {
+    return `'${value.replaceAll("'", `'\\''`)}'`;
   }
 
-  protected async _request<TResult = void>(
-    method: HTTP_METHOD,
-    path: string,
-    body?: unknown,
-  ): Promise<TResult> {
-    return (await this._http.request<unknown, TResult>(method, {
-      params: body,
-      url: `${_RENDER_URL}${path}`,
-    })) as TResult;
-  }
-
-  protected async _services(name?: string): Promise<Array<_ServiceModel>> {
-    const services: Array<_ServiceModel> = [];
-    let cursor: string | undefined;
-    do {
-      const query = new URLSearchParams({
-        limit: `${_RENDER_PAGE_SIZE}`,
-        ownerId: this._ownerId,
-        type: 'background_worker',
-        ...(cursor ? { cursor } : {}),
-        ...(name ? { name } : {}),
+  protected async _run(command: string, input = ''): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const child = execFile('ssh', [..._SSH_OPTIONS, this._host, command], (error, stdout) => {
+        if (error) reject(error);
+        else resolve(stdout);
       });
-      const page = await this._request<Array<{ cursor: string; service: _ServiceModel }>>(
-        HTTP_METHOD.GET,
-        `/services?${query.toString()}`,
-      );
-      services.push(...page.map(({ service }) => service));
-      cursor = page.length === _RENDER_PAGE_SIZE ? page.at(-1)?.cursor : undefined;
-    } while (cursor);
-    return services;
+      // when ssh exits early, the callback above reports the reason
+      child.stdin?.on('error', () => undefined);
+      child.stdin?.end(input);
+    });
   }
 
   async deploy({
@@ -87,54 +43,32 @@ export class _ContainerHost implements _ContainerHostModel {
     memory,
     name,
   }: ContainerHostDeployParamsModel): Promise<void> {
-    const { deployId, service } = await this._request<{ deployId: string; service: _ServiceModel }>(
-      HTTP_METHOD.POST,
-      '/services',
-      {
-        autoDeploy: 'no',
-        envVars: Object.entries(environment).map(([key, value]) => ({ key, value })),
-        image: {
-          imagePath: image,
-          ownerId: this._ownerId,
-          registryCredentialId: process.env.SERVER_RENDER_REGISTRY_CREDENTIAL_ID || undefined,
-        },
-        name,
-        ownerId: this._ownerId,
-        serviceDetails: {
-          maxShutdownDelaySeconds: _RENDER_SHUTDOWN_SECONDS,
-          numInstances: 1,
-          plan: _ContainerHost._getPlan(cpu, memory),
-          runtime: 'image',
-        },
-        type: 'background_worker',
-      },
-    );
-
-    const { startup } = workerConfig.params();
-    const isLive = await waitFor({
-      ...startup,
-      condition: async () => {
-        const { status } = await runWithRetry(
-          async () =>
-            this._request<_DeployModel>(
-              HTTP_METHOD.GET,
-              `/services/${service.id}/deploys/${deployId}`,
-            ),
-          { delay: startup.interval },
-        );
-        if (_RENDER_FAILED.includes(status)) throw new Error(`${name} is ${status}`);
-        return status === _RENDER_LIVE;
-      },
+    const variables = Object.entries(environment).map(([key, value]) => {
+      // a Docker env file has one variable per line, without escaping
+      if (/[\r\n]/.test(value)) throw new InvalidArgumentError(`${key} has multiple lines`);
+      return `${key}=${value}\n`;
     });
-    if (!isLive) throw new Error(`${name} did not start in time`);
+    const args = [
+      ..._DOCKER_RUN_OPTIONS,
+      `--cpus=${cpu}`,
+      `--memory=${memory}m`,
+      `--name=${name}`,
+      image,
+    ].map((v) => _ContainerHost._quote(v));
+    // variables are sent as input, so that they are not in the command or in its errors
+    await this._run(`cat | docker run --env-file=/dev/stdin ${args.join(' ')}`, variables.join(''));
   }
 
   async list(): Promise<Array<string>> {
-    return (await this._services()).map(({ name }) => name);
+    const names = await this._run("docker ps --all --format '{{.Names}}'");
+    return names.split('\n').filter(Boolean);
   }
 
   async remove(name: string): Promise<void> {
-    const service = (await this._services(name)).find((v) => v.name === name);
-    service && (await this._request(HTTP_METHOD.DELETE, `/services/${service.id}`));
+    if (!(await this.list()).includes(name)) return;
+    const quoted = _ContainerHost._quote(name);
+    await this._run(
+      `docker stop ${quoted} && docker rm ${quoted} && docker image prune --all --force`,
+    );
   }
 }
