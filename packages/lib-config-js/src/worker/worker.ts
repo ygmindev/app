@@ -15,8 +15,6 @@ export const workerConfig = new Config<WorkerConfigModel>({
 
     registration: { delay: 10_000, retries: 11 },
 
-    startup: { interval: 5_000, timeout: 15 * 60_000 },
-
     workers: [
       {
         cpu: 0.5,
@@ -26,9 +24,9 @@ export const workerConfig = new Config<WorkerConfigModel>({
         platform: PLATFORM.PYTHON,
       },
       {
-        cpu: 0.5,
+        cpu: 0.25,
         image: 'service-job-js',
-        memory: 512,
+        memory: 256,
         name: 'jobs',
         platform: PLATFORM.NODE,
       },

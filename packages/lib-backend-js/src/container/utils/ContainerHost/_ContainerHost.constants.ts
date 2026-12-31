@@ -1,15 +1,20 @@
-export const _RENDER_URL = 'https://api.render.com/v1';
-
-export const _RENDER_PAGE_SIZE = 100;
-
-export const _RENDER_LIVE = 'live';
-
-export const _RENDER_FAILED = [
-  'build_failed',
-  'canceled',
-  'deactivated',
-  'pre_deploy_failed',
-  'update_failed',
+export const _SSH_OPTIONS = [
+  '-o',
+  'BatchMode=yes',
+  '-o',
+  'ConnectTimeout=30',
+  '-o',
+  'ServerAliveInterval=30',
+  '-o',
+  'StrictHostKeyChecking=yes',
 ];
 
-export const _RENDER_SHUTDOWN_SECONDS = 300;
+export const _DOCKER_RUN_OPTIONS = [
+  '--detach',
+  '--init',
+  '--log-driver=json-file',
+  '--log-opt=max-file=3',
+  '--log-opt=max-size=10m',
+  '--restart=unless-stopped',
+  '--stop-timeout=300',
+];

@@ -28,7 +28,8 @@ jobs:
       (github.event_name == 'workflow_run' &&
         github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.event == 'push')
-    runs-on: ubuntu-latest
+    # same architecture as the machine that runs the workers
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     permissions:
       contents: read
@@ -56,7 +57,7 @@ jobs:
             --cache-from "type=registry,ref=$IMAGE:cache" \
             --cache-to "type=registry,ref=$IMAGE:cache,mode=max" \
             --file "packages/$PACKAGE/Dockerfile" \
-            --platform linux/amd64 \
+            --platform linux/arm64 \
             --provenance=false \
             --push \
             --tag "$IMAGE:$COMMIT"
@@ -67,6 +68,7 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+      packages: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -77,12 +79,23 @@ jobs:
         with:
           python: 'false'
 
+      - name: Connect to the machine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SERVER_OCI_HOST: ${{ secrets.SERVER_OCI_HOST }}
+          SERVER_OCI_KNOWN_HOSTS: ${{ secrets.SERVER_OCI_KNOWN_HOSTS }}
+          SERVER_OCI_SSH_KEY: ${{ secrets.SERVER_OCI_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077 && echo "$SERVER_OCI_SSH_KEY" > ~/.ssh/id_ed25519)
+          echo "$SERVER_OCI_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          echo "$GH_TOKEN" | ssh -o BatchMode=yes "$SERVER_OCI_HOST" \
+            docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
       - name: Deploy, register and schedule
         env:
           IMAGE_PREFIX: ghcr.io/${{ github.repository }}
-          SERVER_RENDER_API_KEY: ${{ secrets.SERVER_RENDER_API_KEY }}
-          SERVER_RENDER_OWNER_ID: ${{ secrets.SERVER_RENDER_OWNER_ID }}
-          SERVER_RENDER_REGISTRY_CREDENTIAL_ID: ${{ secrets.SERVER_RENDER_REGISTRY_CREDENTIAL_ID }}
+          SERVER_OCI_HOST: ${{ secrets.SERVER_OCI_HOST }}
           SERVER_RESTATE_ADMIN_URL: ${{ secrets.SERVER_RESTATE_ADMIN_URL }}
           SERVER_RESTATE_AUTH_TOKEN: ${{ secrets.SERVER_RESTATE_AUTH_TOKEN }}
           RESTATE_INGRESS_KEY: ${{ secrets.RESTATE_INGRESS_KEY }}
@@ -98,6 +111,12 @@ jobs:
             --imageTag="$COMMIT" \
             --version="$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT-${COMMIT:0:7}" \
             --no-interactive
+
+      - name: Log out of the registry
+        if: always()
+        env:
+          SERVER_OCI_HOST: ${{ secrets.SERVER_OCI_HOST }}
+        run: ssh -o BatchMode=yes "$SERVER_OCI_HOST" docker logout ghcr.io
 
   clean-up:
     needs: deploy
@@ -120,8 +139,13 @@ jobs:
 
       - name: Remove old workers
         env:
-          SERVER_RENDER_API_KEY: ${{ secrets.SERVER_RENDER_API_KEY }}
-          SERVER_RENDER_OWNER_ID: ${{ secrets.SERVER_RENDER_OWNER_ID }}
+          SERVER_OCI_HOST: ${{ secrets.SERVER_OCI_HOST }}
+          SERVER_OCI_KNOWN_HOSTS: ${{ secrets.SERVER_OCI_KNOWN_HOSTS }}
+          SERVER_OCI_SSH_KEY: ${{ secrets.SERVER_OCI_SSH_KEY }}
           SERVER_RESTATE_ADMIN_URL: ${{ secrets.SERVER_RESTATE_ADMIN_URL }}
           SERVER_RESTATE_AUTH_TOKEN: ${{ secrets.SERVER_RESTATE_AUTH_TOKEN }}
-        run: pnpm run run workersCleanUp --no-interactive
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077 && echo "$SERVER_OCI_SSH_KEY" > ~/.ssh/id_ed25519)
+          echo "$SERVER_OCI_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          pnpm run run workersCleanUp --no-interactive
