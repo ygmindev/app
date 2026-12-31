@@ -72,6 +72,12 @@ from .models.transport import (
     OpenBBTransport,
     default_market_transport,
 )
+from .utils.collect_dataset import (
+    DATASET_SERVICES,
+    DatasetError,
+    collect_dataset,
+    failure_detail,
+)
 from .utils.data_service import (
     BaseDataService,
     TableDataService,
@@ -87,11 +93,13 @@ from .utils.market_service import (
 
 __all__ = [
     "AS_OF_DATE_FIELD",
+    "DATASET_SERVICES",
     "DEFAULT_SOFR_KEYS",
     "DEFAULT_SWAP_TENORS",
     "DEFAULT_TREASURY_TENORS",
     "BaseDataService",
     "Dataset",
+    "DatasetError",
     "BaseExtractor",
     "BaseTransport",
     "BrowserTransport",
@@ -153,6 +161,8 @@ __all__ = [
     "TreasurySecurityType",
     "ValidationIssue",
     "ValidationSeverity",
+    "collect_dataset",
     "default_market_transport",
+    "failure_detail",
     "mixed_as_of_dates_issue",
 ]

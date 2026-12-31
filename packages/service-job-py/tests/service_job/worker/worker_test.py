@@ -18,33 +18,54 @@ class _Context:
         return await action()
 
 
-def _run() -> None:
-    asyncio.run(module.run(cast(restate.WorkflowContext, _Context()), {}))
+def _run(name: str) -> None:
+    request = {"params": {"name": name}}
+    asyncio.run(module.run(cast(restate.WorkflowContext, _Context()), request))
 
 
-def test_succeeds_when_every_dataset_does(monkeypatch: pytest.MonkeyPatch) -> None:
-    async def _collect_all() -> list[str]:
-        return []
+def test_collects_the_dataset_it_is_sent(monkeypatch: pytest.MonkeyPatch) -> None:
+    collected: list[str] = []
 
-    monkeypatch.setattr(module, "collect_all", _collect_all)
-    _run()
+    async def _collect(name: str) -> None:
+        collected.append(name)
+
+    monkeypatch.setattr(module, "collect_dataset", _collect)
+    _run("sofr")
+    assert collected == ["sofr"]
 
 
-def test_fails_without_a_retry_and_names_the_datasets(monkeypatch: pytest.MonkeyPatch) -> None:
-    async def _collect_all() -> list[str]:
-        return ["sofr", "swap"]
+def test_fails_without_a_retry_and_names_the_dataset(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def _collect(_name: str) -> None:
+        raise RuntimeError("boom")
 
-    monkeypatch.setattr(module, "collect_all", _collect_all)
-    with pytest.raises(restate.TerminalError, match="failed datasets: sofr, swap"):
-        _run()
+    monkeypatch.setattr(module, "collect_dataset", _collect)
+    with pytest.raises(restate.TerminalError, match="sofr failed: RuntimeError"):
+        _run("sofr")
+
+
+def test_rejects_an_unknown_dataset(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def _collect(_name: str) -> None:
+        raise AssertionError("must not collect")
+
+    monkeypatch.setattr(module, "collect_dataset", _collect)
+    with pytest.raises(restate.TerminalError, match="unknown dataset: bogus"):
+        _run("bogus")
 
 
 def test_times_out_without_a_retry(monkeypatch: pytest.MonkeyPatch) -> None:
-    async def _collect_all() -> list[str]:
+    async def _collect(_name: str) -> None:
         await asyncio.sleep(10)
-        return []
 
-    monkeypatch.setattr(module, "collect_all", _collect_all)
+    monkeypatch.setattr(module, "collect_dataset", _collect)
     monkeypatch.setattr(module, "TIMEOUT", timedelta(milliseconds=5))
     with pytest.raises(restate.TerminalError, match="timed out"):
-        _run()
+        _run("sofr")
+
+
+def test_reports_a_source_timeout_as_a_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def _collect(_name: str) -> None:
+        raise TimeoutError
+
+    monkeypatch.setattr(module, "collect_dataset", _collect)
+    with pytest.raises(restate.TerminalError, match="sofr failed: TimeoutError"):
+        _run("sofr")

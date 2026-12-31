@@ -16,6 +16,8 @@ This is a polyglot monorepo of TypeScript/React/Node packages (`pnpm` workspaces
 Always use `pnpm run run <task>` (never `npm`, `yarn`, `poetry`, or raw `pip`):
 
 - **Task vs. workflow**: a task is one function (`*.task.ts`): CLI tasks live in `tool-task-js` and call each other directly. A workflow (`*.workflow.ts`) is a durable Restate job made of steps: it lives in `lib-backend-js`, is registered in `@lib/config/orchestrator/orchestrator.ts`, and never runs from the CLI.
+- **Python steps**: workflows, schedules and job status live in JS. A workflow that needs Python has a step that runs one served by `service-job-py` (e.g. `marketDataCollect`): keep its name and input compatible, as both workers are deployed separately.
+- **Worker deploys**: `.github/workflows/deploy-workers.yaml` deploys the workers in `@lib/config/worker/worker.ts` on each push to `main`. The host is behind `ContainerHost`: to change vendor, replace `_ContainerHost.ts`.
 - Discover all tasks, aliases, and flags:
   - `pnpm run run --list` (or `--list --json`)
   - `pnpm run run <task> --help`
@@ -38,6 +40,7 @@ Always use `pnpm run run <task>` (never `npm`, `yarn`, `poetry`, or raw `pip`):
 - **Vendor / platform adapters**: Wrap third-party libraries or platform-specific code in internal `_<Name>.ts(x)` + `_<Name>.models.ts`, exposing a clean `<Name>.ts(x)` facade.
 - **Types & imports**: Use `type` (never `interface`), inline type imports (`import { type Foo } from '...'`), and non-relative workspace aliases (`@lib/shared/...`, `@lib/frontend/...`, `@tool/task/...`).
 - **Sorting & formatting**: ESLint + Prettier (`.prettierrc.json` & `@lib/config/node/lint/_lint.ts`) enforce `perfectionist` alphabetical sorting for imports, enums, object keys, JSX props, and class members, plus single quotes, trailing commas, and `100`-char print width.
+- **Environment variables**: declare them in `@lib/config/environment/environment.models.ts`, prefixed with `SERVER_` on the server (never `SERVER_APP_` for secrets: that prefix is inlined into frontend bundles). Exception: names that a vendor SDK reads itself (e.g. `RESTATE_CONNECT_KEY`). Read them via literal `process.env.NAME` so bundled code can inline them.
 - **Safety**: Handle promises explicitly (`@typescript-eslint/no-floating-promises`) and never mutate function parameters (`no-param-reassign`).
 
 ### Python (`packages/*-py`)

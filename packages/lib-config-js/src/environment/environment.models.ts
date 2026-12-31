@@ -81,6 +81,11 @@ export type EnvironmentConfigModel = {
   SERVER_PUBSUB_HOST?: string;
   SERVER_PUBSUB_PORT?: string;
   SERVER_PUBSUB_PRIVATE_KEY?: string;
+  SERVER_RENDER_API_KEY?: string;
+  SERVER_RENDER_OWNER_ID?: string;
+  SERVER_RENDER_REGISTRY_CREDENTIAL_ID?: string;
+  SERVER_RESTATE_ADMIN_URL?: string;
+  SERVER_RESTATE_AUTH_TOKEN?: string;
   SERVER_SALT_LENGTH: string;
   SERVER_SECRET: string;
   SERVER_SERVERLESS_REGION: string;
