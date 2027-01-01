@@ -19,15 +19,37 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 libgomp1 \
   && rm -rf /var/lib/apt/lists/*
 
+# cpu or gpu: gpu adds about 2 GB of libraries, and still runs on a machine without a GPU
+ARG ACCELERATOR=cpu
+
+# leaves out the model libraries of lib-ai that the worker does not import, and what only they need
+ENV SYNC_OPTIONS="--frozen --no-dev --package service-job --group ${ACCELERATOR} \
+  --no-install-package catboost \
+  --no-install-package chronos-forecasting \
+  --no-install-package hyperopt \
+  --no-install-package lightgbm \
+  --no-install-package nvidia-nccl-cu12 \
+  --no-install-package prophet \
+  --no-install-package statsforecast \
+  --no-install-package torcheval \
+  --no-install-package xgboost"
+
+# dependencies are in their own layers: a change of the code does not download them again
 COPY pyproject.toml uv.lock .python-version ./
-COPY --parents packages/*-py ./
+COPY --parents packages/*-py/pyproject.toml ./
 
 RUN --mount=type=cache,id=uv,target=/root/.cache/uv \
-  uv sync --frozen --no-dev --package service-job
+  uv sync $SYNC_OPTIONS --no-install-workspace
 
 RUN playwright install --with-deps --only-shell chromium
 
 RUN useradd --create-home worker
+
+COPY --parents packages/*-py ./
+
+RUN --mount=type=cache,id=uv,target=/root/.cache/uv \
+  uv sync $SYNC_OPTIONS
+
 USER worker
 
 CMD ["python", "-m", "service_job.worker"]

@@ -21,13 +21,25 @@ dependencies = [
 ]
 
 [dependency-groups]
+# PyTorch without the GPU libraries: uv sync --group cpu (the default build supports both)
+cpu = ["torch>=2.10.0,<2.12"]
 dev = [
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
 ]
+gpu = ["torch>=2.10.0"]
+
+[tool.uv]
+conflicts = [[{ group = "cpu" }, { group = "gpu" }]]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.uv.sources]
 lib-config = { workspace = true }
 lib-model = { workspace = true }
 lib-quant = { workspace = true }
 lib-shared = { workspace = true }
+torch = { index = "pytorch-cpu", group = "cpu" }
