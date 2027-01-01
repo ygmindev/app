@@ -1,23 +1,23 @@
 import { ContainerHost } from '@lib/backend/container/utils/ContainerHost/ContainerHost';
 import { WorkerRegistry } from '@lib/backend/orchestrator/utils/WorkerRegistry/WorkerRegistry';
-import { workerConfig } from '@lib/config/worker/worker';
+import { orchestratorConfig } from '@lib/config/orchestrator/orchestrator';
 import { logger } from '@lib/shared/logging/utils/Logger/Logger';
 import { buildTask } from '@tool/task/core/utils/buildTask/buildTask';
-import { WORKERS_CLEAN_UP } from '@tool/task/worker/tasks/workersCleanUp/workersCleanUp.constants';
-import { staleWorkers } from '@tool/task/worker/utils/staleWorkers/staleWorkers';
+import { ORCHESTRATOR_CLEANUP } from '@tool/task/orchestrator/tasks/orchestratorCleanup/orchestratorCleanup.constants';
+import { staleWorkers } from '@tool/task/orchestrator/utils/staleWorkers/staleWorkers';
 
-export const workersCleanUp = buildTask<object, object>({
+export const orchestratorCleanup = buildTask<object, object>({
   description:
     'Remove worker versions that were replaced and have finished their runs. Do not run it during a deploy.',
 
-  name: WORKERS_CLEAN_UP,
+  name: ORCHESTRATOR_CLEANUP,
 
   task: async () => {
     const host = new ContainerHost();
     const registry = new WorkerRegistry();
     const { replaced, unregistered } = staleWorkers({
       hosted: await host.list(),
-      names: workerConfig.params().workers.map(({ name }) => name),
+      names: orchestratorConfig.params().workers.workers.map(({ name }) => name),
       registered: await registry.list(),
     });
     for (const { id, name } of replaced) {

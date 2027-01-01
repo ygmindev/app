@@ -2,21 +2,20 @@ import { ContainerHost } from '@lib/backend/container/utils/ContainerHost/Contai
 import { getClient } from '@lib/backend/orchestrator/utils/getClient/getClient';
 import { WorkerRegistry } from '@lib/backend/orchestrator/utils/WorkerRegistry/WorkerRegistry';
 import { orchestratorConfig } from '@lib/config/orchestrator/orchestrator';
-import { workerConfig } from '@lib/config/worker/worker';
 import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentError/InvalidArgumentError';
 import { EnvironmentVariableError } from '@lib/shared/environment/errors/EnvironmentVariableError/EnvironmentVariableError';
 import { logger } from '@lib/shared/logging/utils/Logger/Logger';
 import { buildTask } from '@tool/task/core/utils/buildTask/buildTask';
-import { WORKERS_DEPLOY } from '@tool/task/worker/tasks/workersDeploy/workersDeploy.constants';
-import { type WorkersDeployParamsModel } from '@tool/task/worker/tasks/workersDeploy/workersDeploy.models';
-import { WORKER_VERSION } from '@tool/task/worker/utils/staleWorkers/staleWorkers';
+import { ORCHESTRATOR_WORKER_DEPLOY } from '@tool/task/orchestrator/tasks/orchestratorWorkerDeploy/orchestratorWorkerDeploy.constants';
+import { type OrchestratorWorkerDeployParamsModel } from '@tool/task/orchestrator/tasks/orchestratorWorkerDeploy/orchestratorWorkerDeploy.models';
+import { WORKER_VERSION } from '@tool/task/orchestrator/utils/staleWorkers/staleWorkers';
 
-export const workersDeploy = buildTask<WorkersDeployParamsModel, object>({
+export const orchestratorWorkerDeploy = buildTask<OrchestratorWorkerDeployParamsModel, object>({
   description:
     'Start a new version of each worker, register it with the orchestrator, then sync the schedules. ' +
-    'Passes the variables listed in workerConfig.environment to the workers.',
+    'Passes the variables listed in orchestratorConfig.workers.environment to the workers.',
 
-  name: WORKERS_DEPLOY,
+  name: ORCHESTRATOR_WORKER_DEPLOY,
 
   prompts: [{ key: 'imagePrefix' }, { key: 'imageTag' }, { key: 'version' }],
 
@@ -26,7 +25,7 @@ export const workersDeploy = buildTask<WorkersDeployParamsModel, object>({
     }
     if (!WORKER_VERSION.test(version)) throw new InvalidArgumentError(`version ${version}`);
 
-    const { environment: variables, workers } = workerConfig.params();
+    const { environment: variables, workers } = orchestratorConfig.params().workers;
     const environment = Object.fromEntries(
       variables.map((variable) => {
         const value = process.env[variable];

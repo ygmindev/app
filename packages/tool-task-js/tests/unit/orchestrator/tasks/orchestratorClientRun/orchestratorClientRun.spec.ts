@@ -5,21 +5,25 @@ jest.mock('@lib/backend/orchestrator/utils/getClient/getClient', () => ({
 }));
 
 import { withTest } from '@lib/shared/test/utils/withTest/withTest';
-import { clientRun } from '@tool/task/core/tasks/clientRun/clientRun.task';
+import { orchestratorClientRun } from '@tool/task/orchestrator/tasks/orchestratorClientRun/orchestratorClientRun.task';
 
-const { displayName } = withTest({ clientRun });
+const { displayName } = withTest({ orchestratorClientRun });
 
 describe(displayName, () => {
   beforeEach(() => mockClient.run.mockReset().mockResolvedValue({ id: 'id' }));
 
   test('starts a workflow with params', async () => {
-    await expect(clientRun({ params: '{"a":1}', workflow: 'test' })).resolves.toBe('id');
+    await expect(orchestratorClientRun({ params: '{"a":1}', workflow: 'test' })).resolves.toBe(
+      'id',
+    );
     expect(mockClient.run).toHaveBeenCalledWith({ params: { a: 1 }, workflow: 'test' });
   });
 
   test('fails when the params are invalid or the workflow cannot be started', async () => {
-    await expect(clientRun({ params: '[1]', workflow: 'test' })).rejects.toThrow('JSON object');
+    await expect(orchestratorClientRun({ params: '[1]', workflow: 'test' })).rejects.toThrow(
+      'JSON object',
+    );
     mockClient.run.mockRejectedValue(new Error('offline'));
-    await expect(clientRun({ workflow: 'test' })).rejects.toThrow('offline');
+    await expect(orchestratorClientRun({ workflow: 'test' })).rejects.toThrow('offline');
   });
 });

@@ -1,6 +1,6 @@
 import { type RegisteredWorkerModel } from '@lib/backend/orchestrator/utils/WorkerRegistry/WorkerRegistry.models';
 import { withTest } from '@lib/shared/test/utils/withTest/withTest';
-import { staleWorkers } from '@tool/task/worker/utils/staleWorkers/staleWorkers';
+import { staleWorkers } from '@tool/task/orchestrator/utils/staleWorkers/staleWorkers';
 
 const { displayName } = withTest({ staleWorkers });
 
