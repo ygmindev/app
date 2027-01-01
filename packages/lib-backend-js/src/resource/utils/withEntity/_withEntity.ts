@@ -18,6 +18,7 @@ export const _withEntity = <TType extends unknown>({
   ((target: TType) => {
     const cls = target as ClassModel;
     const nameF = name ?? (target as ClassModel).name;
+    name && Object.defineProperty(cls, 'name', { configurable: true, value: name });
 
     if (schemaType) {
       switch (schemaType) {
@@ -33,11 +34,13 @@ export const _withEntity = <TType extends unknown>({
 
     let BaseF = target;
     if (isDatabase) {
-      const Base = (isEmbeddable ? Embeddable : Entity)({
+      const options = {
         abstract: isAbstract,
+        className: nameF,
         collection: nameF,
         tableName: nameF,
-      })(cls);
+      };
+      const Base = (isEmbeddable ? Embeddable : Entity)(options)(cls);
       isEmbeddable && (BaseF = Base as TType);
       for (const { isUnique, keys, type } of indices) {
         const properties = keys as Array<never>;

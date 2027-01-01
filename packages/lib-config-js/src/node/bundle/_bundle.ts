@@ -434,7 +434,6 @@ export const _bundle = ({
                 entryFileNames: '[name].js',
                 exports: 'named',
                 format: format === BUNDLE_FORMAT.ESM ? 'esm' : 'cjs',
-                minify: process.env.NODE_ENV === 'production',
                 preserveModules: isPreserveModules,
               }
             : undefined,
