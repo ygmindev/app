@@ -1,4 +1,4 @@
-export type WorkersDeployParamsModel = {
+export type OrchestratorWorkerDeployParamsModel = {
   imagePrefix: string;
 
   imageTag: string;

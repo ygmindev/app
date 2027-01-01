@@ -1,7 +1,7 @@
 import {
   type StaleWorkersModel,
   type StaleWorkersParamsModel,
-} from '@tool/task/worker/utils/staleWorkers/staleWorkers.models';
+} from '@tool/task/orchestrator/utils/staleWorkers/staleWorkers.models';
 
 export const WORKER_VERSION = /^\d+-\d+-[0-9a-f]{7,40}$/;
 

@@ -8,7 +8,7 @@ import {
   type _WorkerRegistryParamsModel,
 } from '@lib/backend/orchestrator/utils/WorkerRegistry/_WorkerRegistry.models';
 import { type RegisteredWorkerModel } from '@lib/backend/orchestrator/utils/WorkerRegistry/WorkerRegistry.models';
-import { workerConfig } from '@lib/config/worker/worker';
+import { orchestratorConfig } from '@lib/config/orchestrator/orchestrator';
 import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentError/InvalidArgumentError';
 import { runWithRetry } from '@lib/shared/core/utils/runWithRetry/runWithRetry';
 import { EnvironmentVariableError } from '@lib/shared/environment/errors/EnvironmentVariableError/EnvironmentVariableError';
@@ -94,7 +94,7 @@ export class _WorkerRegistry implements _WorkerRegistryModel {
           force: false,
           uri: `${this._connectUrl}${name}${_CONNECT_PATH}`,
         }),
-      workerConfig.params().registration,
+      orchestratorConfig.params().workers.registration,
     );
   }
 
