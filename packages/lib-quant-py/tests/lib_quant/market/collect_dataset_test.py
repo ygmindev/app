@@ -1,3 +1,5 @@
+import asyncio
+import importlib
 from datetime import date, timedelta
 
 import pytest
@@ -71,3 +73,40 @@ def test_service_data_type_for_registered_services() -> None:
         service = factory()
         assert _service_data_type(service) == "TIME_SERIES"
         assert str(service.dataset.frequency) == "DAILY"
+
+
+def test_datasets_take_turns_on_the_database(monkeypatch: pytest.MonkeyPatch) -> None:
+    module = importlib.import_module("lib_quant.market.utils.collect_dataset.collect_dataset")
+    open_now = 0
+    most_open = 0
+
+    class _Database:
+        def __init__(self, config: object) -> None:
+            pass
+
+        async def __aenter__(self) -> "_Database":
+            nonlocal open_now, most_open
+            open_now += 1
+            most_open = max(most_open, open_now)
+            await asyncio.sleep(0)
+            return self
+
+        async def __aexit__(self, *_: object) -> None:
+            nonlocal open_now
+            open_now -= 1
+
+    async def _collect(_name: str, _database: object) -> None:
+        await asyncio.sleep(0.01)
+
+    monkeypatch.setattr(module, "Database", _Database)
+    monkeypatch.setattr(module, "_collect", _collect)
+
+    async def _run() -> None:
+        await asyncio.gather(
+            module.collect_dataset("treasury"),
+            module.collect_dataset("sofr"),
+            module.collect_dataset("swap"),
+        )
+
+    asyncio.run(_run())
+    assert most_open == 1

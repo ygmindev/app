@@ -19,6 +19,7 @@ export const orchestratorConfig = new Config<OrchestratorConfigModel>({
         'SERVER_DB_MONGO_URL',
         'SERVER_DB_MONGO_USERNAME',
         'SERVER_FRED_API_KEY',
+        'SERVER_OPENROUTER_SECRET',
         'SERVER_RESTATE_IDENTITY_KEY',
       ],
 

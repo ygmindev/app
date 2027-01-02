@@ -104,6 +104,7 @@ jobs:
           SERVER_DB_MONGO_URL: ${{ secrets.SERVER_DB_MONGO_URL }}
           SERVER_DB_MONGO_USERNAME: ${{ secrets.SERVER_DB_MONGO_USERNAME }}
           SERVER_FRED_API_KEY: ${{ secrets.SERVER_FRED_API_KEY }}
+          SERVER_OPENROUTER_SECRET: ${{ secrets.SERVER_OPENROUTER_SECRET }}
         run: |
           pnpm run run orchestratorWorkerDeploy \
             --imagePrefix="$IMAGE_PREFIX" \
