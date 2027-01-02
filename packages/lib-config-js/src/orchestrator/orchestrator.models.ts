@@ -4,6 +4,9 @@ import { type EnvironmentConfigModel } from '@lib/config/environment/environment
 import { type PLATFORM } from '@lib/shared/platform/platform.constants';
 
 export type WorkerDeployModel = {
+  /** number of requests that one container handles at a time */
+  concurrency: number;
+
   /** number of cores */
   cpu: number;
 
@@ -26,7 +29,7 @@ export type OrchestratorWorkersModel = {
    */
   environment: Array<keyof EnvironmentConfigModel>;
 
-  /** retries until a new worker has connected to the orchestrator, delay in milliseconds */
+  /** retries until the orchestrator can reach a new worker, delay in milliseconds */
   registration: { delay: number; retries: number };
 
   /** in the order in which they are registered: Python first, as Node workflows call it */

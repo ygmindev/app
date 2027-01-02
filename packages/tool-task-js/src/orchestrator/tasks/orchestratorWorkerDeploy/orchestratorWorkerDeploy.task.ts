@@ -40,16 +40,12 @@ export const orchestratorWorkerDeploy = buildTask<OrchestratorWorkerDeployParams
       throw new EnvironmentVariableError('RESTATE_INGRESS_KEY');
     }
 
-    await Promise.all(
-      workers.map(async ({ cpu, image, memory, name, platform }) =>
+    const urls = await Promise.all(
+      workers.map(async ({ concurrency, cpu, image, memory, name, platform }) =>
         host.deploy({
+          concurrency,
           cpu,
-          environment: {
-            ...environment,
-            ENV_PLATFORM: platform,
-            NODE_ENV: 'production',
-            RESTATE_CONNECT_NAME: `${name}-${version}`,
-          },
+          environment: { ...environment, ENV_PLATFORM: platform, NODE_ENV: 'production' },
           image: `${imagePrefix}/${image}:${imageTag}`,
           memory,
           name: `${name}-${version}`,
@@ -57,8 +53,8 @@ export const orchestratorWorkerDeploy = buildTask<OrchestratorWorkerDeployParams
       ),
     );
 
-    for (const { name } of workers) {
-      await registry.register(`${name}-${version}`);
+    for (const [i, { name }] of workers.entries()) {
+      await registry.register(urls[i]);
       logger.info(`registered ${name}-${version}`);
     }
 

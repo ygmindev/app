@@ -127,3 +127,6 @@ __pycache__
 .claude/settings.local.json
 CLAUDE.local.md
 **/CLAUDE.local.md
+
+# written by google-github-actions/auth
+gha-creds-*.json

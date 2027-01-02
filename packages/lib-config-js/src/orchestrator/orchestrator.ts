@@ -14,28 +14,31 @@ export const orchestratorConfig = new Config<OrchestratorConfigModel>({
 
     workers: {
       environment: [
-        'RESTATE_CONNECT_KEY',
         'SERVER_DB_MONGO_NAME',
         'SERVER_DB_MONGO_PASSWORD',
         'SERVER_DB_MONGO_URL',
         'SERVER_DB_MONGO_USERNAME',
         'SERVER_FRED_API_KEY',
+        'SERVER_RESTATE_IDENTITY_KEY',
       ],
 
       registration: { delay: 10_000, retries: 11 },
 
       workers: [
         {
-          cpu: 0.5,
+          // a collection needs about 1.2 GB, mostly for its libraries and a browser
+          concurrency: 1,
+          cpu: 1,
           image: 'service-job-py',
-          memory: 512,
+          memory: 2048,
           name: 'jobs-py',
           platform: PLATFORM.PYTHON,
         },
         {
-          cpu: 0.25,
+          concurrency: 80,
+          cpu: 1,
           image: 'service-job-js',
-          memory: 256,
+          memory: 512,
           name: 'jobs',
           platform: PLATFORM.NODE,
         },

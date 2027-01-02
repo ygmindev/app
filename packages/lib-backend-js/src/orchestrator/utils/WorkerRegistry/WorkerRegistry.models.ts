@@ -9,7 +9,7 @@ export type RegisteredWorkerModel = {
 
   id: string;
 
-  name: string;
+  url: string;
 };
 
 export type WorkerRegistryModel = {
@@ -17,7 +17,7 @@ export type WorkerRegistryModel = {
 
   list(): Promise<Array<RegisteredWorkerModel>>;
 
-  register(name: string): Promise<void>;
+  register(url: string): Promise<void>;
 
   remove(id: string): Promise<void>;
 };

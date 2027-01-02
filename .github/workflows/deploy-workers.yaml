@@ -20,6 +20,9 @@ concurrency:
 
 env:
   COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+  IMAGE_PREFIX: ${{ vars.SERVER_GCP_REGION }}-docker.pkg.dev/${{ vars.SERVER_GCP_PROJECT }}/workers
+  SERVER_GCP_PROJECT: ${{ vars.SERVER_GCP_PROJECT }}
+  SERVER_GCP_REGION: ${{ vars.SERVER_GCP_REGION }}
 
 jobs:
   build:
@@ -28,11 +31,11 @@ jobs:
       (github.event_name == 'workflow_run' &&
         github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.event == 'push')
-    # same architecture as the machine that runs the workers (VM.Standard.E2.1.Micro, x86)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       contents: read
+      id-token: write
       packages: write
     strategy:
       matrix:
@@ -45,22 +48,28 @@ jobs:
           persist-credentials: false
           ref: ${{ env.COMMIT }}
 
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          service_account: ${{ vars.GCP_DEPLOY_ACCOUNT }}
+          workload_identity_provider: ${{ vars.GCP_IDENTITY_PROVIDER }}
+
       - name: Build and push
         env:
           GH_TOKEN: ${{ github.token }}
-          IMAGE: ghcr.io/${{ github.repository }}/${{ matrix.image }}
+          CACHE: ghcr.io/${{ github.repository }}/${{ matrix.image }}:cache
           PACKAGE: ${{ matrix.image }}
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          gcloud auth configure-docker "$SERVER_GCP_REGION-docker.pkg.dev" --quiet
           docker buildx create --use
           docker buildx build . \
-            --cache-from "type=registry,ref=$IMAGE:cache" \
-            --cache-to "type=registry,ref=$IMAGE:cache,mode=max" \
+            --cache-from "type=registry,ref=$CACHE" \
+            --cache-to "type=registry,ref=$CACHE,mode=max" \
             --file "packages/$PACKAGE/Dockerfile" \
             --platform linux/amd64 \
             --provenance=false \
             --push \
-            --tag "$IMAGE:$COMMIT"
+            --tag "$IMAGE_PREFIX/$PACKAGE:$COMMIT"
 
   deploy:
     needs: build
@@ -68,7 +77,7 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
-      packages: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -79,27 +88,17 @@ jobs:
         with:
           python: 'false'
 
-      - name: Connect to the machine
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SERVER_OCI_HOST: ${{ secrets.SERVER_OCI_HOST }}
-          SERVER_OCI_KNOWN_HOSTS: ${{ secrets.SERVER_OCI_KNOWN_HOSTS }}
-          SERVER_OCI_SSH_KEY: ${{ secrets.SERVER_OCI_SSH_KEY }}
-        run: |
-          install -m 700 -d ~/.ssh
-          (umask 077 && echo "$SERVER_OCI_SSH_KEY" > ~/.ssh/id_ed25519)
-          echo "$SERVER_OCI_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          echo "$GH_TOKEN" | ssh -o BatchMode=yes "$SERVER_OCI_HOST" \
-            docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          service_account: ${{ vars.GCP_DEPLOY_ACCOUNT }}
+          workload_identity_provider: ${{ vars.GCP_IDENTITY_PROVIDER }}
 
       - name: Deploy, register and schedule
         env:
-          IMAGE_PREFIX: ghcr.io/${{ github.repository }}
-          SERVER_OCI_HOST: ${{ secrets.SERVER_OCI_HOST }}
           SERVER_RESTATE_ADMIN_URL: ${{ secrets.SERVER_RESTATE_ADMIN_URL }}
           SERVER_RESTATE_AUTH_TOKEN: ${{ secrets.SERVER_RESTATE_AUTH_TOKEN }}
           RESTATE_INGRESS_KEY: ${{ secrets.RESTATE_INGRESS_KEY }}
-          RESTATE_CONNECT_KEY: ${{ secrets.RESTATE_CONNECT_KEY }}
+          SERVER_RESTATE_IDENTITY_KEY: ${{ secrets.SERVER_RESTATE_IDENTITY_KEY }}
           SERVER_DB_MONGO_NAME: ${{ secrets.SERVER_DB_MONGO_NAME }}
           SERVER_DB_MONGO_PASSWORD: ${{ secrets.SERVER_DB_MONGO_PASSWORD }}
           SERVER_DB_MONGO_URL: ${{ secrets.SERVER_DB_MONGO_URL }}
@@ -112,12 +111,6 @@ jobs:
             --version="$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT-${COMMIT:0:7}" \
             --no-interactive
 
-      - name: Log out of the registry
-        if: always()
-        env:
-          SERVER_OCI_HOST: ${{ secrets.SERVER_OCI_HOST }}
-        run: ssh -o BatchMode=yes "$SERVER_OCI_HOST" docker logout ghcr.io
-
   clean-up:
     needs: deploy
     if: >-
@@ -127,6 +120,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -137,15 +131,13 @@ jobs:
         with:
           python: 'false'
 
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          service_account: ${{ vars.GCP_DEPLOY_ACCOUNT }}
+          workload_identity_provider: ${{ vars.GCP_IDENTITY_PROVIDER }}
+
       - name: Remove old workers
         env:
-          SERVER_OCI_HOST: ${{ secrets.SERVER_OCI_HOST }}
-          SERVER_OCI_KNOWN_HOSTS: ${{ secrets.SERVER_OCI_KNOWN_HOSTS }}
-          SERVER_OCI_SSH_KEY: ${{ secrets.SERVER_OCI_SSH_KEY }}
           SERVER_RESTATE_ADMIN_URL: ${{ secrets.SERVER_RESTATE_ADMIN_URL }}
           SERVER_RESTATE_AUTH_TOKEN: ${{ secrets.SERVER_RESTATE_AUTH_TOKEN }}
-        run: |
-          install -m 700 -d ~/.ssh
-          (umask 077 && echo "$SERVER_OCI_SSH_KEY" > ~/.ssh/id_ed25519)
-          echo "$SERVER_OCI_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          pnpm run run orchestratorCleanup --no-interactive
+        run: pnpm run run orchestratorCleanup --no-interactive
