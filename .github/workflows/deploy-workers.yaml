@@ -20,9 +20,9 @@ concurrency:
 
 env:
   COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
-  IMAGE_PREFIX: ${{ vars.SERVER_GCP_REGION }}-docker.pkg.dev/${{ vars.SERVER_GCP_PROJECT }}/workers
-  SERVER_GCP_PROJECT: ${{ vars.SERVER_GCP_PROJECT }}
-  SERVER_GCP_REGION: ${{ vars.SERVER_GCP_REGION }}
+  IMAGE_PREFIX: ${{ secrets.SERVER_GCP_REGION }}-docker.pkg.dev/${{ secrets.SERVER_GCP_PROJECT }}/workers
+  SERVER_GCP_PROJECT: ${{ secrets.SERVER_GCP_PROJECT }}
+  SERVER_GCP_REGION: ${{ secrets.SERVER_GCP_REGION }}
 
 jobs:
   build:
@@ -50,8 +50,8 @@ jobs:
 
       - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
-          service_account: ${{ vars.GCP_DEPLOY_ACCOUNT }}
-          workload_identity_provider: ${{ vars.GCP_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_ACCOUNT }}
+          workload_identity_provider: ${{ secrets.GCP_IDENTITY_PROVIDER }}
 
       - name: Build and push
         env:
@@ -90,8 +90,8 @@ jobs:
 
       - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
-          service_account: ${{ vars.GCP_DEPLOY_ACCOUNT }}
-          workload_identity_provider: ${{ vars.GCP_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_ACCOUNT }}
+          workload_identity_provider: ${{ secrets.GCP_IDENTITY_PROVIDER }}
 
       - name: Deploy, register and schedule
         env:
@@ -134,8 +134,8 @@ jobs:
 
       - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
-          service_account: ${{ vars.GCP_DEPLOY_ACCOUNT }}
-          workload_identity_provider: ${{ vars.GCP_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_ACCOUNT }}
+          workload_identity_provider: ${{ secrets.GCP_IDENTITY_PROVIDER }}
 
       - name: Remove old workers
         env:
