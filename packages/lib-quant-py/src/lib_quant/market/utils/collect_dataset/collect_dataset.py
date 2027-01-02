@@ -1,3 +1,4 @@
+import asyncio
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
@@ -116,10 +117,15 @@ def failure_detail(exc: Exception) -> str:
     return " ".join(parts)
 
 
+# beanie binds the models to one client at a time, and closing a client ends it for every
+# other dataset in the process: so the datasets in a process take turns
+_DATABASE_LOCK = asyncio.Lock()
+
+
 async def collect_dataset(name: str) -> None:
     """Collects one dataset. A failure is logged, recorded on the dataset, and raised."""
     config = database_config.clone(resources=[MarketCollectionRun, MarketDataPoint, MarketDataset])
-    async with Database(config=config) as database:
+    async with _DATABASE_LOCK, Database(config=config) as database:
         try:
             await _collect(name, database)
         except Exception as exc:
