@@ -4,7 +4,7 @@ import { type BuildWorkflowModel } from '@lib/backend/orchestrator/utils/buildWo
 import { JOB_STATUS } from '@lib/model/orchestrator/Job/Job.constants';
 import { WORKFLOW_STEP_TYPE } from '@lib/model/orchestrator/WorkflowStep/WorkflowStep.constants';
 import { withTest } from '@lib/shared/test/utils/withTest/withTest';
-import { CancelledError, TerminalError } from '@restatedev/restate-sdk';
+import { CancelledError, serde, TerminalError } from '@restatedev/restate-sdk';
 
 const { displayName } = withTest({ buildWorkflow });
 
@@ -62,8 +62,10 @@ describe(displayName, () => {
       [{ app: 'a' }, context, expect.any(AbortSignal)],
     ]);
     expect(mockCtx.genericCall).toHaveBeenCalledWith({
+      inputSerde: serde.json,
       key: 'childId',
       method: 'run',
+      outputSerde: serde.json,
       parameter: { context, params: { app: 'a' } },
       service: 'child',
     });

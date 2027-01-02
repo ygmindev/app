@@ -68,13 +68,14 @@ export type EnvironmentConfigModel = {
   SERVER_FIREBASE_ADMIN_EMAIL: string;
   SERVER_FIREBASE_ADMIN_SECRET: string;
   SERVER_FRED_API_KEY: string;
+  SERVER_GCP_PROJECT?: string;
+  SERVER_GCP_REGION?: string;
   SERVER_GITHUB_REPO: string;
   SERVER_GITHUB_TOKEN?: string;
   SERVER_GITHUB_USERNAME: string;
   SERVER_IS_DISABLE_HOT_RELOAD?: string;
   SERVER_IV_LENGTH: string;
   SERVER_KEY_LENGTH: string;
-  SERVER_OCI_HOST?: string;
   SERVER_OPENROUTER_SECRET: string;
   SERVER_OTP_STATIC?: string;
   SERVER_PLAID_CLIENT_ID: string;
@@ -84,6 +85,7 @@ export type EnvironmentConfigModel = {
   SERVER_PUBSUB_PRIVATE_KEY?: string;
   SERVER_RESTATE_ADMIN_URL?: string;
   SERVER_RESTATE_AUTH_TOKEN?: string;
+  SERVER_RESTATE_IDENTITY_KEY?: string;
   SERVER_SALT_LENGTH: string;
   SERVER_SECRET: string;
   SERVER_SERVERLESS_REGION: string;

@@ -38,11 +38,8 @@ RUN pnpm run run workerBuild --app=@service/job --environment=production --no-in
 
 FROM node:24-slim AS runner
 
-ARG WORKER_VERSION=v1
-
 ENV NODE_ENV=production
 ENV NODE_RUNTIME=CONTAINER
-ENV RESTATE_CONNECT_NAME="jobs-${WORKER_VERSION}"
 
 WORKDIR /app
 

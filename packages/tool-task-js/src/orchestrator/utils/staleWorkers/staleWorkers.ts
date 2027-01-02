@@ -13,16 +13,22 @@ export const staleWorkers = ({
   names,
   registered,
 }: StaleWorkersParamsModel): StaleWorkersModel => {
-  const registeredNames = new Set(registered.map((v) => v.name));
+  const registeredByUrl = new Map(registered.map((v) => [v.url, v]));
+  const versions = names.map((name) => hosted.filter((v) => isVersionOf(v.name, name)));
   return {
-    replaced: names.flatMap((name) =>
-      registered
-        .filter((v) => isVersionOf(v.name, name))
+    replaced: versions.flatMap((v) =>
+      v
+        .flatMap(({ name, url }) => {
+          const worker = registeredByUrl.get(url);
+          return worker ? [{ created: worker.created, id: worker.id, name }] : [];
+        })
         .sort((a, b) => b.created.getTime() - a.created.getTime())
-        .slice(1),
+        .slice(1)
+        .map(({ id, name }) => ({ id, name })),
     ),
-    unregistered: hosted.filter(
-      (v) => !registeredNames.has(v) && names.some((name) => isVersionOf(v, name)),
-    ),
+    unregistered: versions
+      .flat()
+      .filter(({ url }) => !registeredByUrl.has(url))
+      .map(({ name }) => name),
   };
 };

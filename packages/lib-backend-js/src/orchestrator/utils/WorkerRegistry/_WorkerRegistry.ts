@@ -1,8 +1,4 @@
 import {
-  _ADMIN_URL,
-  _CONNECT_PATH,
-} from '@lib/backend/orchestrator/utils/WorkerRegistry/_WorkerRegistry.constants';
-import {
   type _DeploymentModel,
   type _WorkerRegistryModel,
   type _WorkerRegistryParamsModel,
@@ -16,7 +12,6 @@ import { HTTP_METHOD } from '@lib/shared/http/http.constants';
 import { HttpImplementation } from '@lib/shared/http/utils/HttpImplementation/HttpImplementation';
 
 export class _WorkerRegistry implements _WorkerRegistryModel {
-  protected _connectUrl: string;
   protected _http: HttpImplementation;
   protected _url: string;
 
@@ -40,14 +35,6 @@ export class _WorkerRegistry implements _WorkerRegistryModel {
       },
     });
     this._url = url.replace(/\/+$/, '');
-    const [, environment, region] = _ADMIN_URL.exec(this._url) ?? [];
-    if (!environment || !region) {
-      throw new InvalidArgumentError(
-        'SERVER_RESTATE_ADMIN_URL: expected https://<environment>.env.<region>.restate.cloud:9070',
-      );
-    }
-    // the Admin API does not accept connect://<name>: only the Restate CLI and UI convert it
-    this._connectUrl = `https://tunnel.${region}.restate.cloud:9080/${environment}/`;
   }
 
   protected async _request<TResult = void>(
@@ -75,25 +62,13 @@ export class _WorkerRegistry implements _WorkerRegistryModel {
       '/deployments',
     );
     return deployments.flatMap(({ created_at, id, uri }) =>
-      uri?.startsWith(this._connectUrl) && uri.endsWith(_CONNECT_PATH)
-        ? [
-            {
-              created: new Date(created_at),
-              id,
-              name: uri.slice(this._connectUrl.length, -_CONNECT_PATH.length),
-            },
-          ]
-        : [],
+      uri ? [{ created: new Date(created_at), id, url: uri.replace(/\/+$/, '') }] : [],
     );
   }
 
-  async register(name: string): Promise<void> {
+  async register(url: string): Promise<void> {
     await runWithRetry(
-      async () =>
-        this._request(HTTP_METHOD.POST, '/deployments', {
-          force: false,
-          uri: `${this._connectUrl}${name}${_CONNECT_PATH}`,
-        }),
+      async () => this._request(HTTP_METHOD.POST, '/deployments', { force: false, uri: url }),
       orchestratorConfig.params().workers.registration,
     );
   }

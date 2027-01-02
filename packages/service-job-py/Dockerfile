@@ -3,14 +3,11 @@
 # build from the root of the repository: docker build -f packages/service-job-py/Dockerfile .
 FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim
 
-ARG WORKER_VERSION=v1
-
 ENV NODE_ENV=production
 ENV NODE_RUNTIME=CONTAINER
 ENV PATH="/app/.venv/bin:$PATH"
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 ENV PYTHONUNBUFFERED=1
-ENV RESTATE_CONNECT_NAME="jobs-py-${WORKER_VERSION}"
 ENV UV_LINK_MODE=copy
 
 WORKDIR /app
@@ -40,6 +37,9 @@ COPY --parents packages/*-py/pyproject.toml ./
 
 RUN --mount=type=cache,id=uv,target=/root/.cache/uv \
   uv sync $SYNC_OPTIONS --no-install-workspace
+
+# openbb writes its modules on the first import, which the user of the worker cannot do
+RUN python -c "import openbb"
 
 RUN playwright install --with-deps --only-shell chromium
 

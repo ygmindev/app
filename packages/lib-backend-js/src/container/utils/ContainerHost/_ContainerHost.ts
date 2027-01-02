@@ -1,74 +1,86 @@
+import { _GCLOUD_DEPLOY_OPTIONS } from '@lib/backend/container/utils/ContainerHost/_ContainerHost.constants';
 import {
-  _DOCKER_RUN_OPTIONS,
-  _SSH_OPTIONS,
-} from '@lib/backend/container/utils/ContainerHost/_ContainerHost.constants';
-import {
+  type _CloudRunServiceModel,
   type _ContainerHostModel,
   type _ContainerHostParamsModel,
 } from '@lib/backend/container/utils/ContainerHost/_ContainerHost.models';
-import { type ContainerHostDeployParamsModel } from '@lib/backend/container/utils/ContainerHost/ContainerHost.models';
-import { InvalidArgumentError } from '@lib/shared/core/errors/InvalidArgumentError/InvalidArgumentError';
+import {
+  type ContainerHostDeployParamsModel,
+  type HostedContainerModel,
+} from '@lib/backend/container/utils/ContainerHost/ContainerHost.models';
 import { EnvironmentVariableError } from '@lib/shared/environment/errors/EnvironmentVariableError/EnvironmentVariableError';
 import { execFile } from 'child_process';
+import { mkdtemp, rm, writeFile } from 'fs/promises';
+import { tmpdir } from 'os';
+import { join } from 'path';
 
 export class _ContainerHost implements _ContainerHostModel {
-  protected _host: string;
+  protected _options: Array<string>;
+  protected _serviceAccount: string;
 
   constructor(params: _ContainerHostParamsModel = {}) {
-    const host = params.host ?? process.env.SERVER_OCI_HOST;
-    if (!host) throw new EnvironmentVariableError('SERVER_OCI_HOST');
-    this._host = host;
+    const project = params.project ?? process.env.SERVER_GCP_PROJECT;
+    const region = params.region ?? process.env.SERVER_GCP_REGION;
+    if (!project) throw new EnvironmentVariableError('SERVER_GCP_PROJECT');
+    if (!region) throw new EnvironmentVariableError('SERVER_GCP_REGION');
+    this._options = [`--project=${project}`, `--region=${region}`, '--quiet'];
+    this._serviceAccount = `workers@${project}.iam.gserviceaccount.com`;
   }
 
-  protected static _quote(value: string): string {
-    return `'${value.replaceAll("'", `'\\''`)}'`;
-  }
-
-  protected async _run(command: string, input = ''): Promise<string> {
+  protected async _run(args: Array<string>): Promise<string> {
     return new Promise((resolve, reject) => {
-      const child = execFile('ssh', [..._SSH_OPTIONS, this._host, command], (error, stdout) => {
+      execFile('gcloud', ['run', ...args, ...this._options], (error, stdout) => {
         if (error) reject(error);
-        else resolve(stdout);
+        else resolve(stdout.trim());
       });
-      // when ssh exits early, the callback above reports the reason
-      child.stdin?.on('error', () => undefined);
-      child.stdin?.end(input);
     });
   }
 
   async deploy({
+    concurrency,
     cpu,
     environment,
     image,
     memory,
     name,
-  }: ContainerHostDeployParamsModel): Promise<void> {
-    const variables = Object.entries(environment).map(([key, value]) => {
-      // a Docker env file has one variable per line, without escaping
-      if (/[\r\n]/.test(value)) throw new InvalidArgumentError(`${key} has multiple lines`);
-      return `${key}=${value}\n`;
-    });
-    const args = [
-      ..._DOCKER_RUN_OPTIONS,
-      `--cpus=${cpu}`,
-      `--memory=${memory}m`,
-      `--name=${name}`,
-      image,
-    ].map((v) => _ContainerHost._quote(v));
-    // variables are sent as input, so that they are not in the command or in its errors
-    await this._run(`cat | docker run --env-file=/dev/stdin ${args.join(' ')}`, variables.join(''));
+  }: ContainerHostDeployParamsModel): Promise<string> {
+    // variables are in a file, so that they are not in the command or in its errors
+    const dir = await mkdtemp(join(tmpdir(), 'container-host-'));
+    const file = join(dir, 'environment.yaml');
+    try {
+      // JSON is valid YAML
+      await writeFile(file, JSON.stringify(environment), { mode: 0o600 });
+      const url = await this._run([
+        'deploy',
+        name,
+        `--concurrency=${concurrency}`,
+        `--cpu=${cpu}`,
+        `--env-vars-file=${file}`,
+        `--image=${image}`,
+        `--memory=${memory}Mi`,
+        // an account without permissions: the default one can edit the project
+        `--service-account=${this._serviceAccount}`,
+        ..._GCLOUD_DEPLOY_OPTIONS,
+      ]);
+      if (!url) throw new Error(`${name} has no address`);
+      return url;
+    } finally {
+      await rm(dir, { force: true, recursive: true });
+    }
   }
 
-  async list(): Promise<Array<string>> {
-    const names = await this._run("docker ps --all --format '{{.Names}}'");
-    return names.split('\n').filter(Boolean);
+  async list(): Promise<Array<HostedContainerModel>> {
+    const services = JSON.parse(
+      (await this._run(['services', 'list', '--format=json'])) || '[]',
+    ) as Array<_CloudRunServiceModel>;
+    return services.map(({ metadata, status }) => ({
+      name: metadata.name,
+      url: status?.url ?? '',
+    }));
   }
 
   async remove(name: string): Promise<void> {
-    if (!(await this.list()).includes(name)) return;
-    const quoted = _ContainerHost._quote(name);
-    await this._run(
-      `docker stop ${quoted} && docker rm ${quoted} && docker image prune --all --force`,
-    );
+    if (!(await this.list()).some((v) => v.name === name)) return;
+    await this._run(['services', 'delete', name]);
   }
 }

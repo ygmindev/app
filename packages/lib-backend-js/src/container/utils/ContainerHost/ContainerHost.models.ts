@@ -1,24 +1,36 @@
 export type ContainerHostParamsModel = {
-  /** `<user>@<address>` of the machine */
-  host?: string;
+  project?: string;
+
+  region?: string;
 };
 
 export type ContainerHostDeployParamsModel = {
+  /** number of requests that one container handles at a time */
+  concurrency: number;
+
   cpu: number;
 
   environment: Record<string, string>;
 
   image: string;
 
+  /** in MB */
   memory: number;
 
   name: string;
 };
 
-export type ContainerHostModel = {
-  deploy(params: ContainerHostDeployParamsModel): Promise<void>;
+export type HostedContainerModel = {
+  name: string;
 
-  list(): Promise<Array<string>>;
+  url: string;
+};
+
+export type ContainerHostModel = {
+  /** returns the address of the container */
+  deploy(params: ContainerHostDeployParamsModel): Promise<string>;
+
+  list(): Promise<Array<HostedContainerModel>>;
 
   remove(name: string): Promise<void>;
 };

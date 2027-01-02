@@ -16,6 +16,7 @@ import {
   internal,
   InvocationIdParser,
   RestatePromise,
+  serde,
   TerminalError,
   workflow,
   type WorkflowContext,
@@ -107,8 +108,11 @@ export const _buildWorkflow =
               ),
             runWorkflow: (childName, childParams, childContext) =>
               ctx.genericCall<_WorkflowInputModel, unknown>({
+                // the default is binary, which loses the parameter
+                inputSerde: serde.json as never,
                 key: ctx.rand.uuidv4(),
                 method: _WORKFLOW_RUN,
+                outputSerde: serde.json,
                 parameter: { context: childContext, params: childParams },
                 service: childName,
               }),

@@ -17,7 +17,7 @@ Always use `pnpm run run <task>` (never `npm`, `yarn`, `poetry`, or raw `pip`):
 
 - **Task vs. workflow**: a task is one function (`*.task.ts`): CLI tasks live in `tool-task-js` and call each other directly. A workflow (`*.workflow.ts`) is a durable Restate job made of steps: it lives in `lib-backend-js`, is registered in `@lib/config/orchestrator/orchestrator.ts`, and never runs from the CLI.
 - **Python steps**: workflows, schedules and job status live in JS. A workflow that needs Python has a step that runs one served by `service-job-py` (e.g. `marketDataCollect`): keep its name and input compatible, as both workers are deployed separately.
-- **Worker deploys**: `.github/workflows/deploy-workers.yaml` deploys the workers in `@lib/config/orchestrator/orchestrator.ts` (`workers`) on each push to `main`. The host is behind `ContainerHost`: to change vendor, replace `_ContainerHost.ts`.
+- **Worker deploys**: `.github/workflows/deploy-workers.yaml` deploys the workers in `@lib/config/orchestrator/orchestrator.ts` (`workers`) on each push to `main`, each version as its own Cloud Run service that the orchestrator calls over HTTP. The host is behind `ContainerHost`: to change vendor, replace `_ContainerHost.ts`.
 - Discover all tasks, aliases, and flags:
   - `pnpm run run --list` (or `--list --json`)
   - `pnpm run run <task> --help`

@@ -1,4 +1,5 @@
 import asyncio
+import inspect
 from collections.abc import Awaitable, Callable
 from datetime import timedelta
 from typing import Any, cast
@@ -12,10 +13,14 @@ class _Context:
     async def run_typed(
         self,
         _name: str,
-        action: Callable[[], Awaitable[Any]],
+        action: Callable[..., Awaitable[Any]],
         _options: Any,
+        /,
+        **kwargs: Any,
     ) -> Any:
-        return await action()
+        # as the SDK does: the result of any other function is not awaited
+        assert inspect.iscoroutinefunction(action)
+        return await action(**kwargs)
 
 
 def _run(name: str) -> None:
@@ -69,3 +74,31 @@ def test_reports_a_source_timeout_as_a_failure(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(module, "collect_dataset", _collect)
     with pytest.raises(restate.TerminalError, match="sofr failed: TimeoutError"):
         _run("sofr")
+
+
+@pytest.mark.parametrize("identity_key", ["publickeyv1_test", None])
+def test_serves_http_only_when_requests_can_be_verified(
+    monkeypatch: pytest.MonkeyPatch, identity_key: str | None
+) -> None:
+    served: list[dict[str, Any]] = []
+    connected: list[Any] = []
+
+    async def _connect(app: Any) -> None:
+        connected.append(app)
+
+    def _app(_services: Any, **kwargs: Any) -> dict[str, Any]:
+        return kwargs
+
+    monkeypatch.setattr(module.restate, "app", _app)
+    monkeypatch.setattr(module.restate, "connect", _connect)
+    monkeypatch.setattr(module.uvicorn, "run", lambda app, **_: served.append(app))
+    monkeypatch.delenv("SERVER_RESTATE_IDENTITY_KEY", raising=False)
+    if identity_key:
+        monkeypatch.setenv("SERVER_RESTATE_IDENTITY_KEY", identity_key)
+    module.main()
+    if identity_key:
+        assert served == [{"protocol": "request_response", "identity_keys": [identity_key]}]
+        assert connected == []
+    else:
+        assert served == []
+        assert connected == [{}]
